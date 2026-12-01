@@ -121,10 +121,12 @@ def get_rolling_sharpe_ratio(
     # Ensure chronological order
     snapshots = sorted(snapshots, key=lambda s: s.created_at)
 
-    # O(1) lookup of snapshot by created_at — avoids the O(N^2) scan
-    # that previously dominated recalculate_backtests on large
-    # backtests.
-    snapshot_by_dt = {s.created_at: s for s in snapshots}
+    # O(1) lookup of the first snapshot of each day (the returns are
+    # indexed by day) — avoids the O(N^2) scan that previously dominated
+    # recalculate_backtests on large backtests.
+    snapshot_by_day = {}
+    for s in snapshots:
+        snapshot_by_day.setdefault(pd.Timestamp(s.created_at).floor("D"), s)
 
     result = []
     for date, sharpe in rolling_sharpe_s.items():
@@ -133,7 +135,7 @@ def get_rolling_sharpe_ratio(
             result.append((sharpe, date))
             continue
 
-        snapshot = snapshot_by_dt.get(date)
+        snapshot = snapshot_by_day.get(date)
 
         if snapshot:
             result.append((sharpe, snapshot.created_at))
