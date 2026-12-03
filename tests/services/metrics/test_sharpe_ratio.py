@@ -449,6 +449,38 @@ class TestGetRollingSharpeRatio(TestCase):
             for i in range(1, len(dates)):
                 self.assertGreaterEqual(dates[i], dates[i-1])
 
+    def test_rolling_sharpe_snapshots_not_at_midnight(self):
+        values = [1000]
+        for daily_return in [0.01, -0.005] * 20:
+            values.append(values[-1] * (1 + daily_return))
+        snapshots = self._create_snapshots(
+            values, datetime(2024, 1, 1, 16, tzinfo=timezone.utc)
+        )
+
+        result = get_rolling_sharpe_ratio(snapshots, risk_free_rate=0.0)
+
+        self.assertEqual(result[-1][1], snapshots[-1].created_at)
+
+    def test_rolling_sharpe_uses_last_snapshot_timestamp_of_day(self):
+        values = [1000]
+        for daily_return in [0.01, -0.005] * 20:
+            values.append(values[-1] * (1 + daily_return))
+        evening = self._create_snapshots(
+            values, datetime(2024, 1, 1, 16, tzinfo=timezone.utc)
+        )
+        morning = self._create_snapshots(
+            [1000] * len(values), datetime(2024, 1, 1, 9, tzinfo=timezone.utc)
+        )
+
+        result = get_rolling_sharpe_ratio(
+            evening + morning, risk_free_rate=0.0
+        )
+
+        self.assertEqual(
+            [date for sharpe, date in result if math.isfinite(sharpe)],
+            [snapshot.created_at for snapshot in evening[30:]],
+        )
+
     # ==========================================================
     # Value Validation Tests
     # ==========================================================
