@@ -99,6 +99,7 @@ def get_rolling_sharpe_ratio(
 
     Returns:
         List[Tuple[float, datetime]]: List of (sharpe_ratio, snapshot_date).
+        Computed ratios use the time of the day's last snapshot.
     """
     data = [(s.created_at, s.total_value) for s in snapshots]
     df = pd.DataFrame(data, columns=["created_at", "total_value"])
@@ -121,12 +122,10 @@ def get_rolling_sharpe_ratio(
     # Ensure chronological order
     snapshots = sorted(snapshots, key=lambda s: s.created_at)
 
-    # O(1) lookup of the first snapshot of each day (the returns are
-    # indexed by day) — avoids the O(N^2) scan that previously dominated
-    # recalculate_backtests on large backtests.
-    snapshot_by_day = {}
-    for s in snapshots:
-        snapshot_by_day.setdefault(pd.Timestamp(s.created_at).floor("D"), s)
+    # Keep the last snapshot for each day to match the daily return.
+    snapshot_by_day = {
+        pd.Timestamp(s.created_at).floor("D"): s for s in snapshots
+    }
 
     result = []
     for date, sharpe in rolling_sharpe_s.items():
