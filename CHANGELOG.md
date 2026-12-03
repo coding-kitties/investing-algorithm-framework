@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [9.1.1] - 2026-12-03
+
+### Fixed
+
+- Corrected unrealized P&L for open shorts and made the HTML trades table
+  show consistent net gain amounts and percentages for partially closed
+  trades. (#655)
+- Preserved rolling Sharpe values for non-midnight snapshots and labeled
+  each computed value with the day's last snapshot. (#656)
+
 ## [9.1.0] - 2026-11-28
 
 ### Added
