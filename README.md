@@ -44,7 +44,7 @@ dashboard, and run the same strategy in paper or live trading.
 > **v9.1 is now available.**
 >
 > ```bash
-> pip install investing-algorithm-framework==9.1.0
+> pip install investing-algorithm-framework==9.1.1
 > ```
 >
 > See the [v9.1 changelog](CHANGELOG.md#910---2026-11-28)
