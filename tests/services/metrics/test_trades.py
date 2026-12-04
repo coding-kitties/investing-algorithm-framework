@@ -767,6 +767,7 @@ class TestGetMedianTradeReturn(unittest.TestCase):
 
         # Median of [100, 200, 300] = 200
         self.assertEqual(median, 200.0)
+        self.assertAlmostEqual(percentage, 0.2)
 
     def test_even_number_of_trades(self):
         """Test median with even number of trades."""

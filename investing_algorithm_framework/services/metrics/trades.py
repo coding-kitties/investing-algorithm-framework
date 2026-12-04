@@ -1,3 +1,4 @@
+from statistics import median
 from typing import List, Tuple
 
 from investing_algorithm_framework.domain import Trade, TradeStatus, \
@@ -534,8 +535,8 @@ def get_median_trade_return(trades: List[Trade]) -> Tuple[float, float]:
     else:
         median_return = sorted_returns[mid]
 
-    cost = sum(t.cost for t in trades)
-    percentage = (median_return / cost) if cost > 0 else 0.0
+    percentages = [t.net_gain_absolute / t.cost for t in trades if t.cost > 0]
+    percentage = median(percentages) if percentages else 0.0
     return median_return, percentage
 
 
