@@ -123,9 +123,7 @@ def _recalculate_one(args):
         create_backtest_metrics(run, rfr, metrics)
         for run in backtest.get_all_backtest_runs()
     ]
-    summary = generate_backtest_summary_metrics(
-        [m for m in run_metrics if m is not None]
-    )
+    summary = generate_backtest_summary_metrics(run_metrics)
     # Drop the local Backtest reference and force a collection so the
     # worker's RSS can shrink between tasks. Without this the heap can
     # grow unboundedly when one worker handles many large backtests.

@@ -313,11 +313,8 @@ class Study:
         )
         if not filtered:
             return None
-        per_run = [
-            r.backtest_metrics for r in filtered
-            if r.backtest_metrics is not None
-        ]
-        if not per_run:
+        per_run = [r.backtest_metrics for r in filtered]
+        if all(metrics is None for metrics in per_run):
             return None
         return generate_backtest_summary_metrics(per_run)
 

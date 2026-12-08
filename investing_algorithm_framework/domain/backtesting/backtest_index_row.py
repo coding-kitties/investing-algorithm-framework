@@ -98,8 +98,9 @@ class BacktestIndexRow:
 
         Summary-metric scalars are emitted under
         :data:`SUMMARY_FIELD_PREFIX` keys (``summary.sharpe_ratio``
-        etc.). Complex fields (``parameters``, ``strategy_ids``) are
-        JSON-encoded so the result fits any tabular sink.
+        etc.). Complex fields (``parameters``, ``strategy_ids`` and
+        ``summary.statistic_coverage``) are JSON-encoded so the result
+        fits any tabular sink.
         """
         out: Dict[str, Any] = {
             "algorithm_id": self.algorithm_id,
@@ -126,7 +127,9 @@ class BacktestIndexRow:
         # Scalar summary metrics, prefixed
         if self.summary_metrics is not None:
             for k, v in self.summary_metrics.to_dict().items():
-                if isinstance(v, (int, float, str, bool)) or v is None:
+                if k == "statistic_coverage" and v is not None:
+                    out[f"{SUMMARY_FIELD_PREFIX}{k}"] = _safe_json(v)
+                elif isinstance(v, (int, float, str, bool)) or v is None:
                     out[f"{SUMMARY_FIELD_PREFIX}{k}"] = v
 
         # Forward-compat extras, prefixed to avoid colliding with the
