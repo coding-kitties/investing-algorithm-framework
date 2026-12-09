@@ -769,6 +769,20 @@ class TestGetMedianTradeReturn(unittest.TestCase):
         self.assertEqual(median, 200.0)
         self.assertAlmostEqual(percentage, 0.2)
 
+    def test_unequal_trade_costs(self):
+        """Test percentage median when trade sizes differ."""
+        trades = [
+            create_trade(net_gain_absolute=100, cost=1000),
+            create_trade(net_gain_absolute=200, cost=100),
+            create_trade(net_gain_absolute=300, cost=10000),
+        ]
+
+        median, percentage = get_median_trade_return(trades)
+
+        # Per-trade returns are 10%, 200%, and 3%, whose median is 10%.
+        self.assertEqual(median, 200.0)
+        self.assertAlmostEqual(percentage, 0.1)
+
     def test_even_number_of_trades(self):
         """Test median with even number of trades."""
         trades = [
