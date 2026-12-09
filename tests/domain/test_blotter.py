@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timezone
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework.domain.blotter import (
+from quantrig.domain.blotter import (
     Blotter, DefaultBlotter, SimulationBlotter, Transaction,
     SlippageModel, NoSlippage, PercentageSlippage, FixedSlippage,
     VolumeImpactSlippage,
@@ -741,7 +741,7 @@ class TestImports(unittest.TestCase):
     """Test that all blotter classes are importable from the package."""
 
     def test_import_from_domain(self):
-        from investing_algorithm_framework.domain import (  # noqa: F401
+        from quantrig.domain import (  # noqa: F401
             Blotter, DefaultBlotter, SimulationBlotter, Transaction,
             SlippageModel, NoSlippage, PercentageSlippage, FixedSlippage,
             CommissionModel, NoCommission, PercentageCommission,
@@ -753,7 +753,7 @@ class TestImports(unittest.TestCase):
         self.assertIsNotNone(Transaction)
 
     def test_import_from_top_level(self):
-        from investing_algorithm_framework import (  # noqa: F401
+        from quantrig import (  # noqa: F401
             Blotter, DefaultBlotter, SimulationBlotter, Transaction,
             NoSlippage, PercentageSlippage, FixedSlippage,
             NoCommission, PercentageCommission, FixedCommission,

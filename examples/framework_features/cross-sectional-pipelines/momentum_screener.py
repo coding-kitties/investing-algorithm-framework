@@ -21,14 +21,14 @@ See ``docs/Advanced Concepts/pipelines-event-backtest.md``.
 """
 from __future__ import annotations
 
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import logging.config
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict
 
 from dotenv import load_dotenv
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     Context,
     DataSource,

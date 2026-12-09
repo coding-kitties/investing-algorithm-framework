@@ -1,7 +1,7 @@
 from unittest import TestCase
 from datetime import datetime, timezone, timedelta, date
-from investing_algorithm_framework.services import get_annual_volatility
-from investing_algorithm_framework.domain import PortfolioSnapshot
+from quantrig.services import get_annual_volatility
+from quantrig.domain import PortfolioSnapshot
 
 
 class TestVolatilityMetrics(TestCase):

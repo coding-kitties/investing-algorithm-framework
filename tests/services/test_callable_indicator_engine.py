@@ -10,15 +10,15 @@ import polars as pl
 import pytest
 from pandas.testing import assert_frame_equal
 
-from investing_algorithm_framework import (
+from quantrig import (
     AllOf, AnyOf, AtLeast, BacktestDateRange, ConfluenceScoreCard, ConfluenceScoreConfig, DataSource,
     EvaluationContext, IndicatorConfig, IndicatorEngine, IndicatorRule,
     Not, Requirement, Rule, Schedule, SignalSide, Threshold, TradingStrategy, Veto, condition,
 )
-from investing_algorithm_framework.services.strategy_phases import (
+from quantrig.services.strategy_phases import (
     EvaluateIndicatorsPhase, PhaseState,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting.event_backtest_service import EventBacktestService
+from quantrig.infrastructure.services.backtesting.event_backtest_service import EventBacktestService
 
 
 def source(identifier="prices", timeframe="1h"):

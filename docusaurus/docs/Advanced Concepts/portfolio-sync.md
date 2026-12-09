@@ -13,7 +13,7 @@ The contract is a single API: `context.sync_portfolio(market=...)`. It reconcile
 The most common case — a recurring deposit (e.g. monthly paycheck DCA) — needs **zero strategy code**:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     create_app,
     ScheduledDeposit,
     TimeUnit,
@@ -46,7 +46,7 @@ A frozen dataclass describing **one** deposit rule. Two mutually exclusive forms
 
 ```python
 from datetime import datetime, timezone
-from investing_algorithm_framework import ScheduledDeposit, TimeUnit
+from quantrig import ScheduledDeposit, TimeUnit
 
 # Weekly DCA top-up
 ScheduledDeposit(amount=50.0, time_unit=TimeUnit.DAY, interval=7)
@@ -178,7 +178,7 @@ The following metrics are TWR-adjusted: **CAGR**, **monthly returns**, **yearly 
 > - `get_twr_equity_curve` / `get_twr_drawdown_series` / `get_twr_max_drawdown` / `get_twr_max_drawdown_duration` — alpha-only path scrubbed of external cash flows. Use these when comparing risk profiles across portfolios funded differently — depositing $1,000 during a drawdown won't artificially erase it.
 >
 > ```python
-> from investing_algorithm_framework.services.metrics import (
+> from quantrig.services.metrics import (
 >     get_twr_equity_curve, get_twr_max_drawdown,
 > )
 > # Growth-of-$1 alpha curve
@@ -211,7 +211,7 @@ This pattern is useful if you want to sync only on specific bars, or after speci
 or if you want to run a one-shot sync declare a task that calls `sync_portfolio` once at startup:
 
 ```python
-from investing_algorithm_framework import Task
+from quantrig import Task
 
 class SyncTask(Task):
     interval = None  # run once at startup
@@ -225,7 +225,7 @@ class SyncTask(Task):
 Vector backtests respect the same `deposit_schedule`. Because vector workers run in subprocesses, the schedule travels with `PortfolioConfiguration` (it is pickled). Each iteration's cash track has the due deposits added before signals are evaluated, so the equity curve includes external cash flows.
 
 ```python
-from investing_algorithm_framework import PortfolioConfiguration, ScheduledDeposit, TimeUnit
+from quantrig import PortfolioConfiguration, ScheduledDeposit, TimeUnit
 
 PortfolioConfiguration(
     market="BITVAVO",
@@ -245,9 +245,9 @@ See [`examples/strategies_showcase/08_dca_accumulation`](https://github.com/codi
 
 | Symbol | Where | Purpose |
 |--------|-------|---------|
-| `ScheduledDeposit` | `investing_algorithm_framework` | Declarative deposit rule (recurring or one-shot). |
-| `SyncResult` | `investing_algorithm_framework` | Outcome of a sync call. |
-| `PortfolioOutOfSyncError` | `investing_algorithm_framework` | Raised when broker balance < local unallocated and withdrawals are not opted in. |
+| `ScheduledDeposit` | `quantrig` | Declarative deposit rule (recurring or one-shot). |
+| `SyncResult` | `quantrig` | Outcome of a sync call. |
+| `PortfolioOutOfSyncError` | `quantrig` | Raised when broker balance < local unallocated and withdrawals are not opted in. |
 | `app.add_market(deposit_schedule=, auto_sync=)` | App | Register a market with optional schedule and auto-sync flag. |
 | `app.add_deposit_schedule(market, schedule)` | App | Attach a schedule to an existing market. |
 | `app.set_market_auto_sync(market, enabled=True)` | App | Toggle per-market auto-sync. |

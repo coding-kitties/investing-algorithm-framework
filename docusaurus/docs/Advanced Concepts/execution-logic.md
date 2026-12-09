@@ -98,7 +98,7 @@ The framework includes a default `BacktestTradeOrderEvaluator` that implements r
 ```python
 from typing import List, Dict
 import polars as pl
-from investing_algorithm_framework.domain import OrderSide, OrderStatus, Trade, Order
+from quantrig.domain import OrderSide, OrderStatus, Trade, Order
 from .trade_order_evaluator import TradeOrderEvaluator
 
 class BacktestTradeOrderEvaluator(TradeOrderEvaluator):
@@ -253,8 +253,8 @@ You can implement your own execution logic by creating a custom `TradeOrderEvalu
 ### Creating a Custom Evaluator
 
 ```python
-from investing_algorithm_framework.services import TradeOrderEvaluator
-from investing_algorithm_framework.domain import OrderStatus, OrderSide
+from quantrig.services import TradeOrderEvaluator
+from quantrig.domain import OrderStatus, OrderSide
 
 class CustomTradeOrderEvaluator(TradeOrderEvaluator):
 
@@ -400,7 +400,7 @@ class AdvancedBacktestEvaluator(TradeOrderEvaluator):
 Register your custom evaluator with the app:
 
 ```python
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 app = create_app()
 
@@ -416,7 +416,7 @@ app.add_market(market="binance", trading_symbol="USDT")
 
 ```python
 import os
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 app = create_app()
 
@@ -440,7 +440,7 @@ else:
 2. **Volume Constraints**: Consider whether your order size could realistically be filled
 3. **Slippage Modeling**: Include slippage, especially for larger orders or less liquid markets. Configure `TradingCost` on the Study (backtests) or on `app.add_market()` (live/paper) to set slippage per symbol:
    ```python
-   from investing_algorithm_framework import TradingCost, ExecutionConfig
+   from quantrig import TradingCost, ExecutionConfig
 
    study = Study(
        ...,

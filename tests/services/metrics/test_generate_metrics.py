@@ -1,16 +1,16 @@
 import os
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestMetrics,
     BacktestRun,
     Trade,
     create_backtest_metrics,
 )
-from investing_algorithm_framework.services.metrics.trades import (
+from quantrig.services.metrics.trades import (
     get_directional_trade_statistics,
 )
-from investing_algorithm_framework.domain.backtesting.combine_backtests \
+from quantrig.domain.backtesting.combine_backtests \
     import generate_backtest_summary_metrics
 
 
@@ -49,12 +49,12 @@ class TestGenerateMetrics(TestCase):
                     getattr(summary, name), expected)
 
     def test_resampling_is_shared_and_does_not_mutate_cached_frame(self):
-        from investing_algorithm_framework.services.metrics.inputs import (
+        from quantrig.services.metrics.inputs import (
             prepare_metric_inputs,
         )
-        from investing_algorithm_framework.services.metrics._returns_helper \
+        from quantrig.services.metrics._returns_helper \
             import snapshots_to_dataframe, daily_twr_returns
-        from investing_algorithm_framework.services.metrics.returns import (
+        from quantrig.services.metrics.returns import (
             get_monthly_returns, get_yearly_returns,
         )
 
@@ -75,8 +75,8 @@ class TestGenerateMetrics(TestCase):
         import json
         from collections import Counter
         from unittest.mock import patch
-        from investing_algorithm_framework import BacktestHistory
-        from investing_algorithm_framework.services.metrics import generate
+        from quantrig import BacktestHistory
+        from quantrig.services.metrics import generate
 
         run = BacktestRun.open(os.path.join(
             self.backtest_run_directory, 'backtest_run_one'))
@@ -98,9 +98,9 @@ class TestGenerateMetrics(TestCase):
                          json.dumps(expected.to_dict(), sort_keys=True))
 
     def test_shared_trade_scan_matches_independent_helpers(self):
-        from investing_algorithm_framework.services.metrics import trades
-        from investing_algorithm_framework.services.metrics import profit_factor
-        from investing_algorithm_framework.services.metrics import win_rate
+        from quantrig.services.metrics import trades
+        from quantrig.services.metrics import profit_factor
+        from quantrig.services.metrics import win_rate
 
         run = BacktestRun.open(os.path.join(
             self.backtest_run_directory, 'backtest_run_one'))

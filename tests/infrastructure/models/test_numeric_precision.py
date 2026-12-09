@@ -12,9 +12,9 @@ from decimal import Decimal
 
 from sqlalchemy import text
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential
-from investing_algorithm_framework.infrastructure.database import Session
+from quantrig.infrastructure.database import Session
 from tests.resources import TestBase
 
 

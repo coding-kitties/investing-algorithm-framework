@@ -7,7 +7,7 @@ sidebar_position: 6
 Paper trading lets a strategy run against real (or near-real) market data and place orders exactly as it would live, without ever risking real capital. Enable it per market via `add_market(paper_trading=True, ...)`.
 
 ```python
-from investing_algorithm_framework import create_app, PaperTradingMode
+from quantrig import create_app, PaperTradingMode
 
 app = create_app()
 app.add_market(
@@ -24,7 +24,7 @@ app.add_market(
 Not every exchange runs a sandbox/testnet — CCXT is the source of truth here. Check without needing any credentials:
 
 ```python
-from investing_algorithm_framework.infrastructure import CCXTOrderExecutor
+from quantrig.infrastructure import CCXTOrderExecutor
 
 CCXTOrderExecutor.supports_sandbox_mode("BITVAVO")  # -> True / False
 ```

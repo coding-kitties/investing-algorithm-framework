@@ -2,7 +2,7 @@ import json
 import unittest
 from dataclasses import FrozenInstanceError
 
-from investing_algorithm_framework.domain.optimization import (
+from quantrig.domain.optimization import (
     CandidateProposal, EvaluationEvidence, FloatParameter, IntegerParameter,
     OptimizationConfiguration, OptimizationSearchSpace, StrategyOptimizer,
     TrialObservation,

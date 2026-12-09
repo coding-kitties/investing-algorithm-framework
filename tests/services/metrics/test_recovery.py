@@ -9,7 +9,7 @@ Tests cover:
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.services.metrics.recovery import (
+from quantrig.services.metrics.recovery import (
     get_recovery_factor,
     get_recovery_time,
 )

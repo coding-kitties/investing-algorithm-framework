@@ -13,8 +13,8 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from investing_algorithm_framework import OperationalException
-from investing_algorithm_framework.app.context import Context
+from quantrig import OperationalException
+from quantrig.app.context import Context
 from tests.resources import BitvavoTestBase
 from tests.resources.strategies_for_testing import StrategyOne
 

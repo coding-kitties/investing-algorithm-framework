@@ -11,11 +11,11 @@ from statistics import mean, stdev
 from unittest import TestCase
 from datetime import datetime, timezone, timedelta, date
 
-from investing_algorithm_framework.services.metrics.sharpe_ratio import (
+from quantrig.services.metrics.sharpe_ratio import (
     get_sharpe_ratio,
     get_rolling_sharpe_ratio,
 )
-from investing_algorithm_framework.domain import PortfolioSnapshot
+from quantrig.domain import PortfolioSnapshot
 
 
 class MockSnapshot:

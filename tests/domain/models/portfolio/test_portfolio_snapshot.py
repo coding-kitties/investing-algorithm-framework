@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import PortfolioSnapshot
+from quantrig.domain import PortfolioSnapshot
 
 
 class Test(TestCase):

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'native/**'
+      - 'quantrig/**'
       - 'investing_algorithm_framework/**'
       - 'tests/**'
       - 'scripts/bench_vector_snapshot_events.py'
@@ -14,6 +15,7 @@ on:
   pull_request:
     paths:
       - 'native/**'
+      - 'quantrig/**'
       - 'investing_algorithm_framework/**'
       - 'tests/**'
       - 'scripts/bench_vector_snapshot_events.py'

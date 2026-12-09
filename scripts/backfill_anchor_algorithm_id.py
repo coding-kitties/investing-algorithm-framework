@@ -23,8 +23,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from investing_algorithm_framework.cli.index_command import build_index
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.cli.index_command import build_index
+from quantrig.domain.backtesting.bundle import (
     open_bundle,
     save_bundle,
 )

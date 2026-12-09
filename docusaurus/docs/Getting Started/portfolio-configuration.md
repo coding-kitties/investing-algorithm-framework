@@ -65,7 +65,7 @@ app.add_market()
 ```
 
 ```python
-from investing_algorithm_framework import PortfolioConfiguration
+from quantrig import PortfolioConfiguration
 
 app.add_portfolio_configuration(PortfolioConfiguration())
 ```
@@ -92,7 +92,7 @@ always wins:
 
 ```python
 from dotenv import load_dotenv
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 load_dotenv()
 app = create_app()
@@ -201,7 +201,7 @@ By default, a portfolio holds only one direction per symbol at a time
 independent long and short legs on the same symbol:
 
 ```python
-from investing_algorithm_framework import PositionMode
+from quantrig import PositionMode
 
 app.add_market(
     market="BITVAVO",
@@ -248,7 +248,7 @@ app.add_market(
   real credentials. Market-data providers may still use the network.
 
 ```python
-from investing_algorithm_framework import PaperTradingMode
+from quantrig import PaperTradingMode
 
 app.add_market(
     market="BITVAVO",
@@ -278,7 +278,7 @@ For advanced use, you can register a `PortfolioConfiguration` and
 `MarketCredential` separately instead of going through `add_market()`:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     MarketCredential,
     PortfolioConfiguration,
     create_app,

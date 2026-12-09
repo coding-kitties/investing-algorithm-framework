@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from investing_algorithm_framework.domain.models.time_frame import TimeFrame
+from quantrig.domain.models.time_frame import TimeFrame
 
 
 class TestTimeFrameNewEnumValues(TestCase):

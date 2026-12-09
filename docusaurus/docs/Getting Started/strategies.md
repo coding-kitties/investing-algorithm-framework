@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # Trading Strategies
 
-Learn how to create and implement trading strategies using the Investing Algorithm Framework.
+Learn how to create and implement trading strategies using the QuantRig.
 
 ## Overview
 
@@ -48,7 +48,7 @@ There are two ways to build one:
 ### Interval schedules — `Schedule.every(...)`
 
 ```python
-from investing_algorithm_framework import Schedule, TimeUnit
+from quantrig import Schedule, TimeUnit
 
 # Fires every 2 hours
 schedule = Schedule.every(2, TimeUnit.HOUR)
@@ -84,7 +84,7 @@ month at 09:30"), combine a `DateRule` (which days) with a `TimeRule`
 (what time on those days):
 
 ```python
-from investing_algorithm_framework import Schedule, DateRule, TimeRule
+from quantrig import Schedule, DateRule, TimeRule
 
 # Fires at 09:30 on the first trading day of every month
 schedule = Schedule.on(DateRule.month_start(), TimeRule.at(9, 30))
@@ -124,7 +124,7 @@ direction. Backtests can opt into `PositionMode.HEDGE` to hold independent long
 and short legs for the same symbol:
 
 ```python
-from investing_algorithm_framework import PositionMode
+from quantrig import PositionMode
 
 app.add_market(
     market="BITVAVO",
@@ -170,7 +170,7 @@ Keep the indicator calculation shared so both hooks express the same rules.
 `signal_series_from_column` returns the complete boolean series for vector mode.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource,
     PositionSize,
     Schedule,
@@ -250,7 +250,7 @@ must create its own orders. This bypasses the default signal-processing phases,
 so the strategy is responsible for order conditions, sizing, and routing.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource,
     OrderSide,
     Schedule,
@@ -304,7 +304,7 @@ orders part of a vector run.
 ### Registering Your Strategy
 
 ```python
-from investing_algorithm_framework import create_app, PortfolioConfiguration
+from quantrig import create_app, PortfolioConfiguration
 
 # Create app
 app = create_app()
@@ -330,7 +330,7 @@ app.run()
 ### Moving Average Crossover Strategy
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource, PositionSize,
     SignalSide, signals_from_column,
 )
@@ -387,7 +387,7 @@ class MovingAverageCrossover(TradingStrategy):
 ### RSI Strategy with Stop Loss and Take Profit
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource,
     PositionSize, StopLossRule, TakeProfitRule,
     SignalSide, signals_from_column,
@@ -573,7 +573,7 @@ class MyStrategy(TradingStrategy):
 Define how much of your portfolio to allocate per trade:
 
 ```python
-from investing_algorithm_framework import PositionSize
+from quantrig import PositionSize
 
 class MyStrategy(TradingStrategy):
     position_sizes = [
@@ -591,7 +591,7 @@ The framework automatically scales orders proportionally if total allocation exc
 ### Stop Loss
 
 ```python
-from investing_algorithm_framework import StopLossRule
+from quantrig import StopLossRule
 
 class MyStrategy(TradingStrategy):
     stop_losses = [
@@ -607,7 +607,7 @@ class MyStrategy(TradingStrategy):
 ### Take Profit
 
 ```python
-from investing_algorithm_framework import TakeProfitRule
+from quantrig import TakeProfitRule
 
 class MyStrategy(TradingStrategy):
     take_profits = [
@@ -710,7 +710,7 @@ Only add a `SCALE_OUT` signal when the conditions to **trim** a position should 
 ### Basic Pyramiding Example
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource,
     PositionSize, ScalingRule, SignalSide, signals_from_column,
 )
@@ -921,7 +921,7 @@ take_profits = [
 
 ```python
 from datetime import datetime
-from investing_algorithm_framework import BacktestDateRange
+from quantrig import BacktestDateRange
 
 # Run backtest
 results = app.run_backtest(

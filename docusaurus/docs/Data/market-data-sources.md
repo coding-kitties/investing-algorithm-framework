@@ -8,7 +8,7 @@ Learn how to configure and use data sources for market data in your trading stra
 
 ## Overview
 
-The Investing Algorithm Framework uses `DataSource` objects to define what market data your strategies need. Data sources are configured with symbols, timeframes, and warmup windows, and the framework automatically handles data retrieval from the appropriate data providers.
+The QuantRig uses `DataSource` objects to define what market data your strategies need. Data sources are configured with symbols, timeframes, and warmup windows, and the framework automatically handles data retrieval from the appropriate data providers.
 
 ## DataSource Configuration
 
@@ -17,7 +17,7 @@ The Investing Algorithm Framework uses `DataSource` objects to define what marke
 A `DataSource` defines the market data requirements for your strategy:
 
 ```python
-from investing_algorithm_framework import DataSource
+from quantrig import DataSource
 
 data_source = DataSource(
     identifier="btc_hourly",
@@ -47,7 +47,7 @@ data_source = DataSource(
 ### Single Data Source
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource, PositionSize,
     SignalSide, signals_from_column,
 )
@@ -116,7 +116,7 @@ The framework ships with built-in data providers for multiple markets. Set the `
 
 Free, no API key required. Powered by the [yfinance](https://github.com/ranaroussi/yfinance) library using data from [Yahoo Finance](https://finance.yahoo.com/).
 
-**Installation:** `pip install investing-algorithm-framework[yahoo]`
+**Installation:** `pip install quantrig[yahoo]`
 
 ```python
 DataSource(
@@ -143,10 +143,10 @@ DataSource(
 
 Requires an API key from [Polygon.io](https://polygon.io/). Powered by the [polygon-api-client](https://github.com/polygon-io/client-python) library.
 
-**Installation:** `pip install investing-algorithm-framework[polygon]`
+**Installation:** `pip install quantrig[polygon]`
 
 ```python
-from investing_algorithm_framework import MarketCredential
+from quantrig import MarketCredential
 
 app.add_market_credential(
     MarketCredential(market="POLYGON", api_key="your_polygon_api_key")
@@ -176,10 +176,10 @@ DataSource(
 
 Requires a free or premium API key from [Alpha Vantage](https://www.alphavantage.co/). Powered by the [alpha_vantage](https://github.com/RomelTorres/alpha_vantage) Python library.
 
-**Installation:** `pip install investing-algorithm-framework[alpha_vantage]`
+**Installation:** `pip install quantrig[alpha_vantage]`
 
 ```python
-from investing_algorithm_framework import MarketCredential
+from quantrig import MarketCredential
 
 app.add_market_credential(
     MarketCredential(market="ALPHA_VANTAGE", api_key="your_av_api_key")
@@ -246,7 +246,7 @@ DataSource(
 #### CSVOHLCVDataProvider
 
 ```python
-from investing_algorithm_framework.infrastructure import CSVOHLCVDataProvider
+from quantrig.infrastructure import CSVOHLCVDataProvider
 
 csv_provider = CSVOHLCVDataProvider(
     csv_file_path="./data/btc_eur_1h.csv",
@@ -263,7 +263,7 @@ CSV files must contain columns: `Datetime`, `Open`, `High`, `Low`, `Close`, `Vol
 #### PandasOHLCVDataProvider
 
 ```python
-from investing_algorithm_framework.infrastructure import PandasOHLCVDataProvider
+from quantrig.infrastructure import PandasOHLCVDataProvider
 import pandas as pd
 
 df = pd.read_csv("btc_data.csv", index_col=0, parse_dates=True)
@@ -285,8 +285,8 @@ app.add_data_provider(pandas_provider, priority=1)
 When multiple data providers can serve the same `DataSource`, the framework uses priority to select the best one. Lower number = higher priority:
 
 ```python
-from investing_algorithm_framework import create_app
-from investing_algorithm_framework.infrastructure import (
+from quantrig import create_app
+from quantrig.infrastructure import (
     CCXTOHLCVDataProvider,
     PandasOHLCVDataProvider
 )
@@ -355,7 +355,7 @@ data_sources = [
 ### OHLCV Data (Default)
 
 ```python
-from investing_algorithm_framework import DataSource, DataType
+from quantrig import DataSource, DataType
 
 ohlcv_source = DataSource(
     identifier="btc_ohlcv",

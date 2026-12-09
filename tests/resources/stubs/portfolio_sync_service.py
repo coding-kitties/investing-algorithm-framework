@@ -1,4 +1,4 @@
-from investing_algorithm_framework.services import PortfolioSyncService
+from quantrig.services import PortfolioSyncService
 
 
 class PortfolioSyncServiceStub:

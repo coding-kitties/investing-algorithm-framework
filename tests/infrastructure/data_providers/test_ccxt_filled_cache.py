@@ -6,10 +6,10 @@ from unittest.mock import MagicMock, patch
 
 import polars as pl
 
-from investing_algorithm_framework import CCXTOHLCVDataProvider
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig import CCXTOHLCVDataProvider
+from quantrig.infrastructure.services.backtesting \
     .backtest_service import BacktestService
-from investing_algorithm_framework.services.data_providers.data import (
+from quantrig.services.data_providers.data import (
     get_missing_timeseries_data_entries,
 )
 

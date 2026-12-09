@@ -1,7 +1,7 @@
 """
 Test that strategy metadata is preserved when running vector backtests.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import shutil
 import unittest
@@ -9,13 +9,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Dict, Any
 from unittest import TestCase
 
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
 
 import pandas as pd
 from pyindicators import ema, rsi, crossover, crossunder
 
-from investing_algorithm_framework import create_app, BacktestDateRange, \
+from quantrig import create_app, BacktestDateRange, \
     SnapshotInterval, RESOURCE_DIRECTORY, DATA_DIRECTORY, TimeUnit, \
     TradingStrategy, DataSource, DataType, PositionSize, \
     generate_algorithm_id, Schedule, Study, Universe, BacktestWindow, \

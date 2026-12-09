@@ -1,9 +1,9 @@
 import unittest
 from datetime import datetime, date, timezone
 
-from investing_algorithm_framework.analysis.ranking import create_weights, \
+from quantrig.analysis.ranking import create_weights, \
     combine_backtest_metrics, rank_results, normalize, compute_score
-from investing_algorithm_framework.domain import BacktestEvaluationFocus, \
+from quantrig.domain import BacktestEvaluationFocus, \
     Trade, BacktestMetrics, Backtest, \
     BacktestSummaryMetrics, OperationalException, BacktestWindow, \
     BacktestDateRange

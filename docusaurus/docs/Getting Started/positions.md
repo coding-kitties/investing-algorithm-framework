@@ -144,7 +144,7 @@ class StopLossStrategy(TradingStrategy):
 The framework provides a `PositionSize` class to define how much capital to allocate to each symbol. You can specify either a percentage of portfolio or a fixed amount.
 
 ```python
-from investing_algorithm_framework import TradingStrategy, PositionSize, TimeUnit
+from quantrig import TradingStrategy, PositionSize, TimeUnit
 
 class MultiAssetStrategy(TradingStrategy):
     time_unit = TimeUnit.HOUR

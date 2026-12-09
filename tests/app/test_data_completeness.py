@@ -2,10 +2,10 @@ import os
 from datetime import datetime, timezone
 from unittest.mock import patch
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, TradingStrategy, DataSource, BacktestDateRange, \
     Schedule, TimeUnit
-from investing_algorithm_framework.domain.exceptions import DataError
+from quantrig.domain.exceptions import DataError
 from tests.resources import TestBase
 
 class TestStrategy(TradingStrategy):

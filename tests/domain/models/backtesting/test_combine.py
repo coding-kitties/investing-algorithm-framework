@@ -1,10 +1,10 @@
 import os
 from unittest import TestCase
-from investing_algorithm_framework.domain import BacktestMetrics, \
+from quantrig.domain import BacktestMetrics, \
     BacktestSummaryMetrics, Trade, generate_backtest_summary_metrics, \
     combine_backtests, Backtest
 from datetime import datetime, date
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import BacktestWindow, BacktestDateRange
 
 
 def _backtest_window(start_date, end_date):

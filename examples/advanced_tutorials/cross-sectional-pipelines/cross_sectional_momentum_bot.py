@@ -38,7 +38,7 @@ from typing import Any, Dict
 
 from dotenv import load_dotenv
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     BacktestDateRange,
     BacktestWindow,
@@ -228,7 +228,7 @@ if __name__ == "__main__":
     )
     backtest = next(backtests.iter_backtests())
     # Inspect the result interactively with the BacktestReport dashboard:
-    #     from investing_algorithm_framework import BacktestReport
+    #     from quantrig import BacktestReport
     #     BacktestReport(backtest).show()
     metrics = backtest.get_backtest_metrics(study_name=study.name)
     print(metrics)

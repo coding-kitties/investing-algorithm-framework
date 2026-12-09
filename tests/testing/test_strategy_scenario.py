@@ -15,13 +15,13 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
-from investing_algorithm_framework import BacktestDateRange, \
+from quantrig import BacktestDateRange, \
     CooldownRule, DataSource, PortfolioConfiguration, PositionMode, \
     RESOURCE_DIRECTORY, ScalingRule, SignalSide, StopLossRule, \
     TakeProfitRule
-from investing_algorithm_framework import StrategyScenario, \
+from quantrig import StrategyScenario, \
     ScenarioSetupError, ScenarioStateError
-from investing_algorithm_framework.domain import OperationalException
+from quantrig.domain import OperationalException
 from tests.resources.strategies_for_testing.confluence_strategy import \
     ConfluenceScoringStrategy
 
@@ -35,7 +35,7 @@ class MyStrategy(ConfluenceScoringStrategy):
 
 def minimal_example():
     from datetime import datetime, timedelta, timezone
-    from investing_algorithm_framework import StrategyScenario
+    from quantrig import StrategyScenario
 
     start = datetime(2024, 1, 1, tzinfo=timezone.utc)
     with StrategyScenario(MyStrategy(), initial_cash=1_000,
@@ -93,7 +93,7 @@ class TestPublicImport(TestCase):
     """AC1: public import and a minimal example, no private API."""
 
     def test_both_import_paths_resolve(self):
-        from investing_algorithm_framework import testing
+        from quantrig import testing
         self.assertIs(testing.StrategyScenario, StrategyScenario)
         self.assertIs(testing.ScenarioSetupError, ScenarioSetupError)
         self.assertTrue(issubclass(ScenarioSetupError, OperationalException))
@@ -153,8 +153,8 @@ class TestConsistency(TestCase):
 
     def test_seeded_cooldowns_match_replayed_bars(self):
         from unittest.mock import MagicMock
-        from investing_algorithm_framework import Signal
-        from investing_algorithm_framework.services.strategy_phases \
+        from quantrig import Signal
+        from quantrig.services.strategy_phases \
             import CollectSignalsPhase, EmittedOrder, PhaseState, \
             RecordCooldownPhase, SizedIntent
 
@@ -558,10 +558,10 @@ class TestIndependence(TestCase):
             b.close()
 
     def test_sql_app_in_same_process_sees_no_scenario_rows(self):
-        from investing_algorithm_framework.app import App
-        from investing_algorithm_framework.dependency_container import \
+        from quantrig.app import App
+        from quantrig.dependency_container import \
             DependencyContainer
-        from investing_algorithm_framework.infrastructure.database \
+        from quantrig.infrastructure.database \
             import teardown_sqlalchemy
 
         with tempfile.TemporaryDirectory() as directory:
@@ -679,7 +679,7 @@ class TestCleanup(TestCase):
         scenario(strategy).close()
 
     def test_failed_construction_releases_the_strategy(self):
-        from investing_algorithm_framework.app import App
+        from quantrig.app import App
 
         strategy = MyStrategy()
         made = []
@@ -691,7 +691,7 @@ class TestCleanup(TestCase):
 
         with patch.object(App, "initialize_backtest_services",
                           side_effect=RuntimeError("boom")), \
-                patch("investing_algorithm_framework.testing.scenario"
+                patch("quantrig.testing.scenario"
                       ".TemporaryDirectory", track), \
                 self.assertRaises(RuntimeError):
             scenario(strategy)

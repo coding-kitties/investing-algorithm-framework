@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     OrderStatus, MarketCredential
 from tests.resources import TestBase
 

@@ -27,7 +27,7 @@ from typing import Any, Dict, Iterable
 import pandas as pd
 from pyindicators import crossover, crossunder, ema, rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConflictPolicy,
     ConflictResolution,
     DataSource,

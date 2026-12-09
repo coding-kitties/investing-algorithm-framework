@@ -7,12 +7,12 @@ from datetime import datetime, timezone
 
 import polars as pl
 
-from investing_algorithm_framework import download
+from quantrig import download
 
 
 class TestDownload(TestCase):
 
-    @patch("investing_algorithm_framework.infrastructure"
+    @patch("quantrig.infrastructure"
            ".data_providers.ccxt.ccxt")
     def test_download_data_with_already_existing_data(self, mock_ccxt_module):
         """

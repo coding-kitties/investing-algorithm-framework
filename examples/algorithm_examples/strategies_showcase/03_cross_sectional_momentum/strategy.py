@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     Context,
     DataSource,

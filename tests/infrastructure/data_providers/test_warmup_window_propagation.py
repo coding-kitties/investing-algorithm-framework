@@ -8,9 +8,9 @@ backward-compatibility with the deprecated `window_size=` alias on
 import warnings
 from unittest import TestCase
 
-from investing_algorithm_framework.domain.models.data.data_source import \
+from quantrig.domain.models.data.data_source import \
     DataSource
-from investing_algorithm_framework.infrastructure.data_providers.ccxt import (
+from quantrig.infrastructure.data_providers.ccxt import (
     CCXTOHLCVDataProvider,
 )
 

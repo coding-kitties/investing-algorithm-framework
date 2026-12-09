@@ -163,7 +163,7 @@ Opt into `"qualification_paths"` when an independent exit path should not
 wait for unrelated indicator history. For example:
 
 ```python
-from investing_algorithm_framework import Rule
+from quantrig import Rule
 
 long_exit = ConfluenceScoreConfig(
     id="long_exit",
@@ -456,7 +456,7 @@ Define the card on the strategy and evaluate it from `generate_signals` after
 computing indicator values:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     AtLeast, ConfluenceCard, condition,
     EvaluationContext, Operator, PrimaryGroup, Requirement,
     DecisionTrace, ScoreRule, Signal, SignalSide,
@@ -530,8 +530,8 @@ primary requirement but still fail its score threshold.
 
 Use `DecisionTrace`, `DecisionTraceEntry`, `Signal.with_decision_trace()`, and
 `TradingStrategy.record_decision_trace()` for new code. The canonical module is
-`investing_algorithm_framework.domain.models.decision_trace`; public imports
-from `investing_algorithm_framework` are also supported.
+`quantrig.domain.models.decision_trace`; public imports
+from `quantrig` are also supported.
 
 Recorded non-signal decisions are available in `strategy.last_decision_traces`
 and `RunReport.decision_traces`, including the `/api/run-reports` response.
@@ -570,7 +570,7 @@ as well as trigger entry. Use `EvidenceGroup` in `secondary` for confirmation
 rules with their own thresholds:
 
 ```python
-from investing_algorithm_framework import EvidenceGroup
+from quantrig import EvidenceGroup
 
 entry_card = ConfluenceCard(
     name="Long reversal",
@@ -628,7 +628,7 @@ group thresholds. This is additive: existing `ConfluenceCard` definitions and
 their primary/secondary semantics are unchanged.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     AnyOf, ConfluenceScoreCard, ConfluenceScoreRule, EvaluationContext,
     Requirement, Rule, Threshold, condition,
 )

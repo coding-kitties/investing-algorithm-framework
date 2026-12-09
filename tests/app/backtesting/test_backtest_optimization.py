@@ -10,17 +10,17 @@ from uuid import uuid4
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     Algorithm, BacktestDateRange, BacktestEngine, BacktestIndex,
     BacktestRunConfiguration, BacktestWindow, CandidateProposal,
     CSVOHLCVDataProvider, IntegerParameter, OperationalException,
     OptimizationConfiguration,
     RESOURCE_DIRECTORY, StrategyOptimizer, Study, Universe, create_app,
 )
-from investing_algorithm_framework.infrastructure import BacktestService
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure import BacktestService
+from quantrig.infrastructure.services.backtesting \
     import optimization as coordinator_module
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_resources import BacktestResourceError
 from tests.scenarios.vector_vs_event_backtests.test_event_vs_vector_backtest \
     import CSV_FILENAME, LongCycleStrategy
@@ -63,7 +63,7 @@ class ScriptedOptimizer(StrategyOptimizer):
         }
 
     def load_state_dict(self, state):
-        from investing_algorithm_framework import TrialObservation
+        from quantrig import TrialObservation
 
         self.offset = state["offset"]
         self.observations = [
@@ -105,7 +105,7 @@ class OptimizationFixture(TestCase):
     engine = BacktestEngine.VECTOR
 
     def setUp(self):
-        from investing_algorithm_framework.infrastructure.database \
+        from quantrig.infrastructure.database \
             .sql_alchemy import teardown_sqlalchemy
 
         temp = TemporaryDirectory()

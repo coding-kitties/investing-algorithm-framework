@@ -7,8 +7,8 @@ const darkCodeTheme = themes.dracula;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'Investing algorithm framework',
-  tagline: 'Creating trading bots with the investing algorithm framework',
+  title: 'QuantRig',
+  tagline: 'Creating trading bots with the QuantRig',
   favicon: 'img/favicon.ico',
   url: 'https://coding-kitties.github.io', // Your GitHub Pages URL
   baseUrl: '/investing-algorithm-framework/',
@@ -67,7 +67,7 @@ const config = {
       // Replace with your project's social card
       image: 'img/docusaurus-social-card.jpg',
       navbar: {
-        title: 'Investing algorithm framework',
+        title: 'QuantRig',
         logo: {
           alt: 'Coding Kitties Logo',
           src: 'img/coding-kitties.svg',
@@ -122,7 +122,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} Investing algorithm framework. Built by Coding Kitties`,
+        copyright: `Copyright © ${new Date().getFullYear()} QuantRig. Built by Coding Kitties`,
       },
       prism: {
         theme: lightCodeTheme,

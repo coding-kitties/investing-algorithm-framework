@@ -1,8 +1,8 @@
 from datetime import datetime, timezone, date, timedelta
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import PortfolioSnapshot
-from investing_algorithm_framework.services import (
+from quantrig.domain import PortfolioSnapshot
+from quantrig.services import (
     get_mean_daily_return,
     get_mean_yearly_return
 )

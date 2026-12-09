@@ -2,15 +2,15 @@
 import unittest
 from types import SimpleNamespace
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     BacktestDateRange, BacktestMetrics, BacktestWindow, TradeStatus,
 )
-from investing_algorithm_framework.domain.backtesting.combine_backtests \
+from quantrig.domain.backtesting.combine_backtests \
     import generate_backtest_summary_metrics
-from investing_algorithm_framework.services.metrics.trades import (
+from quantrig.services.metrics.trades import (
     get_negative_trades, get_positive_trades,
 )
-from investing_algorithm_framework.services.metrics import win_rate
+from quantrig.services.metrics import win_rate
 
 
 def window_metrics(wins, losses, breakevens, gain, loss):

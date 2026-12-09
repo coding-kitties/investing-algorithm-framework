@@ -8,11 +8,11 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     AllOf, AnyOf, ConfluenceCard, Not, PrimaryGroup, Requirement, ScoreRule,
     Veto, condition,
 )
-from investing_algorithm_framework.domain.models.confluence_native import (
+from quantrig.domain.models.confluence_native import (
     _compile,
 )
 

@@ -126,11 +126,11 @@ have different sizes or members; see Section 8.
 
 Relevant implementation surfaces:
 
-- [Public app orchestration](../../investing_algorithm_framework/app/app.py)
-- [Backtest runner and checkpoints](../../investing_algorithm_framework/infrastructure/services/backtesting/backtest_service.py)
-- [Window-scoped scalar summaries and filters](../../investing_algorithm_framework/infrastructure/services/backtesting/vector_session_index.py)
-- [Algorithm ID generation](../../investing_algorithm_framework/domain/algorithm_id.py)
-- [Index row contract](../../investing_algorithm_framework/domain/backtesting/backtest_index_row.py)
+- [Public app orchestration](../../quantrig/app/app.py)
+- [Backtest runner and checkpoints](../../quantrig/infrastructure/services/backtesting/backtest_service.py)
+- [Window-scoped scalar summaries and filters](../../quantrig/infrastructure/services/backtesting/vector_session_index.py)
+- [Algorithm ID generation](../../quantrig/domain/algorithm_id.py)
+- [Index row contract](../../quantrig/domain/backtesting/backtest_index_row.py)
 
 ## 3. Goals and non-goals
 
@@ -162,7 +162,7 @@ Relevant implementation surfaces:
 Search a finite collection without declaring parameters or a factory:
 
 ```python
-from investing_algorithm_framework import OptimizationConfiguration
+from quantrig import OptimizationConfiguration
 
 results = app.run_backtests(
     algorithms=my_algorithms,

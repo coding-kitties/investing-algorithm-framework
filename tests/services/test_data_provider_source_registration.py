@@ -5,10 +5,10 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, CSVOHLCVDataProvider, DataSource,
 )
-from investing_algorithm_framework.services.data_providers \
+from quantrig.services.data_providers \
     .data_provider_service import DataProviderService
 
 

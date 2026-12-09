@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from investing_algorithm_framework import TradingStrategy, TimeUnit, Schedule, \
+from quantrig import TradingStrategy, TimeUnit, Schedule, \
     MarketCredential, PortfolioConfiguration
 from tests.resources import TestBase
 

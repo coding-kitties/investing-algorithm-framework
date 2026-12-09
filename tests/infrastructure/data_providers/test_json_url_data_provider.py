@@ -4,11 +4,11 @@ from unittest.mock import patch, MagicMock
 
 import polars as pl
 
-from investing_algorithm_framework import DataSource, JSONURLDataProvider
+from quantrig import DataSource, JSONURLDataProvider
 
 
 MOCK_TARGET = (
-    "investing_algorithm_framework.infrastructure.data_providers"
+    "quantrig.infrastructure.data_providers"
     ".base_url.urllib.request.urlopen"
 )
 
@@ -146,7 +146,7 @@ class TestJSONURLDataProvider(unittest.TestCase):
         self.assertEqual(request.headers["X-api-key"], "test-key")
         self.assertEqual(
             request.headers["User-agent"],
-            "investing-algorithm-framework"
+            "quantrig"
         )
 
     def test_cache_path_includes_headers(self):

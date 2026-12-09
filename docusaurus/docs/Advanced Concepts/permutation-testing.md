@@ -18,7 +18,7 @@ Configure the app and strategy data providers as for a normal backtest, then
 call `run_monte_carlo_test` with one date range:
 
 ```python
-from investing_algorithm_framework import BacktestDateRange
+from quantrig import BacktestDateRange
 
 date_range = BacktestDateRange(
     start_date=start_date,

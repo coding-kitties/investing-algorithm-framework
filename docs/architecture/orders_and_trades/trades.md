@@ -73,12 +73,12 @@ the side of the orders involved and the sign of the P&L formula.
 
 | Class | Responsibility |
 |---|---|
-| [`TradeService`](../../investing_algorithm_framework/services/trade_service/trade_service.py) | Owns all trade mutations. The only service permitted to create, allocate, or close trades. |
-| [`Trade`](../../investing_algorithm_framework/domain/models/trade/trade.py) | Domain entity. Carries `amount`, `available_amount`, `net_gain`, `is_short`, lists of `stop_losses` / `take_profits`. |
+| [`TradeService`](../../quantrig/services/trade_service/trade_service.py) | Owns all trade mutations. The only service permitted to create, allocate, or close trades. |
+| [`Trade`](../../quantrig/domain/models/trade/trade.py) | Domain entity. Carries `amount`, `available_amount`, `net_gain`, `is_short`, lists of `stop_losses` / `take_profits`. |
 | `TradeAllocation` | Audit row tying a closing order to the trade it consumed. Holds `amount`, `buy_fee`, `sell_fee`, `net_gain_contribution`, `amount_pending` for cancellation reversal. |
 | `TradeStopLoss` / `TradeTakeProfit` | Risk-rule records. `is_short` propagates from the parent trade so triggers fire in the right direction (see [`orders.md` §8](orders.md#8-stop-loss--take-profit)). |
-| [`OrderService`](../../investing_algorithm_framework/services/order_service/order_service.py) | Calls `TradeService.create_trade_at_fill` / `create_trade_allocations` / `close_short_trade_with_filled_cover_order` whenever it observes a positive filled-difference. |
-| [`TradeOrderEvaluator`](../../investing_algorithm_framework/services/trade_order_evaluator/) | Calls `get_triggered_stop_loss_orders` / `get_triggered_take_profit_orders` each iteration and submits the returned SELL/COVER orders. |
+| [`OrderService`](../../quantrig/services/order_service/order_service.py) | Calls `TradeService.create_trade_at_fill` / `create_trade_allocations` / `close_short_trade_with_filled_cover_order` whenever it observes a positive filled-difference. |
+| [`TradeOrderEvaluator`](../../quantrig/services/trade_order_evaluator/) | Calls `get_triggered_stop_loss_orders` / `get_triggered_take_profit_orders` each iteration and submits the returned SELL/COVER orders. |
 
 ---
 
@@ -88,7 +88,7 @@ Trades are no longer created when an order is *placed*. They are
 created when an order *fills*, by the order-update path:
 
 ```python
-# investing_algorithm_framework/services/order_service/order_service.py
+# quantrig/services/order_service/order_service.py
 filled_difference = new_filled - prior_filled
 if filled_difference > 0:
     if order.order_side == OrderSide.BUY.value:
@@ -313,8 +313,8 @@ fields onto trades.
 
 | Concern | File |
 |---|---|
-| Trade entity, constructor, `is_short` derivation | [`domain/models/trade/trade.py`](../../investing_algorithm_framework/domain/models/trade/trade.py) |
-| Trade service (create / allocate / close / SL/TP) | [`services/trade_service/trade_service.py`](../../investing_algorithm_framework/services/trade_service/trade_service.py) |
+| Trade entity, constructor, `is_short` derivation | [`domain/models/trade/trade.py`](../../quantrig/domain/models/trade/trade.py) |
+| Trade service (create / allocate / close / SL/TP) | [`services/trade_service/trade_service.py`](../../quantrig/services/trade_service/trade_service.py) |
 | `create_trade_at_fill` (long) | `trade_service.py` line 111 |
 | `create_short_trade_at_fill` (short) | `trade_service.py` line 207 |
 | `close_short_trade_with_filled_cover_order` | `trade_service.py` line 276 |
@@ -322,8 +322,8 @@ fields onto trades.
 | `update_trade_with_removed_sell_order` | `trade_service.py` line 705 |
 | `add_stop_loss` / `add_take_profit` | `trade_service.py` lines 951 / 1065 |
 | `get_triggered_stop_loss_orders` / `take_profit` | `trade_service.py` lines 1165 / 1270 |
-| `Order.add_pending_stop_loss` / pending TP | [`domain/models/order/order.py`](../../investing_algorithm_framework/domain/models/order/order.py) |
-| Repositories (Trade, TradeAllocation, SL, TP) | [`infrastructure/repositories/`](../../investing_algorithm_framework/infrastructure/repositories/) |
+| `Order.add_pending_stop_loss` / pending TP | [`domain/models/order/order.py`](../../quantrig/domain/models/order/order.py) |
+| Repositories (Trade, TradeAllocation, SL, TP) | [`infrastructure/repositories/`](../../quantrig/infrastructure/repositories/) |
 
 ---
 

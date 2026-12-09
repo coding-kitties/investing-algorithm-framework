@@ -23,7 +23,7 @@ from unittest import TestCase
 
 import polars as pl
 
-from investing_algorithm_framework.infrastructure import (
+from quantrig.infrastructure import (
     OHLCVDataProviderBase,
 )
 

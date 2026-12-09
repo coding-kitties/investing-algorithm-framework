@@ -9,19 +9,19 @@ from uuid import uuid4
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, BacktestEngine, BacktestIndex, BacktestRunConfiguration,
     BacktestWindow, CSVOHLCVDataProvider, DecisionTrace, DecisionTraceEntry,
     RESOURCE_DIRECTORY, Study, Universe, create_app, IndicatorConfig,
     StopLossRule, TakeProfitRule, SignalSide,
 )
-from investing_algorithm_framework.domain import OperationalException
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.domain import OperationalException
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_session_index import SESSION_INDEX_FILENAME
-from investing_algorithm_framework.services.run_reports import RunReportService
-from investing_algorithm_framework.services.backtest_store.recording import \
+from quantrig.services.run_reports import RunReportService
+from quantrig.services.backtest_store.recording import \
     iter_signal_reports
 from tests.scenarios.vector_vs_event_backtests.test_event_vs_vector_backtest \
     import CSV_FILENAME, LONG_START_DATE, LONG_END_DATE, SHORT_START_DATE, \
@@ -104,7 +104,7 @@ class TestBacktestRunReports(TestCase):
         )
 
     def test_default_reports_are_none(self):
-        from investing_algorithm_framework import IndicatorEngine
+        from quantrig import IndicatorEngine
 
         self.strategy.indicator_configs = [IndicatorConfig(
             id="trend", indicator="ema", period=1,
@@ -259,7 +259,7 @@ class TestBacktestRunReports(TestCase):
         self.assertTrue(references[0].endswith(".jsonl.gz"))
         self.assertTrue((index.directory / references[0]).is_file())
         with patch(
-            "investing_algorithm_framework.domain.backtesting."
+            "quantrig.domain.backtesting."
             "run_report_storage.iter_run_reports",
             side_effect=AssertionError("Reports must load explicitly"),
         ):
@@ -372,7 +372,7 @@ class TestBacktestRunReports(TestCase):
 
     def test_persistence_failure_propagates_even_when_continuing(self):
         with patch(
-            "investing_algorithm_framework.domain.backtesting."
+            "quantrig.domain.backtesting."
             "run_report_storage.save_run_reports",
             side_effect=OSError("Disk full"),
         ):

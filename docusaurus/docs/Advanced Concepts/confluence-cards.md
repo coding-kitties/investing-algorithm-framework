@@ -15,7 +15,7 @@ Use `PrimaryGroup` for the core hypothesis and `EvidenceGroup` for supporting
 confirmation. Each `ScoreRule` combines a condition with a point value.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     ConfluenceCard, EvidenceGroup, Operator, PrimaryGroup,
     ScoreRule, condition,
 )

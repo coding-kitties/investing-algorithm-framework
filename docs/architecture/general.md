@@ -1,7 +1,7 @@
 # Framework architecture
 
 This document describes the high-level architecture of
-`investing-algorithm-framework` (IAF) as of v9.0. It covers the
+`quantrig` (IAF) as of v9.0. It covers the
 package layout, the runtime lifecycle, the layering between domain /
 services / infrastructure, and the main extension points exposed to
 user code.
@@ -55,7 +55,7 @@ For the dual-engine backtest design, see
 The dependency direction is **inward only**: `infrastructure` and
 `services` import from `domain`, never the other way around. The
 `app` layer wires the three together via a single
-[`dependency_container.py`](../../investing_algorithm_framework/dependency_container.py).
+[`dependency_container.py`](../../quantrig/dependency_container.py).
 
 ---
 
@@ -211,13 +211,13 @@ singleton.
 
 | You want to understand… | Start here |
 |---|---|
-| App startup & lifecycle | [`investing_algorithm_framework/app/app.py`](../../investing_algorithm_framework/app/app.py) |
-| The per-iteration loop | [`investing_algorithm_framework/app/eventloop.py`](../../investing_algorithm_framework/app/eventloop.py) |
-| What strategies can call | [`investing_algorithm_framework/app/context.py`](../../investing_algorithm_framework/app/context.py) |
-| Order lifecycle | [`investing_algorithm_framework/services/order_service/order_service.py`](../../investing_algorithm_framework/services/order_service/order_service.py) — and [`order-architecture.md`](order-architecture.md) |
-| Trade lifecycle | [`investing_algorithm_framework/services/trade_service/trade_service.py`](../../investing_algorithm_framework/services/trade_service/trade_service.py) |
-| Backtest evaluator (event engine) | [`investing_algorithm_framework/services/trade_order_evaluator/backtest_trade_oder_evaluator.py`](../../investing_algorithm_framework/services/trade_order_evaluator/backtest_trade_oder_evaluator.py) |
-| Live order/portfolio sync | [`investing_algorithm_framework/services/trade_order_evaluator/default_trade_order_evaluator.py`](../../investing_algorithm_framework/services/trade_order_evaluator/default_trade_order_evaluator.py) |
+| App startup & lifecycle | [`quantrig/app/app.py`](../../quantrig/app/app.py) |
+| The per-iteration loop | [`quantrig/app/eventloop.py`](../../quantrig/app/eventloop.py) |
+| What strategies can call | [`quantrig/app/context.py`](../../quantrig/app/context.py) |
+| Order lifecycle | [`quantrig/services/order_service/order_service.py`](../../quantrig/services/order_service/order_service.py) — and [`order-architecture.md`](order-architecture.md) |
+| Trade lifecycle | [`quantrig/services/trade_service/trade_service.py`](../../quantrig/services/trade_service/trade_service.py) |
+| Backtest evaluator (event engine) | [`quantrig/services/trade_order_evaluator/backtest_trade_oder_evaluator.py`](../../quantrig/services/trade_order_evaluator/backtest_trade_oder_evaluator.py) |
+| Live order/portfolio sync | [`quantrig/services/trade_order_evaluator/default_trade_order_evaluator.py`](../../quantrig/services/trade_order_evaluator/default_trade_order_evaluator.py) |
 | Scheduling | `domain/models/scheduling/` + *§8 of the migration guide* |
 | Backtest storage format | [`bundle-format-v2.md`](open_backtest_format.md), [`backtest_storage.md`](backtest_storage.md), [`tiered-backtest-storage.md`](tiered-backtest-storage.md) |
 | Pipeline API | [`pipeline-api.md`](pipeline-api.md) |

@@ -5,11 +5,11 @@ import shutil
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from investing_algorithm_framework import TradingStrategy, DataSource, \
+from quantrig import TradingStrategy, DataSource, \
     DataType, MarketCredential, PortfolioConfiguration, \
     DataProvider, Schedule, TimeUnit
-from investing_algorithm_framework.app.eventloop import EventLoopService
-from investing_algorithm_framework.services import \
+from quantrig.app.eventloop import EventLoopService
+from quantrig.services import \
     BacktestTradeOrderEvaluator
 from tests.resources import TestBase
 
@@ -23,7 +23,7 @@ class TestNativeScheduledLoop(TestCase):
         )
 
     def test_native_lifecycle_order_and_failure_boundaries(self):
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting, native_event_scope
 
         try:
@@ -74,7 +74,7 @@ class TestNativeScheduledLoop(TestCase):
                                          expected)
 
     def test_native_market_refresh_and_failure_order(self):
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting, native_event_scope
 
         try:
@@ -162,7 +162,7 @@ class TestNativeScheduledLoop(TestCase):
                 execute()
         else:
             with patch(
-                'investing_algorithm_framework.app.eventloop.tqdm',
+                'quantrig.app.eventloop.tqdm',
             ) as progress_factory:
                 execute()
             progress = progress_factory.return_value.__enter__.return_value
@@ -175,7 +175,7 @@ class TestNativeScheduledLoop(TestCase):
 
     def test_native_callback_order_and_failure_parity(self):
         try:
-            from investing_algorithm_framework.app.native_schedule import \
+            from quantrig.app.native_schedule import \
                 load_native_schedule
             load_native_schedule()
         except ImportError:
@@ -189,7 +189,7 @@ class TestNativeScheduledLoop(TestCase):
 
     def test_missing_extension_fallback_is_before_first_tick(self):
         with patch(
-            'investing_algorithm_framework.app.native_schedule.'
+            'quantrig.app.native_schedule.'
             'load_native_schedule', side_effect=ImportError('missing'),
         ):
             self.assertEqual(self._exercise('python'), self._exercise('auto'))
@@ -198,7 +198,7 @@ class TestNativeScheduledLoop(TestCase):
 
     def test_native_schedule_rejects_unsorted_before_callbacks(self):
         try:
-            from investing_algorithm_framework.app.native_schedule import \
+            from quantrig.app.native_schedule import \
                 load_native_schedule
             runner = load_native_schedule()
         except ImportError:
@@ -217,7 +217,7 @@ class TestNativeScheduledLoop(TestCase):
         )
 
     def test_timestamp_normalization_preserves_microseconds(self):
-        from investing_algorithm_framework.app.native_schedule import \
+        from quantrig.app.native_schedule import \
             prepare_native_schedule, NativeScheduleUnsupported
         offset = timezone(timedelta(hours=2))
         times = [
@@ -226,7 +226,7 @@ class TestNativeScheduledLoop(TestCase):
             datetime(1970, 1, 1, 0, 0, 0, 1, tzinfo=timezone.utc),
         ]
         with patch(
-            'investing_algorithm_framework.app.native_schedule.'
+            'quantrig.app.native_schedule.'
             'load_native_schedule', return_value=Mock(),
         ):
             _, timestamps = prepare_native_schedule(times, 'rust')

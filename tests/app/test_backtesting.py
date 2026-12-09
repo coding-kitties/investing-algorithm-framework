@@ -14,13 +14,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Dict, Any
 from unittest import TestCase
 
-from investing_algorithm_framework import TradingStrategy, Algorithm, \
+from quantrig import TradingStrategy, Algorithm, \
     create_app, RESOURCE_DIRECTORY, PortfolioConfiguration, \
     BacktestDateRange, TimeUnit, Schedule, Study, Universe, \
     BacktestWindow, BacktestEngine
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
-from investing_algorithm_framework.domain import SQLALCHEMY_DATABASE_URI
+from quantrig.domain import SQLALCHEMY_DATABASE_URI
 
 
 # ---------------------------------------------------------------------------

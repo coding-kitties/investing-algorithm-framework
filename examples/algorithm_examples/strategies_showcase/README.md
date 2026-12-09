@@ -2,7 +2,7 @@
 
 This folder contains one subfolder per strategy *type*. The goal is to show how
 to implement different logic patterns and data requirements with the
-`investing_algorithm_framework`, and to provide a starting point for your own
+`quantrig`, and to provide a starting point for your own
 research. **The strategies are intentionally simple and are not meant to be
 profitable as-is** — they are reference implementations of a pattern, not
 production-grade alpha.

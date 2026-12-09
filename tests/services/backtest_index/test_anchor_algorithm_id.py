@@ -22,20 +22,20 @@ import tempfile
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.cli.index_command import (
+from quantrig.cli.index_command import (
     list_index, rank_index,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestRun,
     BacktestSummaryMetrics,
 )
-from investing_algorithm_framework.domain.backtesting.backtest_index_row \
+from quantrig.domain.backtesting.backtest_index_row \
     import BacktestIndexRow
-from investing_algorithm_framework.domain.backtesting.combine_backtests \
+from quantrig.domain.backtesting.combine_backtests \
     import combine_backtests
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
-from investing_algorithm_framework.services.backtest_index import (
+from quantrig.domain import BacktestWindow, BacktestDateRange
+from quantrig.services.backtest_index import (
     SqliteBacktestIndex,
 )
 

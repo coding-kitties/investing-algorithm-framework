@@ -27,7 +27,7 @@ validate surviving strategies with the event-driven engine before deployment.
 ### Single Strategy
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     create_app, BacktestDateRange, SnapshotInterval, Study, Universe,
     BacktestWindow, BacktestEngine, BacktestRunConfiguration,
 )
@@ -64,7 +64,7 @@ Compare many strategy configurations independently. Each strategy receives its
 own portfolio and produces its own `.obtf` bundle:
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 strategies = [
     MyStrategy(rsi_period=10),
     MyStrategy(rsi_period=14),

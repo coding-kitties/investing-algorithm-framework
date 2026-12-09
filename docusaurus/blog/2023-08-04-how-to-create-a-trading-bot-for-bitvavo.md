@@ -6,7 +6,7 @@ authors:
     title: How to create a trading bot for bitvavo
     url: https://github.com/mduyn
     image_url: https://github.com/mduyn.png
-tags: [trading bot, bitvavo, crypto, investing algorithm, investing algorithm framework]
+tags: [trading bot, bitvavo, crypto, investing algorithm, QuantRig]
 ---
 
 [Bitvavo](https://bitvavo.com) is a European crypto exchange, and it's the exchange most of the framework's own
@@ -16,7 +16,7 @@ which makes it convenient for backtesting and experimenting before you ever add 
 ## How to create a trading bot for bitvavo
 
 ```bash
-pip install investing-algorithm-framework
+pip install quantrig
 ```
 
 ## Connect to Bitvavo
@@ -24,7 +24,7 @@ pip install investing-algorithm-framework
 For backtesting only, you don't need a Bitvavo account at all — market data is public:
 
 ```python
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 app = create_app()
 app.add_market(market="bitvavo", trading_symbol="EUR", initial_balance=400)
@@ -61,7 +61,7 @@ from typing import Any, Dict, Iterable
 
 from pyindicators import ema, crossover, crossunder
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource, PositionSize, TakeProfitRule,
     Signal, SignalSide, signals_from_column,
 )
@@ -125,7 +125,7 @@ class BitvavoEMACrossoverStrategy(TradingStrategy):
 
 ```python
 # app.py
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 from strategy import BitvavoEMACrossoverStrategy
 
@@ -140,7 +140,7 @@ app.add_market(market="bitvavo", trading_symbol="EUR", initial_balance=400)
 # backtest.py
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import BacktestDateRange, pretty_print_backtest
+from quantrig import BacktestDateRange, pretty_print_backtest
 
 from app import app
 

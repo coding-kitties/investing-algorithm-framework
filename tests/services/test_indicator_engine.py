@@ -13,13 +13,13 @@ import polars as pl
 import pytest
 from pandas.testing import assert_frame_equal
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConfluenceScoreCard, ConfluenceScoreConfig, DataSource, IndicatorConfig,
     IndicatorEngine, IndicatorRule, Rule, Schedule, TradingStrategy,
     Requirement, Veto, condition, RunReport,
     SignalSide,
 )
-from investing_algorithm_framework.services.strategy_phases import (
+from quantrig.services.strategy_phases import (
     CollectSignalsPhase, DEFAULT_PHASES, EvaluateIndicatorsPhase, PhaseState,
 )
 
@@ -961,7 +961,7 @@ def test_requirements_vetoes_and_native_output_rule_readiness():
 
 
 def test_dedup_computes_once_and_fresh_prepare_discards_recursive_origin():
-    from investing_algorithm_framework.services import indicator_engine as module
+    from quantrig.services import indicator_engine as module
     frame = prices(30)
     configs = [config(period=3), config(id="alias", period=3)]
     engine = IndicatorEngine(configs, {"a": score(), "b": score(lookback_period=4)}, [source()])

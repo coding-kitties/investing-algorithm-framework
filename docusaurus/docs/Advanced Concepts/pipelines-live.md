@@ -138,7 +138,7 @@ The same `Pipeline` subclasses you use in backtests run live.
 
 Live trading is frequently deployed on **AWS Lambda** or **Azure
 Functions** via the framework's stateless mode (see
-`investing_algorithm_framework/cli/deploy_to_aws_lambda.py` and
+`quantrig/cli/deploy_to_aws_lambda.py` and
 `deploy_to_azure_function.py`). The pipeline runtime is designed to
 be safe in those environments:
 

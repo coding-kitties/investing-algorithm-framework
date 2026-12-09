@@ -1,5 +1,5 @@
-from investing_algorithm_framework.domain import OrderSide, OrderType, OrderStatus
-from investing_algorithm_framework.domain import PortfolioConfiguration, MarketCredential
+from quantrig.domain import OrderSide, OrderType, OrderStatus
+from quantrig.domain import PortfolioConfiguration, MarketCredential
 from tests.resources import TestBase
 from datetime import datetime, timedelta, timezone
 

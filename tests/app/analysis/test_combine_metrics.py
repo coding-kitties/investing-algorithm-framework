@@ -1,8 +1,8 @@
 from unittest import TestCase
 from datetime import datetime, date
-from investing_algorithm_framework.domain import Trade, BacktestMetrics, \
+from quantrig.domain import Trade, BacktestMetrics, \
     BacktestWindow, BacktestDateRange
-from investing_algorithm_framework.analysis.ranking import combine_backtest_metrics
+from quantrig.analysis.ranking import combine_backtest_metrics
 
 
 def _backtest_window(start_date, end_date):

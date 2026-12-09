@@ -6,16 +6,16 @@ from datetime import datetime, timezone
 
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration,
     MarketCredential,
     OrderStatus,
     TradeStatus,
     BacktestDateRange,
 )
-from investing_algorithm_framework.domain import INDEX_DATETIME
-from investing_algorithm_framework.domain import Order
-from investing_algorithm_framework.services import (
+from quantrig.domain import INDEX_DATETIME
+from quantrig.domain import Order
+from quantrig.services import (
     BacktestTradeOrderEvaluator,
     OrderBacktestService,
 )
@@ -31,9 +31,9 @@ OHLCV_CSV = os.path.join(
 
 class TestNativeEventFills(unittest.TestCase):
     def test_backend_fallback_and_validation(self):
-        from investing_algorithm_framework.services.trade_order_evaluator \
+        from quantrig.services.trade_order_evaluator \
             .native import NativeEventFillUnsupported
-        target = ('investing_algorithm_framework.services.'
+        target = ('quantrig.services.'
                   'trade_order_evaluator.native.load_native_event_fills')
         arguments = dict(trade_service=MagicMock(), order_service=MagicMock(),
                          trade_stop_loss_service=MagicMock(),
@@ -55,7 +55,7 @@ class TestNativeEventFills(unittest.TestCase):
                 **arguments, event_fill_backend='invalid')
 
     def test_stop_limit_trigger_without_fill_and_input_fallback(self):
-        from investing_algorithm_framework.services.trade_order_evaluator \
+        from quantrig.services.trade_order_evaluator \
             .native import NativeEventFillUnsupported, load_native_event_fills
         try:
             native = load_native_event_fills()
@@ -85,7 +85,7 @@ class TestNativeEventFills(unittest.TestCase):
         with self.assertRaises(NativeEventFillUnsupported):
             evaluator._check_has_executed(order, unsupported)
         evaluator.event_fill_backend = 'auto'
-        with patch('investing_algorithm_framework.services.'
+        with patch('quantrig.services.'
                    'trade_order_evaluator.trade_order_evaluator.'
                    'TradeOrderEvaluator._check_has_executed') as fallback:
             evaluator._check_has_executed(order, unsupported)
@@ -95,7 +95,7 @@ class TestNativeEventFills(unittest.TestCase):
                                        1.0, None, False)
 
     def test_custom_blotter_partial_fill_and_no_fill_parity(self):
-        from investing_algorithm_framework.services.trade_order_evaluator \
+        from quantrig.services.trade_order_evaluator \
             .native import load_native_event_fills
         try:
             load_native_event_fills()
@@ -141,7 +141,7 @@ class TestNativeEventFills(unittest.TestCase):
 
     def test_exact_decisions_and_fill_updates(self):
         try:
-            from investing_algorithm_framework.services.trade_order_evaluator \
+            from quantrig.services.trade_order_evaluator \
                 .native import load_native_event_fills
             load_native_event_fills()
         except ImportError:

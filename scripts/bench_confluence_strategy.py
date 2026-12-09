@@ -21,7 +21,7 @@ import pandas as pd
 from examples.framework_features.two_hour_confluence_strategy import (
     TwoHourConfluenceStrategy,
 )
-from investing_algorithm_framework.domain import INDEX_DATETIME
+from quantrig.domain import INDEX_DATETIME
 
 
 def workload(rows):

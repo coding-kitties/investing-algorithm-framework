@@ -11,10 +11,10 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from investing_algorithm_framework import StrategyScenario
-from investing_algorithm_framework.services.data_providers \
+from quantrig import StrategyScenario
+from quantrig.services.data_providers \
     .data_provider_service import DataProviderService
-from investing_algorithm_framework.services.strategy_phases import (
+from quantrig.services.strategy_phases import (
     CollectSignalsPhase,
     PhaseState,
     ResolveConflictsPhase,

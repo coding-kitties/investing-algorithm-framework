@@ -64,7 +64,7 @@ The easiest way to add a new data source is to extend `OHLCVDataProviderBase`. T
 ```python
 import polars as pl
 from datetime import datetime
-from investing_algorithm_framework import OHLCVDataProviderBase
+from quantrig import OHLCVDataProviderBase
 
 class MyBrokerOHLCVDataProvider(OHLCVDataProviderBase):
     # The market string that DataSources will use
@@ -127,7 +127,7 @@ class MyBrokerOHLCVDataProvider(OHLCVDataProviderBase):
 ### Using It
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     create_app,
     DataSource,
     MarketCredential,
@@ -229,7 +229,7 @@ These are handled automatically by the base class:
 If you need to provide non-OHLCV data or need complete control, extend `DataProvider` directly. You must implement all abstract methods:
 
 ```python
-from investing_algorithm_framework import DataProvider, DataType, DataSource
+from quantrig import DataProvider, DataType, DataSource
 
 class CustomSentimentDataProvider(DataProvider):
     data_type = DataType.CUSTOM_DATA
@@ -303,7 +303,7 @@ Custom providers added via `app.add_data_provider()` receive a default priority 
 Providers that require authentication use `MarketCredential`:
 
 ```python
-from investing_algorithm_framework import MarketCredential
+from quantrig import MarketCredential
 
 app.add_market_credential(
     MarketCredential(

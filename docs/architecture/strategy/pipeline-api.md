@@ -23,7 +23,7 @@
 ## 2. Public API
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, Pipeline, Returns, AverageDollarVolume, TimeUnit,
 )
 

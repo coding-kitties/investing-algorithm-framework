@@ -16,13 +16,13 @@ Covers the full execute=True / sync=True lifecycle:
   portfolio with +200 EUR net (proceeds 1000 \u2212 cover cost 800).
 """
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration,
     MarketCredential,
     OrderStatus,
     TradeStatus,
 )
-from investing_algorithm_framework.domain import OrderSide
+from quantrig.domain import OrderSide
 from tests.resources import TestBase
 
 

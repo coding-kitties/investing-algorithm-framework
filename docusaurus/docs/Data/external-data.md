@@ -30,7 +30,7 @@ Declare external data sources alongside your market data. The framework fetches 
 ### CSV
 
 ```python
-from investing_algorithm_framework import TradingStrategy, DataSource, TimeUnit
+from quantrig import TradingStrategy, DataSource, TimeUnit
 
 class SentimentStrategy(TradingStrategy):
     time_unit = TimeUnit.DAY
@@ -147,7 +147,7 @@ import os
 
 import polars as pl
 
-from investing_algorithm_framework import TimeUnit, TradingStrategy
+from quantrig import TimeUnit, TradingStrategy
 
 
 def extract_adanos_stocks(raw_text):

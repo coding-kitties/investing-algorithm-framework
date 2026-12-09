@@ -6,17 +6,17 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 from types import SimpleNamespace
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, INDEX_DATETIME, BacktestDateRange
-from investing_algorithm_framework.services import OrderBacktestService
+from quantrig.services import OrderBacktestService
 from tests.resources import TestBase
 
 
 class TestFifoQuantityBoundaries(TestCase):
     def test_python_fifo_accepts_roundoff_but_not_real_shortages(self):
         from math import ulp
-        from investing_algorithm_framework.domain import OperationalException
-        from investing_algorithm_framework.services.trade_service \
+        from quantrig.domain import OperationalException
+        from quantrig.services.trade_service \
             .trade_service import TradeService
 
         for available in (0.03818035927340444, 3.818035927340444e-14):
@@ -33,7 +33,7 @@ class TestFifoQuantityBoundaries(TestCase):
                         id=2, target_symbol='BTC',
                         amount=available + excess_ulps * ulp(available))
                     with patch(
-                        'investing_algorithm_framework.services.trade_service.'
+                        'quantrig.services.trade_service.'
                         'trade_service.native_event_engine', return_value=None,
                     ):
                         if excess_ulps == 64:
@@ -51,15 +51,15 @@ class TestFifoQuantityBoundaries(TestCase):
 
     def test_python_fifo_never_closes_a_missing_position(self):
         from math import ulp
-        from investing_algorithm_framework.domain import OperationalException
-        from investing_algorithm_framework.services.trade_service \
+        from quantrig.domain import OperationalException
+        from quantrig.services.trade_service \
             .trade_service import TradeService
 
         service = SimpleNamespace(
             position_repository=Mock(), get_all=Mock(return_value=[]))
         order = SimpleNamespace(id=1, target_symbol='BTC', amount=ulp(0.0))
         with patch(
-            'investing_algorithm_framework.services.trade_service.'
+            'quantrig.services.trade_service.'
             'trade_service.native_event_engine', return_value=None,
         ), self.assertRaisesRegex(OperationalException, 'Not enough'):
             TradeService._create_trade_allocations_fifo(service, order)
@@ -67,7 +67,7 @@ class TestFifoQuantityBoundaries(TestCase):
 
 class TestNativeEventTransitions(TestCase):
     def setUp(self):
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting
         try:
             self.native = load_native_event_accounting()
@@ -232,7 +232,7 @@ class TestNativeEventTransitions(TestCase):
                          30.0 + (cost if short else filled * price)))
 
     def test_settlement_contract_is_checked_before_scope_entry(self):
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             native_event_scope, native_event_engine
 
         with patch.object(self.native, 'EVENT_SETTLEMENT_SEMANTICS_VERSION',
@@ -255,9 +255,9 @@ class TestNativeEventTransitions(TestCase):
                           0.0, 0.0, 1.0)], [(0.0, 0.0)], 1.0, 10.0, 0.0)
 
     def test_risk_paths_match_python_exactly(self):
-        from investing_algorithm_framework.domain import TradeStopLoss, \
+        from quantrig.domain import TradeStopLoss, \
             TradeTakeProfit
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             native_event_scope
 
         randomizer = random.Random(20260921)
@@ -292,9 +292,9 @@ class TestNativeEventTransitions(TestCase):
                     self.assertEqual(vars(expected), vars(actual))
 
     def test_scope_restores_python_after_native_failure(self):
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             native_event_scope, native_event_engine
-        from investing_algorithm_framework.domain import TradeStopLoss
+        from quantrig.domain import TradeStopLoss
 
         rule = TradeStopLoss(trade_id=1, percentage=5, open_price=100,
                              sell_amount=1)
@@ -455,7 +455,7 @@ class TestOrderBacktestService(TestBase):
     def test_memory_accounting_without_sql(self):
         from sqlalchemy import event
         from sqlalchemy.engine import Engine
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_memory import event_memory_scope
 
         def reject_sql(*args):
@@ -475,9 +475,9 @@ class TestOrderBacktestService(TestBase):
 
     def test_full_fifo_exit_after_three_fractional_entries(self):
         from math import fsum
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_memory import event_memory_scope
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting
 
         backends = ['python']
@@ -538,9 +538,9 @@ class TestOrderBacktestService(TestBase):
                                     .trade_allocation_repository.get_all()))
 
     def test_rust_archive_accounting(self):
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_memory import event_memory_scope
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting
 
         try:
@@ -562,9 +562,9 @@ class TestOrderBacktestService(TestBase):
                 self.assertEqual(plans.call_count, 2)
 
     def test_rust_archive_accounting_regressions(self):
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_memory import event_memory_scope
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting
 
         try:
@@ -587,9 +587,9 @@ class TestOrderBacktestService(TestBase):
                 scenario()
 
     def test_rust_archive_short_fifo_cost_and_fees(self):
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_memory import event_memory_scope
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting
 
         try:
@@ -605,10 +605,10 @@ class TestOrderBacktestService(TestBase):
             self.test_short_fifo_cost_and_fees()
 
     def test_rust_hedge_explicit_exit_and_partial_cancel_parity(self):
-        from investing_algorithm_framework.domain import PositionMode
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.domain import PositionMode
+        from quantrig.infrastructure.repositories \
             .event_memory import event_memory_scope
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting
 
         try:

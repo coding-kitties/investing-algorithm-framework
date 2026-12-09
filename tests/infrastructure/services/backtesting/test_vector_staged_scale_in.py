@@ -4,13 +4,13 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration, PositionSize, ScalingRule, SignalSeries,
     SignalSide, TradingCost,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_backtest_service import VectorBacktestService
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_native import NativeExecutionUnsupported
 from scripts.bench_vector_snapshot_events import CyclingStrategy, workload
 
@@ -257,7 +257,7 @@ class TestVectorStagedScaleIn(TestCase):
 
     def test_auto_logs_python_fallback_and_rust_rejects_metadata(self):
         with self.assertLogs(
-            "investing_algorithm_framework.infrastructure.services."
+            "quantrig.infrastructure.services."
             "backtesting.vector_backtest_service", level="INFO",
         ) as logs:
             run = self.execute({"ASSET0": {0: (1,)}}, backend="auto")

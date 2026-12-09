@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from investing_algorithm_framework.services.metrics.value_at_risk import (
+from quantrig.services.metrics.value_at_risk import (
     get_conditional_value_at_risk,
     get_value_at_risk,
 )

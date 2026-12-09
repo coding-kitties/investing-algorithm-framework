@@ -1,7 +1,7 @@
 from unittest import TestCase
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework.domain import BacktestDateRange
+from quantrig.domain import BacktestDateRange
 
 
 class Test(TestCase):

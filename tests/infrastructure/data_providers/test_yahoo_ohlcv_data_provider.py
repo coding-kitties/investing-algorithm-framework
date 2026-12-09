@@ -6,8 +6,8 @@ from unittest.mock import patch, MagicMock
 import pandas as pd
 import polars as pl
 
-from investing_algorithm_framework.domain import DataType, DataSource
-from investing_algorithm_framework.infrastructure import \
+from quantrig.domain import DataType, DataSource
+from quantrig.infrastructure import \
     YahooOHLCVDataProvider
 
 
@@ -52,7 +52,7 @@ class TestYahooOHLCVDataProviderHasData(TestCase):
         self.assertFalse(provider.has_data(data_source))
 
     @patch(
-        "investing_algorithm_framework.infrastructure"
+        "quantrig.infrastructure"
         ".data_providers.yahoo._ensure_yfinance"
     )
     def test_returns_true_for_valid_yahoo_symbol(self, mock_yf):
@@ -71,7 +71,7 @@ class TestYahooOHLCVDataProviderHasData(TestCase):
         self.assertTrue(provider.has_data(data_source))
 
     @patch(
-        "investing_algorithm_framework.infrastructure"
+        "quantrig.infrastructure"
         ".data_providers.yahoo._ensure_yfinance"
     )
     def test_returns_false_for_invalid_yahoo_symbol(self, mock_yf):
@@ -104,7 +104,7 @@ class TestYahooOHLCVDataProviderGetData(TestCase):
     """Test the get_data method with mocked yfinance."""
 
     @patch(
-        "investing_algorithm_framework.infrastructure"
+        "quantrig.infrastructure"
         ".data_providers.yahoo.YahooOHLCVDataProvider._download_ohlcv"
     )
     def test_get_data_returns_polars_dataframe(self, mock_download):
@@ -132,7 +132,7 @@ class TestYahooOHLCVDataProviderGetData(TestCase):
         self.assertEqual(len(data), 5)
 
     @patch(
-        "investing_algorithm_framework.infrastructure"
+        "quantrig.infrastructure"
         ".data_providers.yahoo.YahooOHLCVDataProvider._download_ohlcv"
     )
     def test_get_data_returns_pandas_when_configured(self, mock_download):
@@ -217,7 +217,7 @@ class TestYahooOHLCVDataProviderRegistration(TestCase):
     """Test that Yahoo provider is registered as a default provider."""
 
     def test_in_default_data_providers(self):
-        from investing_algorithm_framework.infrastructure.data_providers \
+        from quantrig.infrastructure.data_providers \
             import get_default_data_providers
         providers = get_default_data_providers()
         yahoo_providers = [
@@ -227,7 +227,7 @@ class TestYahooOHLCVDataProviderRegistration(TestCase):
         self.assertEqual(len(yahoo_providers), 1)
 
     def test_in_default_ohlcv_data_providers(self):
-        from investing_algorithm_framework.infrastructure.data_providers \
+        from quantrig.infrastructure.data_providers \
             import get_default_ohlcv_data_providers
         providers = get_default_ohlcv_data_providers()
         yahoo_providers = [

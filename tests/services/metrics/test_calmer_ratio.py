@@ -1,9 +1,9 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock
-from investing_algorithm_framework.domain import BacktestRun
+from quantrig.domain import BacktestRun
 
-from investing_algorithm_framework import get_calmar_ratio
+from quantrig import get_calmar_ratio
 
 
 class MockSnapshot:

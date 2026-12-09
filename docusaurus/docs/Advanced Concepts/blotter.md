@@ -40,7 +40,7 @@ Slippage models determine how the execution price deviates from the intended ord
 Orders fill at the exact intended price.
 
 ```python
-from investing_algorithm_framework import SimulationBlotter, NoSlippage
+from quantrig import SimulationBlotter, NoSlippage
 
 app.set_blotter(SimulationBlotter(
     slippage_model=NoSlippage()
@@ -52,7 +52,7 @@ app.set_blotter(SimulationBlotter(
 Buy orders fill at a slightly higher price, sell orders at a slightly lower price.
 
 ```python
-from investing_algorithm_framework import SimulationBlotter, PercentageSlippage
+from quantrig import SimulationBlotter, PercentageSlippage
 
 # 0.1% slippage
 app.set_blotter(SimulationBlotter(
@@ -67,7 +67,7 @@ For a buy order at price `100.0` with `0.1%` slippage, the fill price becomes `1
 Adds or subtracts a fixed amount from the order price.
 
 ```python
-from investing_algorithm_framework import SimulationBlotter, FixedSlippage
+from quantrig import SimulationBlotter, FixedSlippage
 
 # $0.05 slippage per order
 app.set_blotter(SimulationBlotter(
@@ -80,7 +80,7 @@ app.set_blotter(SimulationBlotter(
 Volume-aware model with quadratic price impact. Limits fills to a fraction of bar volume, producing partial fills for large orders relative to liquidity.
 
 ```python
-from investing_algorithm_framework import SimulationBlotter, VolumeShareSlippage
+from quantrig import SimulationBlotter, VolumeShareSlippage
 
 app.set_blotter(SimulationBlotter(
     slippage_model=VolumeShareSlippage(
@@ -95,7 +95,7 @@ app.set_blotter(SimulationBlotter(
 Slippage expressed in basis points (1 bp = 0.01 % of price).
 
 ```python
-from investing_algorithm_framework import SimulationBlotter, FixedBasisPointsSlippage
+from quantrig import SimulationBlotter, FixedBasisPointsSlippage
 
 app.set_blotter(SimulationBlotter(
     slippage_model=FixedBasisPointsSlippage(basis_points=5)  # 5 bps = 0.05%
@@ -111,7 +111,7 @@ Slippage models can also be attached directly to a `TradingCost` via the `slippa
 Create your own by extending `SlippageModel`:
 
 ```python
-from investing_algorithm_framework import SlippageModel
+from quantrig import SlippageModel
 
 class VolumeWeightedSlippage(SlippageModel):
     def __init__(self, base_pct=0.001, volume_factor=0.0001):
@@ -137,7 +137,7 @@ Commission models determine the fee charged for each trade. They are used by the
 Zero fees on all trades.
 
 ```python
-from investing_algorithm_framework import SimulationBlotter, NoCommission
+from quantrig import SimulationBlotter, NoCommission
 
 app.set_blotter(SimulationBlotter(
     commission_model=NoCommission()
@@ -149,7 +149,7 @@ app.set_blotter(SimulationBlotter(
 Fee is a percentage of the total trade value (`price × amount`).
 
 ```python
-from investing_algorithm_framework import SimulationBlotter, PercentageCommission
+from quantrig import SimulationBlotter, PercentageCommission
 
 # 0.1% commission
 app.set_blotter(SimulationBlotter(
@@ -162,7 +162,7 @@ app.set_blotter(SimulationBlotter(
 A fixed fee per trade, regardless of trade size.
 
 ```python
-from investing_algorithm_framework import SimulationBlotter, FixedCommission
+from quantrig import SimulationBlotter, FixedCommission
 
 # $1.00 per trade
 app.set_blotter(SimulationBlotter(
@@ -175,7 +175,7 @@ app.set_blotter(SimulationBlotter(
 Create your own by extending `CommissionModel`:
 
 ```python
-from investing_algorithm_framework import CommissionModel
+from quantrig import CommissionModel
 
 class TieredCommission(CommissionModel):
     def calculate_commission(self, price, amount, order_side):
@@ -190,7 +190,7 @@ class TieredCommission(CommissionModel):
 The `SimulationBlotter` applies slippage and commission models to every order and records each fill as a `Transaction`.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     SimulationBlotter,
     PercentageSlippage,
     PercentageCommission,
@@ -274,7 +274,7 @@ The default implementation places orders sequentially. Override `batch_order()` 
 Create your own blotter by extending the `Blotter` class and implementing `place_order()` and `cancel_order()`:
 
 ```python
-from investing_algorithm_framework import Blotter
+from quantrig import Blotter
 
 class SmartOrderRouter(Blotter):
     def place_order(self, order_data, context):

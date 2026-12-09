@@ -1,5 +1,5 @@
 from unittest import TestCase
-from investing_algorithm_framework.domain import Trade, OperationalException
+from quantrig.domain import Trade, OperationalException
 
 
 class TestTradeStatus(TestCase):

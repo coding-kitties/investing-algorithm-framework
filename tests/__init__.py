@@ -6,7 +6,7 @@ logging.getLogger("urllib3").setLevel(logging.WARNING)
 logging.getLogger("ccxt").setLevel(logging.WARNING)
 logging.getLogger("yfinance").setLevel(logging.WARNING)
 logging.getLogger("peewee").setLevel(logging.WARNING)
-logging.getLogger("investing_algorithm_framework").setLevel(logging.ERROR)
+logging.getLogger("quantrig").setLevel(logging.ERROR)
 
 # Suppress ResourceWarning from TemporaryDirectory implicit cleanup
 warnings.filterwarnings("ignore", category=ResourceWarning,

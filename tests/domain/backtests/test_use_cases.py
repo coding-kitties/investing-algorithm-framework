@@ -30,9 +30,9 @@ import shutil
 import tempfile
 from datetime import datetime, timezone
 from unittest import TestCase
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import BacktestWindow, BacktestDateRange
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestMetrics,
     BacktestRun,
@@ -42,7 +42,7 @@ from investing_algorithm_framework.domain import (
     Study,
     Universe,
 )
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.domain.backtesting.bundle import (
     open_bundle,
     save_bundle,
 )

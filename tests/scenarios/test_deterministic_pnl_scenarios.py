@@ -35,7 +35,7 @@ TP / SL rules. Trailing TP / SL is intentionally not yet supported by
 the vector engine; strategies that need trailing rules should run in
 event mode.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,7 +43,7 @@ from typing import Any, Dict
 from unittest import TestCase
 from unittest.mock import patch
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestWindow,
@@ -65,7 +65,7 @@ from investing_algorithm_framework import (
     Universe,
     create_app,
 )
-from investing_algorithm_framework.domain.models.signal_helpers import (
+from quantrig.domain.models.signal_helpers import (
     signal_series_from_column,
     signals_from_column,
 )
@@ -558,7 +558,7 @@ class TestDeterministicLongEventScenarioWithSellCooldown(TestCase):
 
 class TestDeterministicLongVectorScenario(TestCase):
     def test_signal_free_bars_do_not_query_cooldown_rules(self):
-        from investing_algorithm_framework.domain import CooldownTracker
+        from quantrig.domain import CooldownTracker
 
         with patch.object(
             DeterministicLongStrategy, '_annotate',

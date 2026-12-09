@@ -9,7 +9,7 @@ By default, `StopLossRule` and `TakeProfitRule` are enforced **client-side**: th
 `mirror_on_exchange=True` closes that gap by *also* placing a real, resting `STOP` order directly on the exchange when a trade opens. The exchange enforces the trigger itself, independent of whether the bot is up. The client-side check keeps running as the primary mechanism; the mirror order is a safety net underneath it.
 
 ```python
-from investing_algorithm_framework import StopLossRule, TakeProfitRule
+from quantrig import StopLossRule, TakeProfitRule
 
 stop_losses = [
     StopLossRule(

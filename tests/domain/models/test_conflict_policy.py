@@ -1,13 +1,13 @@
 """Unit tests for the v9.0 ConflictPolicy arbitration."""
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConflictPolicy,
     ConflictResolution,
     Signal,
     SignalSide,
 )
-from investing_algorithm_framework.domain.exceptions import (
+from quantrig.domain.exceptions import (
     OperationalException,
 )
 

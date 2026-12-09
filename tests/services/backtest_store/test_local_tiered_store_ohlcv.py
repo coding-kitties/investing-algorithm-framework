@@ -11,8 +11,8 @@ from unittest import TestCase
 
 import pandas as pd
 
-from investing_algorithm_framework.domain import Backtest, BUNDLE_EXT
-from investing_algorithm_framework.services.backtest_store import (
+from quantrig.domain import Backtest, BUNDLE_EXT
+from quantrig.services.backtest_store import (
     LocalTieredStore,
 )
 

@@ -1,7 +1,7 @@
 from decimal import Decimal
 from unittest.mock import patch
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential
 from tests.resources import TestBase
 from tests.resources.strategies_for_testing import StrategyOne

@@ -9,8 +9,8 @@ import logging
 from types import SimpleNamespace
 from unittest import TestCase
 
-from investing_algorithm_framework import Schedule, TimeUnit, TradingStrategy
-from investing_algorithm_framework.services.trade_hooks import (
+from quantrig import Schedule, TimeUnit, TradingStrategy
+from quantrig.services.trade_hooks import (
     TRADE_HOOK_NAMES,
     TradeHookDispatcher,
 )
@@ -195,7 +195,7 @@ class TestTradeHookDispatcherDispatch(TestCase):
         dispatcher.configure([strategy], context="ctx")
 
         logger_name = (
-            "investing_algorithm_framework.services.trade_hooks"
+            "quantrig.services.trade_hooks"
             ".trade_hook_dispatcher"
         )
         # Failure is expected here — assertLogs both captures the

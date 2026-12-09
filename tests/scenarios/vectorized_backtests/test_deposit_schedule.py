@@ -2,13 +2,13 @@
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     PortfolioConfiguration,
     ScheduledDeposit,
     TimeUnit,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_backtest_service import VectorBacktestService
 
 

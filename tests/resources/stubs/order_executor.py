@@ -1,5 +1,5 @@
-from investing_algorithm_framework import Order
-from investing_algorithm_framework.domain import OrderExecutor, OrderStatus
+from quantrig import Order
+from quantrig.domain import OrderExecutor, OrderStatus
 from tests.resources.utils import random_string
 
 

@@ -1,7 +1,7 @@
 from unittest import TestCase
 from datetime import datetime
-from investing_algorithm_framework.services import get_average_trade_gain
-from investing_algorithm_framework.domain import Trade
+from quantrig.services import get_average_trade_gain
+from quantrig.domain import Trade
 
 
 class TestAverageTradeGainMetrics(TestCase):

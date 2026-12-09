@@ -5,9 +5,9 @@ import tempfile
 import json
 from pathlib import Path
 
-from investing_algorithm_framework.app.context import Context
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
-from investing_algorithm_framework.domain import (
+from quantrig.app.context import Context
+from quantrig.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import (
     BacktestRun, BACKTESTING_FLAG, INDEX_DATETIME,
 )
 

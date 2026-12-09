@@ -2,11 +2,11 @@
 # from unittest import TestCase
 # from datetime import datetime, timezone
 #
-# from investing_algorithm_framework.services import DataProviderService, \
+# from quantrig.services import DataProviderService, \
 #     MarketCredentialService, ConfigurationService
-# from investing_algorithm_framework.infrastructure import \
+# from quantrig.infrastructure import \
 #     CCXTOHLCVDataProvider, CSVOHLCVDataProvider
-# from investing_algorithm_framework.domain import DataProvider, DataType, \
+# from quantrig.domain import DataProvider, DataType, \
 #     DataSource, RESOURCE_DIRECTORY, BacktestDateRange
 #
 #

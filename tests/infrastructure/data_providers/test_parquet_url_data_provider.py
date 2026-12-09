@@ -4,11 +4,11 @@ from unittest.mock import patch, MagicMock
 
 import polars as pl
 
-from investing_algorithm_framework import DataSource, ParquetURLDataProvider
+from quantrig import DataSource, ParquetURLDataProvider
 
 
 MOCK_TARGET = (
-    "investing_algorithm_framework.infrastructure.data_providers"
+    "quantrig.infrastructure.data_providers"
     ".base_url.urllib.request.urlopen"
 )
 

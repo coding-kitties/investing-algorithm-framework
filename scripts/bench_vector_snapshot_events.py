@@ -17,11 +17,11 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, DataSource, PortfolioConfiguration, PositionSize,
     Schedule, SignalSeries, SignalSide, TimeUnit, TradingStrategy,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     import vector_backtest_service as vector_module
 
 

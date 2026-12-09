@@ -4,7 +4,7 @@ from unittest import TestCase
 
 import pandas as pd
 
-from investing_algorithm_framework import TradingStrategy, DataSource, \
+from quantrig import TradingStrategy, DataSource, \
     TimeUnit, DataType, create_app, BacktestDateRange, PositionSize, \
     RESOURCE_DIRECTORY, ScalingRule, CSVOHLCVDataProvider, Schedule, \
     SignalSide, signal_series_from_column, Study, Universe, \

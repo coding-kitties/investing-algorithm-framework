@@ -3,14 +3,14 @@ import shutil
 from unittest import TestCase
 from unittest.mock import patch
 
-from investing_algorithm_framework import create_app, TradingStrategy, \
+from quantrig import create_app, TradingStrategy, \
     TimeUnit, RESOURCE_DIRECTORY, Schedule, Signal, SignalSide, \
     PositionSize, OperationalException, PaperTradingMode, Order, \
     Portfolio
-from investing_algorithm_framework.domain import ImproperlyConfigured
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.domain import ImproperlyConfigured
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
-from investing_algorithm_framework.infrastructure import (
+from quantrig.infrastructure import (
     PaperTradingOrderExecutor, PaperTradingPortfolioProvider,
     CCXTOrderExecutor, CCXTPortfolioProvider,
 )
@@ -147,7 +147,7 @@ class TestPaperTradingApp(TestCase):
             )
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data",
         return_value={"symbol": "BTCEUR", "ask": 100, "bid": 90},
     )
@@ -180,11 +180,11 @@ class TestPaperTradingApp(TestCase):
         self.assertEqual("BINANCE", portfolios[0].market)
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ohlcv_data"
     )
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data",
         return_value={"symbol": "BTCEUR", "ask": 100, "bid": 90},
     )

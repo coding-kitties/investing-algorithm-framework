@@ -1,4 +1,4 @@
-from investing_algorithm_framework import PortfolioConfiguration, Algorithm, \
+from quantrig import PortfolioConfiguration, Algorithm, \
     MarketCredential, OperationalException
 from tests.resources import TestBase
 

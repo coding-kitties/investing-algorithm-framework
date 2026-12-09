@@ -57,7 +57,7 @@ The script:
 For an interactive HTML dashboard, replace the `print(backtest)` line with:
 
 ```python
-from investing_algorithm_framework import BacktestReport
+from quantrig import BacktestReport
 BacktestReport(backtest).show()
 ```
 

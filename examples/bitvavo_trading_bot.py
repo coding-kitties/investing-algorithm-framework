@@ -2,7 +2,7 @@ from dotenv import load_dotenv
 from typing import Dict, Any
 import logging.config
 
-from investing_algorithm_framework import TimeUnit, Schedule, TradingStrategy, \
+from quantrig import TimeUnit, Schedule, TradingStrategy, \
     create_app, DEFAULT_LOGGING_CONFIG, Context, DataSource
 
 """

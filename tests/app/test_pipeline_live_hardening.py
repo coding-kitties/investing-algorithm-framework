@@ -10,13 +10,13 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource, DataType, OperationalException,
 )
-from investing_algorithm_framework.app.eventloop import EventLoopService
-from investing_algorithm_framework.domain import TimeFrame, Environment
-from investing_algorithm_framework.domain.pipeline.pipeline import Pipeline
-from investing_algorithm_framework.domain.pipeline.factors.builtin import (
+from quantrig.app.eventloop import EventLoopService
+from quantrig.domain import TimeFrame, Environment
+from quantrig.domain.pipeline.pipeline import Pipeline
+from quantrig.domain.pipeline.factors.builtin import (
     SMA,
 )
 
@@ -160,7 +160,7 @@ class TestLiveEnvelopeValidation(TestCase):
 # ----------------------------------------------------------------- #
 class TestUniverseRefreshCache(TestCase):
     def _phase(self):
-        from investing_algorithm_framework.services.strategy_phases \
+        from quantrig.services.strategy_phases \
             .evaluate_pipelines import EvaluatePipelinesPhase
         return EvaluatePipelinesPhase
 
@@ -259,7 +259,7 @@ class _PhaseStateStub:
 
 class TestEvaluatePipelinesPhaseResilience(TestCase):
     def _setup(self, env):
-        from investing_algorithm_framework.services.strategy_phases \
+        from quantrig.services.strategy_phases \
             .evaluate_pipelines import EvaluatePipelinesPhase
         phase = EvaluatePipelinesPhase(engine=_BoomEngine())
         strat = _strategy(
@@ -279,7 +279,7 @@ class TestEvaluatePipelinesPhaseResilience(TestCase):
     def test_live_mode_swallows_pipeline_error(self):
         phase, state = self._setup(Environment.PROD)
         logger_name = (
-            "investing_algorithm_framework.services.strategy_phases"
+            "quantrig.services.strategy_phases"
             ".evaluate_pipelines"
         )
         # Failure is expected here — assertLogs both captures the
@@ -294,7 +294,7 @@ class TestEvaluatePipelinesPhaseResilience(TestCase):
     def test_backtest_mode_reraises_pipeline_error(self):
         phase, state = self._setup(Environment.BACKTEST)
         logger_name = (
-            "investing_algorithm_framework.services.strategy_phases"
+            "quantrig.services.strategy_phases"
             ".evaluate_pipelines"
         )
         with self.assertLogs(logger_name, level=logging.ERROR):

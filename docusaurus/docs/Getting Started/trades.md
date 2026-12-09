@@ -215,7 +215,7 @@ This creates a market sell order for the trade's available amount.
 ## Example: Strategy with Stop Loss and Take Profit
 
 ```python
-from investing_algorithm_framework import TradingStrategy, TimeUnit
+from quantrig import TradingStrategy, TimeUnit
 
 class ManagedTradeStrategy(TradingStrategy):
     time_unit = TimeUnit.HOUR

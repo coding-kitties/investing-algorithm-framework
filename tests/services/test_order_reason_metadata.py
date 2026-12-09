@@ -7,7 +7,7 @@ storage_repo_type = "pandas".
 """
 from datetime import datetime
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, OrderStatus
 from tests.resources import TestBase
 

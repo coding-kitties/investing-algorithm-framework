@@ -1,13 +1,13 @@
 """Unit tests for the Pipeline base class introspection.
 
-See ``investing_algorithm_framework/domain/pipeline/pipeline.py`` and
+See ``quantrig/domain/pipeline/pipeline.py`` and
 ``docs/architecture/strategy/pipeline-api.md`` (Phase 1, #501).
 """
 from __future__ import annotations
 
 import unittest
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     Pipeline,
     Returns,

@@ -1,11 +1,11 @@
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import unittest
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import TestCase
 
-from investing_algorithm_framework import TradingStrategy, DataSource, \
+from quantrig import TradingStrategy, DataSource, \
     TimeUnit, DataType, create_app, BacktestDateRange, PositionSize, \
     RESOURCE_DIRECTORY, CSVOHLCVDataProvider, Schedule, SignalSide, \
     signals_from_column, signal_series_from_column, Study, Universe, \

@@ -58,7 +58,7 @@ rust_vs_python_benchmark/
 ## Prerequisites
 
 - Python 3.10+ with the framework installed (`pip install -e ../..` from
-  the repo root, or `pip install investing-algorithm-framework`).
+  the repo root, or `pip install quantrig`).
 - Rust toolchain (`rustup` + stable `cargo`). The first
   `cargo build --release` pulls down `polars` and friends and may take
   several minutes.

@@ -23,8 +23,8 @@ This is the loop most users run, whether they have 10 backtests or 10,000.
 ### 1. Run a sweep, persist the bundles
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
-from investing_algorithm_framework import Study, Universe, BacktestWindow
+from quantrig import BacktestRunConfiguration
+from quantrig import Study, Universe, BacktestWindow
 
 study = Study(
     universe=Universe(market="bitvavo", trading_symbol="EUR"),
@@ -56,7 +56,7 @@ iaf index ./my-backtests/
 Or from Python:
 
 ```python
-from investing_algorithm_framework.cli.index_command import build_index
+from quantrig.cli.index_command import build_index
 
 build_index("./my-backtests/")
 ```
@@ -66,7 +66,7 @@ This writes an `index.sqlite` file next to your bundles, with every summary metr
 ### 3. Filter / rank without opening any bundles
 
 ```python
-from investing_algorithm_framework.cli.index_command import rank_index
+from quantrig.cli.index_command import rank_index
 
 # Top 20 by Sharpe, but only among bundles with > 50 trades.
 top = rank_index(
@@ -92,7 +92,7 @@ This is **sub-100 ms** even over 10k+ bundles — no bundles are opened at this 
 ### 4. Load only the bundles you need
 
 ```python
-from investing_algorithm_framework.services.backtest_store import (
+from quantrig.services.backtest_store import (
     LocalDirStore,
 )
 
@@ -105,7 +105,7 @@ You only pay the decode cost for the backtests you actually selected.
 ### 5. Render the report
 
 ```python
-from investing_algorithm_framework import BacktestReport
+from quantrig import BacktestReport
 
 BacktestReport(backtests=backtests).save("top20.html")
 ```
@@ -145,7 +145,7 @@ If your collection grows very large, `LocalTieredStore` is a drop-in replacement
 - **OHLCV deduplication** across bundles that reference the same market data.
 
 ```python
-from investing_algorithm_framework.services.backtest_store.\
+from quantrig.services.backtest_store.\
 local_tiered_store import LocalTieredStore
 
 store = LocalTieredStore("./my-backtests/")  # same API as LocalDirStore
@@ -170,7 +170,7 @@ python examples/storage_layer_demo/demo.py
 ## Reference
 
 - CLI: `iaf index`, `iaf list`, `iaf rank`, `iaf migrate-store` (see `iaf <cmd> --help`)
-- Python: `investing_algorithm_framework.cli.index_command.{build_index, list_index, rank_index}`
-- Stores: `investing_algorithm_framework.services.backtest_store.{LocalDirStore, LocalTieredStore}`
+- Python: `quantrig.cli.index_command.{build_index, list_index, rank_index}`
+- Stores: `quantrig.services.backtest_store.{LocalDirStore, LocalTieredStore}`
 - Bundle format: see [Open Backtest Format](open-backtest-format)
 - Report API: see [Backtest Reports](./backtest-reports.md)

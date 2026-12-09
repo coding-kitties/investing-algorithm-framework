@@ -14,7 +14,7 @@ and the API additions that make it convenient:
 
 Run directly: `.venv/bin/python test.py`
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,7 +23,7 @@ from itertools import product
 
 from pyindicators import ema, rsi, crossover, crossunder
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, DataSource, DataType, Schedule, TimeUnit,
     PositionSize, SignalSide, signals_from_column, signal_series_from_column,
     create_app, RESOURCE_DIRECTORY, DATA_DIRECTORY, generate_algorithm_id,

@@ -2,7 +2,7 @@ import json
 import os
 import shutil
 
-from investing_algorithm_framework import MarketCredential, \
+from quantrig import MarketCredential, \
     PortfolioConfiguration, DataSource, INDEX_DATETIME
 from tests.resources import WebTestBase
 from tests.resources.strategies_for_testing import StrategyOne

@@ -2,7 +2,7 @@
 
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     CooldownBlocks,
     CooldownRule,
     CooldownTracker,

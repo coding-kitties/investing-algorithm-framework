@@ -37,7 +37,7 @@ evidence.
 ```python
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestWindow,

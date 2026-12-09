@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from types import SimpleNamespace
 
 # Assuming your function is defined in a module called strategy_metrics
-from investing_algorithm_framework import get_win_loss_ratio
+from quantrig import get_win_loss_ratio
 
 
 class TestGetWinLossRatio(unittest.TestCase):

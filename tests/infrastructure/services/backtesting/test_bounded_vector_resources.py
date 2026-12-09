@@ -5,7 +5,7 @@ import weakref
 from concurrent.futures import Future
 from unittest.mock import patch
 
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     import vector_resources as resources
 
 

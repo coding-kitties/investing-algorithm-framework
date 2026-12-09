@@ -13,13 +13,13 @@ Covers:
 
 import unittest
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration,
     MarketCredential,
     OrderStatus,
     TradeStatus,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     OrderSide,
     TradeStopLoss,
     TradeTakeProfit,

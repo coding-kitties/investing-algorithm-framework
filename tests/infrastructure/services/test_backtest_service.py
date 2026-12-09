@@ -5,7 +5,7 @@ These tests verify that when a checkpoint is loaded and the backtest
 passes (or fails) the window filter function, the filtered_out metadata
 is correctly updated.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import json
 import os
 import shutil
@@ -20,7 +20,7 @@ import pandas as pd
 
 import uuid
 
-from investing_algorithm_framework import (
+from quantrig import (
     create_app,
     TradingStrategy,
     PortfolioConfiguration,
@@ -43,8 +43,8 @@ from investing_algorithm_framework import (
     SignalSide,
     signal_series_from_column,
 )
-from investing_algorithm_framework.domain import BUNDLE_EXT
-from investing_algorithm_framework.infrastructure import BacktestService
+from quantrig.domain import BUNDLE_EXT
+from quantrig.infrastructure import BacktestService
 
 
 def _create_backtest_service() -> BacktestService:

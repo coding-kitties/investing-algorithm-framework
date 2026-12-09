@@ -1,4 +1,4 @@
-from investing_algorithm_framework import TradingStrategy, TimeUnit, Schedule
+from quantrig import TradingStrategy, TimeUnit, Schedule
 
 
 class StrategyTwo(TradingStrategy):

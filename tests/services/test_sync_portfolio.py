@@ -1,7 +1,7 @@
 """Integration tests for ``Context.sync_portfolio`` and the auto-sync hook."""
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import (
+from quantrig import (
     MarketCredential,
     PortfolioConfiguration,
     PortfolioOutOfSyncError,
@@ -9,7 +9,7 @@ from investing_algorithm_framework import (
     SyncResult,
     TimeUnit,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     ENVIRONMENT,
     Environment,
     INDEX_DATETIME,

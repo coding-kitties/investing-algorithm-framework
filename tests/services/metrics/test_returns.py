@@ -25,7 +25,7 @@ Tests cover:
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.services.metrics.returns import (
+from quantrig.services.metrics.returns import (
     get_monthly_returns,
     get_yearly_returns,
     get_percentage_winning_months,

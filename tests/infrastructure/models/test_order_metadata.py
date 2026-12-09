@@ -1,11 +1,11 @@
 """
 Tests for SQLOrder.metadata persistence (metadata_json column).
 """
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential
-from investing_algorithm_framework.domain import OrderSide, OrderType, \
+from quantrig.domain import OrderSide, OrderType, \
     OrderStatus
-from investing_algorithm_framework.infrastructure.models import SQLOrder
+from quantrig.infrastructure.models import SQLOrder
 from tests.resources import TestBase
 
 
@@ -127,7 +127,7 @@ class TestSQLOrderMetadataDBPersistence(TestBase):
 
     def test_legacy_trace_loaded_and_updated_without_rewriting_on_read(self):
         import json
-        from investing_algorithm_framework.infrastructure.database \
+        from quantrig.infrastructure.database \
             .sql_alchemy import Session
 
         order = self._create_order()

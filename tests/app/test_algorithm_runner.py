@@ -2,14 +2,14 @@ import os
 import threading
 import time
 
-from investing_algorithm_framework import MarketCredential, \
+from quantrig import MarketCredential, \
     PortfolioConfiguration, Schedule, TimeUnit, TradingStrategy
-from investing_algorithm_framework.app.algorithm_runner import (
+from quantrig.app.algorithm_runner import (
     AlgorithmRunner, NOT_STARTED, RUNNING, STOPPED, CONTROL_FILE_NAME,
 )
-from investing_algorithm_framework.app.eventloop import EventLoopService
-from investing_algorithm_framework.domain import OperationalException
-from investing_algorithm_framework.services import \
+from quantrig.app.eventloop import EventLoopService
+from quantrig.domain import OperationalException
+from quantrig.services import \
     BacktestTradeOrderEvaluator
 from tests.resources import TestBase
 from tests.resources.strategies_for_testing import StrategyOne

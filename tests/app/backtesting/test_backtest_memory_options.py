@@ -12,19 +12,19 @@ import weakref
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     Algorithm, BacktestDateRange, BacktestEngine, BacktestIndex,
     BacktestRunConfiguration,
     BacktestWindow, SnapshotInterval,
     CSVOHLCVDataProvider, RESOURCE_DIRECTORY, Schedule,
     Study, Task, TimeUnit, TradingStrategy, Universe, create_app,
 )
-from investing_algorithm_framework.app.app import App
-from investing_algorithm_framework.app.eventloop import EventLoopService
-from investing_algorithm_framework.infrastructure import BacktestService
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.app.app import App
+from quantrig.app.eventloop import EventLoopService
+from quantrig.infrastructure import BacktestService
+from quantrig.infrastructure.services.backtesting \
     .event_backtest_service import EventBacktestService
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_resources import BacktestResourceError, MemoryGuard
 from tests.app.backtesting \
     .test_run_backtest_independent_algorithms_vector import VectorTestStrategy
@@ -82,7 +82,7 @@ class EventWorkerProbeTask(Task):
 
 class TestBacktestMemoryOptions(TestCase):
     def setUp(self):
-        from investing_algorithm_framework.infrastructure.database \
+        from quantrig.infrastructure.database \
             .sql_alchemy import teardown_sqlalchemy
 
         self.storage = TemporaryDirectory()
@@ -292,7 +292,7 @@ class TestBacktestMemoryOptions(TestCase):
                         for index in range(count)
                     ]
                     with patch(
-                        "investing_algorithm_framework.app.eventloop.tqdm",
+                        "quantrig.app.eventloop.tqdm",
                         side_effect=progress,
                     ):
                         result = self.app.run_backtest(
@@ -314,7 +314,7 @@ class TestBacktestMemoryOptions(TestCase):
 
     def test_strict_native_event_requires_extension_before_execution(self):
         self.study.engines = [BacktestEngine.EVENT_DRIVEN]
-        target = ('investing_algorithm_framework.services.'
+        target = ('quantrig.services.'
                   'trade_order_evaluator.native.load_native_event_fills')
         with patch(target, side_effect=ImportError('native unavailable')), \
                 patch.object(EventLoopService, 'start') as execute:
@@ -331,7 +331,7 @@ class TestBacktestMemoryOptions(TestCase):
     def test_strict_native_schedule_preflights_before_execution(self):
         self.study.engines = [BacktestEngine.EVENT_DRIVEN]
         with patch(
-            'investing_algorithm_framework.app.native_schedule.'
+            'quantrig.app.native_schedule.'
             'load_native_schedule', side_effect=ImportError('missing'),
         ), patch.object(EventLoopService, 'start') as execute:
             with self.assertRaisesRegex(ImportError, 'missing'):
@@ -347,7 +347,7 @@ class TestBacktestMemoryOptions(TestCase):
     def test_strict_native_accounting_preflights_before_execution(self):
         self.study.engines = [BacktestEngine.EVENT_DRIVEN]
         with patch(
-            'investing_algorithm_framework.domain.native_event.'
+            'quantrig.domain.native_event.'
             'load_native_event_accounting',
             side_effect=ImportError('missing accounting extension'),
         ), patch.object(EventLoopService, 'start') as execute:
@@ -392,10 +392,10 @@ class TestBacktestMemoryOptions(TestCase):
         pd.testing.assert_frame_equal(result.df, reopened.df)
 
     def test_event_signal_recording_publishes_and_fails_closed(self):
-        from investing_algorithm_framework.services.backtest_store import (
+        from quantrig.services.backtest_store import (
             StoreError,
         )
-        from investing_algorithm_framework.services.backtest_store.recording \
+        from quantrig.services.backtest_store.recording \
             import SignalRecorder, iter_signal_reports
 
         self.study.engines = [BacktestEngine.EVENT_DRIVEN]
@@ -429,7 +429,7 @@ class TestBacktestMemoryOptions(TestCase):
 
     def test_native_event_workers_match_python_and_resume(self):
         try:
-            from investing_algorithm_framework.services.trade_order_evaluator \
+            from quantrig.services.trade_order_evaluator \
                 .native import load_native_event_fills
             load_native_event_fills()
         except ImportError:
@@ -441,7 +441,7 @@ class TestBacktestMemoryOptions(TestCase):
 
     def test_rust_accounting_workers_match_sql_and_resume(self):
         try:
-            from investing_algorithm_framework.domain.native_event import \
+            from quantrig.domain.native_event import \
                 load_native_event_accounting
             load_native_event_accounting()
         except ImportError:
@@ -452,9 +452,9 @@ class TestBacktestMemoryOptions(TestCase):
         from contextlib import ExitStack
         from sqlalchemy import event
         from sqlalchemy.engine import Engine
-        from investing_algorithm_framework.infrastructure.database \
+        from quantrig.infrastructure.database \
             .sql_alchemy import teardown_sqlalchemy
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_memory import event_memory_active
         from scripts.bench_backtest_streaming import event_case, strategy_for
         from scripts.bench_vector_snapshot_events import result_payload
@@ -558,7 +558,7 @@ class TestBacktestMemoryOptions(TestCase):
                 len(actual.get_all_backtest_runs()[0].trades),
             )
         with patch(
-            "investing_algorithm_framework.infrastructure.services."
+            "quantrig.infrastructure.services."
             "backtesting.backtest_service.bounded_process_map",
             side_effect=AssertionError("completed events must not spawn"),
         ):
@@ -606,7 +606,7 @@ class TestBacktestMemoryOptions(TestCase):
             self.assertFalse(resource.exists(), "worker directory leaked")
 
     def test_parallel_event_handoff_contains_only_bundle_paths(self):
-        from investing_algorithm_framework.infrastructure.services.backtesting \
+        from quantrig.infrastructure.services.backtesting \
             import backtest_service as service_module
 
         self.study.engines = [BacktestEngine.EVENT_DRIVEN]
@@ -641,7 +641,7 @@ class TestBacktestMemoryOptions(TestCase):
         self.assertTrue(all(not path.parent.exists() for path in handoff_paths))
 
     def test_event_handoff_is_cleaned_when_coordinator_fails(self):
-        from investing_algorithm_framework.infrastructure.services.backtesting \
+        from quantrig.infrastructure.services.backtesting \
             import backtest_service as service_module
 
         self.study.engines = [BacktestEngine.EVENT_DRIVEN]

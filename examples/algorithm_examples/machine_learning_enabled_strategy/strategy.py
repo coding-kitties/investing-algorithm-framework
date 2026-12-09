@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from pyindicators import rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource,
     DataType,
     Schedule,

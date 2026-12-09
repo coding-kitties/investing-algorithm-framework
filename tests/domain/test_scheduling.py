@@ -2,7 +2,7 @@
 from datetime import date, datetime, timedelta, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     DateRule,
     Schedule,
     ScheduledFunction,

@@ -13,7 +13,7 @@ This document describes the on-disk binary format produced by
 
 The backtest bundle format is a single-file, engine-agnostic, studies-first container for the full evidence of a quantitative trading strategy's backtest results: metrics, trades, orders, portfolio snapshots, universes, cost assumptions, and Monte-Carlo significance tests. It is designed to be portable across environments, engines (vector / event-driven / hybrid), regimes, and toolchains.
 
-This document describes how QuantOS currently implements the OBTF specification. The specification itself is maintained in a separate repository ([Quant-Commons/Open-Backtest-Format](https://github.com/Quant-Commons/Open-Backtest-Format)) and may evolve independently of this implementation. Other implementers wishing to produce or consume OBTF bundles can use this document as a concrete reference alongside the spec.
+This document describes how QuantRig currently implements the OBTF specification. The specification itself is maintained in a separate repository ([Quant-Commons/Open-Backtest-Format](https://github.com/Quant-Commons/Open-Backtest-Format)) and may evolve independently of this implementation. Other implementers wishing to produce or consume OBTF bundles can use this document as a concrete reference alongside the spec.
 
 ## High-level structure
 

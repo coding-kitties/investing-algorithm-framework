@@ -4,7 +4,7 @@ import shutil
 from datetime import datetime, timedelta
 from unittest import TestCase
 
-from investing_algorithm_framework import create_app, RESOURCE_DIRECTORY, \
+from quantrig import create_app, RESOURCE_DIRECTORY, \
     TradingStrategy, PortfolioConfiguration, TimeUnit, Algorithm, \
     BacktestDateRange, Schedule, Study, Universe, BacktestWindow, \
     BacktestEngine

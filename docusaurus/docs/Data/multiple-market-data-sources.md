@@ -11,7 +11,7 @@ Learn how to use multiple data sources across different assets, timeframes, and 
 Use multiple `DataSource` objects to trade several assets simultaneously:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource, PositionSize,
     SignalSide, signals_from_column,
 )
@@ -337,8 +337,8 @@ data_sources = [
 When multiple data providers can serve the same `DataSource`, the framework uses priority to select the best one. Lower number = higher priority:
 
 ```python
-from investing_algorithm_framework import create_app
-from investing_algorithm_framework.infrastructure import (
+from quantrig import create_app
+from quantrig.infrastructure import (
     CCXTOHLCVDataProvider,
     PandasOHLCVDataProvider
 )

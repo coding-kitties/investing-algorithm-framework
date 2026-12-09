@@ -15,9 +15,9 @@ from __future__ import annotations
 
 import unittest
 from datetime import datetime, timezone
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import BacktestWindow, BacktestDateRange
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestDateRange,
     BacktestMetrics,
@@ -28,7 +28,7 @@ from investing_algorithm_framework.domain import (
     StudySampleType,
     Universe,
 )
-from investing_algorithm_framework.domain.exceptions import (
+from quantrig.domain.exceptions import (
     OperationalException,
 )
 

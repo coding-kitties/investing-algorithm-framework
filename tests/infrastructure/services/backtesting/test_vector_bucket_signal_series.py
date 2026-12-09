@@ -3,8 +3,8 @@ import unittest
 
 import pandas as pd
 
-from investing_algorithm_framework import SignalSeries, SignalSide
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig import SignalSeries, SignalSide
+from quantrig.infrastructure.services.backtesting \
     .vector_backtest_service import VectorBacktestService
 
 

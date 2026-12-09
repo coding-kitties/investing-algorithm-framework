@@ -128,7 +128,7 @@ In v9.0 the six method surface (`generate_buy_signals`, `generate_sell_signals`,
 
 Both signal methods default to yielding nothing on the base class. Override the one you need for the engine you'll run on. Strategies that will *only* run event / live can leave `generate_signal_series` untouched; strategies that will *only* run in the vector backtest can leave `generate_signals` untouched. The vector engine raises a clear `OperationalException` when `generate_signal_series` was not overridden.
 
-**Building signals from indicator columns.** The helpers in `investing_algorithm_framework.domain.models.signal_helpers` are the canonical bridge from a pandas/polars frame to a `Signal` / `SignalSeries`:
+**Building signals from indicator columns.** The helpers in `quantrig.domain.models.signal_helpers` are the canonical bridge from a pandas/polars frame to a `Signal` / `SignalSeries`:
 
 - `signals_from_column(df, column, side, symbol, ...)` — event mode; yields one `Signal` per truthy row in `column`.
 - `signals_from_panel(panel, column, side, strength_column=...)` — event mode, cross-sectional; yields one `Signal` per truthy row of a symbol-panel frame.
@@ -170,7 +170,7 @@ Users almost never need to override `run_strategy` itself — the default implem
 ### 4.1 Minimal strategy (event / live)
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, Schedule, TimeUnit, DataSource, DataType,
     PositionSize, Signal, SignalSide, signals_from_column,
 )
@@ -199,7 +199,7 @@ class MinimalStrategy(TradingStrategy):
 Same class, add `generate_signal_series` for the batched engine:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     SignalSide, signal_series_from_column,
 )
 
@@ -320,7 +320,7 @@ All of this is bookkeeping the user should *never* read or write directly — it
 
 ## 8. References
 
-- [`investing_algorithm_framework/app/strategy.py`](../../investing_algorithm_framework/app/strategy.py) — implementation of `TradingStrategy`.
+- [`quantrig/app/strategy.py`](../../quantrig/app/strategy.py) — implementation of `TradingStrategy`.
 - [`strategy.md`](strategy.md) — architectural view of the strategy runtime.
 - [`pipeline-api.md`](pipeline-api.md) — cross-sectional pipelines.
 - [`../orders_and_trades/orders.md`](../orders_and_trades/orders.md), [`../orders_and_trades/trades.md`](../orders_and_trades/trades.md) — how signals turn into orders and trades.

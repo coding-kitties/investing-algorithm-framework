@@ -10,13 +10,13 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework import Backtest, Universe
-from investing_algorithm_framework.app.app import (
+from quantrig import Backtest, Universe
+from quantrig.app.app import (
     _apply_study_to_backtests,
     _build_strategy_universe_map,
 )
-from investing_algorithm_framework.domain.backtesting.study import Study
-from investing_algorithm_framework.domain import (
+from quantrig.domain.backtesting.study import Study
+from quantrig.domain import (
     BacktestDateRange,
     BacktestMetrics,
     BacktestRun,
@@ -24,7 +24,7 @@ from investing_algorithm_framework.domain import (
     OperationalException,
     PortfolioSnapshot,
 )
-from investing_algorithm_framework.domain.backtesting import (
+from quantrig.domain.backtesting import (
     build_strategy_universe_map as _domain_build_strategy_universe_map,
 )
 
@@ -203,7 +203,7 @@ class ApplyUniversesTests(TestCase):
         bt = _make_backtest("alg-a", ["BTC", "ETH"])
         s = _make_strategy("alg-a", ["BTC", "ETH"])
 
-        from investing_algorithm_framework.domain.backtesting.bundle import (
+        from quantrig.domain.backtesting.bundle import (
             save_bundle, open_bundle, BUNDLE_EXT,
         )
 

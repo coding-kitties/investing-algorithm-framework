@@ -2,8 +2,8 @@ import os
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import DataSource
-from investing_algorithm_framework.infrastructure import \
+from quantrig.domain import DataSource
+from quantrig.infrastructure import \
     CSVTickerDataProvider
 
 

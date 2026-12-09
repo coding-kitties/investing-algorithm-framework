@@ -7,14 +7,14 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     Backtest, BacktestIndex, OperationalException,
 )
 
 
 class TestBacktestIndexStreaming(TestCase):
     def test_persist_session_index_uses_writable_flush_handle(self):
-        from investing_algorithm_framework.infrastructure.services \
+        from quantrig.infrastructure.services \
             .backtesting.vector_session_index import (
                 persist_index, SESSION_INDEX_FILENAME,
             )
@@ -103,7 +103,7 @@ class TestBacktestIndexStreaming(TestCase):
             }),
         )
         with patch(
-            "investing_algorithm_framework.domain.backtesting."
+            "quantrig.domain.backtesting."
             "backtest_utils._open_bundle",
             return_value=Backtest(algorithm_id="one"),
         ) as load:

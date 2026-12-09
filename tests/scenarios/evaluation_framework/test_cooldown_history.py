@@ -1,6 +1,6 @@
 """Seeded cooldown history blocks entries until its expiry boundary."""
 
-from investing_algorithm_framework import (
+from quantrig import (
     CooldownRule, PositionMode, ScalingRule, ScenarioSetupError,
     SignalSide,
 )

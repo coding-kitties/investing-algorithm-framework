@@ -6,9 +6,9 @@ import numpy as np
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from investing_algorithm_framework import RunReport
-from investing_algorithm_framework.domain import Environment
-from investing_algorithm_framework.infrastructure.models import SQLRunReport
+from quantrig import RunReport
+from quantrig.domain import Environment
+from quantrig.infrastructure.models import SQLRunReport
 
 
 class TestRunReportSchema(TestCase):
@@ -180,7 +180,7 @@ class TestRunReportSchema(TestCase):
 
     def test_existing_database_gets_protective_columns_idempotently(self):
         from sqlalchemy import inspect
-        from investing_algorithm_framework.infrastructure.database.sql_alchemy \
+        from quantrig.infrastructure.database.sql_alchemy \
             import _apply_forward_only_migrations
 
         engine = create_engine("sqlite:///:memory:")
@@ -216,9 +216,9 @@ class TestRunReportSchema(TestCase):
             RunReport(signals=[{"strategy_id": "legacy", "signals": []}])
 
     def test_execution_ids_are_supported_by_event_memory_repository(self):
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_memory import event_memory_scope
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .run_report_repository import SQLRunReportRepository
 
         repository = SQLRunReportRepository()

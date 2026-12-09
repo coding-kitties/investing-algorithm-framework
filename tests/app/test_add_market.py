@@ -2,11 +2,11 @@ import os
 from unittest import TestCase
 from unittest.mock import patch
 
-from investing_algorithm_framework import create_app, OperationalException, \
+from quantrig import create_app, OperationalException, \
     PaperTradingMode, PositionMode, RESOURCE_DIRECTORY, PortfolioConfiguration
-from investing_algorithm_framework.domain import ImproperlyConfigured
-from investing_algorithm_framework.domain import ENVIRONMENT, Environment
-from investing_algorithm_framework.infrastructure import CCXTOrderExecutor, \
+from quantrig.domain import ImproperlyConfigured
+from quantrig.domain import ENVIRONMENT, Environment
+from quantrig.infrastructure import CCXTOrderExecutor, \
     CCXTPortfolioProvider
 from tests.resources import OrderExecutorTest, PortfolioProviderTest
 

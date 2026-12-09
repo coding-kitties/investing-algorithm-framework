@@ -13,12 +13,12 @@ import shutil
 import tempfile
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestIndexRow,
     BUNDLE_EXT,
 )
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.domain.backtesting.bundle import (
     save_bundle,
 )
 

@@ -4,8 +4,8 @@ from unittest.mock import MagicMock, patch, sentinel
 
 from IPython.core.interactiveshell import InteractiveShell
 
-from investing_algorithm_framework import Schedule, TimeUnit
-from investing_algorithm_framework.notebook.magic import (
+from quantrig import Schedule, TimeUnit
+from quantrig.notebook.magic import (
     _build_parser,
     _parse_date,
     _find_strategy_classes,
@@ -26,7 +26,7 @@ class TestIndexResultLoading(TestCase):
             [backtest],
         )
         with patch.object(
-            import_module("investing_algorithm_framework.create_app"),
+            import_module("quantrig.create_app"),
             "create_app",
             return_value=app,
         ):
@@ -122,7 +122,7 @@ class TestBuildParser(TestCase):
 class TestFindStrategyClasses(TestCase):
 
     def test_finds_strategy_subclass(self):
-        from investing_algorithm_framework.app.strategy import TradingStrategy
+        from quantrig.app.strategy import TradingStrategy
 
         class DummyStrategy(TradingStrategy):
             schedule = Schedule.every(1, TimeUnit.DAY)
@@ -132,7 +132,7 @@ class TestFindStrategyClasses(TestCase):
         self.assertIs(found[0], DummyStrategy)
 
     def test_finds_multiple_strategies(self):
-        from investing_algorithm_framework.app.strategy import TradingStrategy
+        from quantrig.app.strategy import TradingStrategy
 
         class StratA(TradingStrategy):
             schedule = Schedule.every(1, TimeUnit.DAY)
@@ -143,7 +143,7 @@ class TestFindStrategyClasses(TestCase):
         self.assertEqual(len(found), 2)
 
     def test_ignores_base_class(self):
-        from investing_algorithm_framework.app.strategy import TradingStrategy
+        from quantrig.app.strategy import TradingStrategy
 
         ns = {"TradingStrategy": TradingStrategy}
         found = _find_strategy_classes(ns)
@@ -163,7 +163,7 @@ class TestLoadExtension(TestCase):
         mock_ipython.register_magics.assert_called_once_with(BacktestMagics)
 
     def test_top_level_load_ext(self):
-        from investing_algorithm_framework import load_ipython_extension \
+        from quantrig import load_ipython_extension \
             as top_load
         mock_ipython = MagicMock()
         top_load(mock_ipython)

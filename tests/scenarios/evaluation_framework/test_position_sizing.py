@@ -1,6 +1,6 @@
 """Concrete strategy sizing and non-emitting production order previews."""
 
-from investing_algorithm_framework import (
+from quantrig import (
     CooldownRule, ExposureRule, PositionMode, PositionSize, ScalingRule,
     ScenarioOrderPreview, ScenarioSetupError, SignalSide,
 )

@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, TradeStatus
-from investing_algorithm_framework.infrastructure.database import Session
+from quantrig.infrastructure.database import Session
 from tests.resources import TestBase
 
 

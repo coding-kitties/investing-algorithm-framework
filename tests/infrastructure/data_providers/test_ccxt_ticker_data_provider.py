@@ -2,9 +2,9 @@ from datetime import datetime, timezone
 from unittest import TestCase
 from unittest.mock import patch, MagicMock
 
-from investing_algorithm_framework.domain import DataSource, DataType, \
+from quantrig.domain import DataSource, DataType, \
     OperationalException
-from investing_algorithm_framework.infrastructure import \
+from quantrig.infrastructure import \
     CCXTTickerDataProvider
 
 
@@ -20,7 +20,7 @@ class TestCCXTTickerDataProviderHasData(TestCase):
         )
         self.assertFalse(provider.has_data(data_source))
 
-    @patch("investing_algorithm_framework.infrastructure"
+    @patch("quantrig.infrastructure"
            ".data_providers.ccxt.ccxt")
     def test_returns_true_when_symbol_exists(self, mock_ccxt_module):
         mock_exchange = MagicMock()
@@ -38,7 +38,7 @@ class TestCCXTTickerDataProviderHasData(TestCase):
         )
         self.assertTrue(provider.has_data(data_source))
 
-    @patch("investing_algorithm_framework.infrastructure"
+    @patch("quantrig.infrastructure"
            ".data_providers.ccxt.ccxt")
     def test_returns_false_when_symbol_not_found(self, mock_ccxt_module):
         mock_exchange = MagicMock()
@@ -54,7 +54,7 @@ class TestCCXTTickerDataProviderHasData(TestCase):
         )
         self.assertFalse(provider.has_data(data_source))
 
-    @patch("investing_algorithm_framework.infrastructure"
+    @patch("quantrig.infrastructure"
            ".data_providers.ccxt.ccxt")
     def test_defaults_market_to_binance(self, mock_ccxt_module):
         mock_exchange = MagicMock()
@@ -74,7 +74,7 @@ class TestCCXTTickerDataProviderHasData(TestCase):
 class TestCCXTTickerDataProviderGetData(TestCase):
     """Tests for CCXTTickerDataProvider.get_data()"""
 
-    @patch("investing_algorithm_framework.infrastructure"
+    @patch("quantrig.infrastructure"
            ".data_providers.ccxt.CCXTOHLCVDataProvider.initialize_exchange")
     def test_returns_ticker_dict(self, mock_init_exchange):
         mock_exchange = MagicMock()

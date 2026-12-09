@@ -2,9 +2,9 @@ from datetime import datetime, timezone
 from unittest import TestCase
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework.domain import BacktestMetrics, \
+from quantrig.domain import BacktestMetrics, \
     BacktestWindow, BacktestDateRange
-from investing_algorithm_framework.app.reporting.tables.trade_metrics_table \
+from quantrig.app.reporting.tables.trade_metrics_table \
     import create_html_trade_metrics_table
 
 

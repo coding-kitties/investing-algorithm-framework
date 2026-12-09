@@ -10,8 +10,8 @@ from unittest.mock import Mock, patch
 
 import pandas as pd
 
-from investing_algorithm_framework import BacktestIndex
-from investing_algorithm_framework.app.app import App
+from quantrig import BacktestIndex
+from quantrig.app.app import App
 
 
 NOTEBOOK = (
@@ -44,7 +44,7 @@ class TestTutorialSweepNotebook(TestCase):
             "backtest_results_dir": Path("/unused/results"),
         }
         with patch(
-            "investing_algorithm_framework.create_app", return_value=self.app,
+            "quantrig.create_app", return_value=self.app,
         ), patch("os.cpu_count", return_value=12):
             exec(compile(self.source, str(NOTEBOOK), "exec"), self.namespace)
         self.prune = self.namespace["window_metrics_filter_function"]
@@ -167,7 +167,7 @@ class TestTutorialSweepNotebook(TestCase):
     def test_small_or_unknown_cpu_count_stays_sequential_sized(self):
         for cpu_count in (1, 2, None):
             with self.subTest(cpu_count=cpu_count), patch(
-                "investing_algorithm_framework.create_app",
+                "quantrig.create_app",
                 return_value=self.app,
             ), patch("os.cpu_count", return_value=cpu_count):
                 exec(

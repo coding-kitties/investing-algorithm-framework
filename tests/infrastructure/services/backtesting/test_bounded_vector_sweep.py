@@ -11,16 +11,16 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest, BacktestDateRange, BacktestIndex, BacktestMetrics, BacktestRun,
     BacktestWindow, OperationalException, Study, Universe,
     generate_backtest_summary_metrics,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .backtest_service import BacktestService
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_resources import BacktestResourceError
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_session_index import make_index, validated_filter
 
 
@@ -304,7 +304,7 @@ class TestBoundedVectorSweep(unittest.TestCase):
             validated_filter(index, lambda index: [])
 
     def test_memory_error_not_swallowed_by_worker(self):
-        from investing_algorithm_framework.infrastructure.services \
+        from quantrig.infrastructure.services \
             .backtesting.vector_backtest_service import VectorBacktestService
         with patch.object(
             VectorBacktestService, "run", side_effect=MemoryError("allocation")

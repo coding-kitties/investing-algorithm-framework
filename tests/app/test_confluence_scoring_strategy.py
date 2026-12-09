@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import pandas as pd
 import pytest
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, BacktestEngine, BacktestRunConfiguration, BacktestWindow,
     CSVOHLCVDataProvider,
     ConfluenceScoreCard, ConfluenceScoringStrategy, ConfluenceScoreConfig, CooldownRule, DataSource,
@@ -14,12 +14,12 @@ from investing_algorithm_framework import (
     PositionSize, RESOURCE_DIRECTORY, ScalingRule, Schedule, SignalSide, StopLossRule, Study,
     TradingCost, TradingStrategy, Universe, create_app,
 )
-from investing_algorithm_framework.domain import INDEX_DATETIME
-from investing_algorithm_framework.infrastructure.services.backtesting.event_backtest_service import (
+from quantrig.domain import INDEX_DATETIME
+from quantrig.infrastructure.services.backtesting.event_backtest_service import (
     EventBacktestService,
 )
-from investing_algorithm_framework.services.executors import Executor
-from investing_algorithm_framework.services.strategy_phases import (
+from quantrig.services.executors import Executor
+from quantrig.services.strategy_phases import (
     ApplyRiskBudgetPhase, CollectSignalsPhase, EmitOrdersPhase,
     EvaluateIndicatorsPhase, RecordCooldownPhase, ResolveConflictsPhase,
     SizePositionsPhase,
@@ -606,7 +606,7 @@ def test_vector_position_scope_uses_each_legs_first_fill(short, hedge, dynamic):
 
 
 def test_position_scope_rejects_strict_native_execution_explicitly():
-    from investing_algorithm_framework.infrastructure.services.backtesting.vector_native import (
+    from quantrig.infrastructure.services.backtesting.vector_native import (
         NativeExecutionUnsupported, native_events,
     )
     with pytest.raises(NativeExecutionUnsupported, match="Position-scoped"):
@@ -657,7 +657,7 @@ def test_vector_position_scope_remembers_post_entry_evidence_across_scale_ins():
 
 
 def test_position_scope_candidates_require_an_explicit_fill_aware_consumer():
-    from investing_algorithm_framework.infrastructure.services.backtesting.vector_backtest_service import (
+    from quantrig.infrastructure.services.backtesting.vector_backtest_service import (
         VectorBacktestService,
     )
     instance = strategy(confluence_cards=[position_exit_card()], scaling_rules=[])
@@ -934,7 +934,7 @@ def test_merged_inspection_rejects_different_card_definitions(change):
 
 
 def test_inspection_is_lazy_and_does_not_change_engine_scoring_or_state():
-    from investing_algorithm_framework.services.indicator_engine import IndicatorEngine
+    from quantrig.services.indicator_engine import IndicatorEngine
 
     with patch.object(IndicatorEngine, "get_confluence_score_cards") as inspect_cards:
         instance = strategy()
@@ -1512,7 +1512,7 @@ def test_non_scaling_strategy_does_not_query_trade_history_for_signals():
 @pytest.mark.parametrize("prepared", [False, True])
 @pytest.mark.parametrize("side", [SignalSide.CLOSE_LONG, SignalSide.CLOSE_SHORT])
 def test_exit_cards_skip_scoring_until_matching_position_opens(prepared, side):
-    from investing_algorithm_framework.services.run_reports.snapshot import (
+    from quantrig.services.run_reports.snapshot import (
         confluence_score_snapshots,
     )
 

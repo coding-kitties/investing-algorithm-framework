@@ -3,7 +3,7 @@ Tests for Order.metadata on the domain model.
 """
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import Order, OrderType, \
+from quantrig.domain import Order, OrderType, \
     OrderSide
 
 

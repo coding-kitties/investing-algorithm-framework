@@ -1,6 +1,6 @@
 from unittest.mock import patch
 from datetime import datetime, timezone
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, OrderStatus, TradeStatus, OrderSide
 from tests.resources import TestBase
 
@@ -3476,7 +3476,7 @@ class TestTradeService(TestBase):
         )
         self.assertFalse(take_profit_one.active)
 
-    @patch("investing_algorithm_framework.services.data_providers.DataProviderService."
+    @patch("quantrig.services.data_providers.DataProviderService."
             "get_ticker_data")
     def test_trade_net_gain_when_stop_loss_order_canceled(
         self, mock_get_ticker_data
@@ -3589,7 +3589,7 @@ class TestTradeService(TestBase):
             self.assertTrue(stop_loss.active)
             self.assertIsNone(stop_loss.sell_prices)
 
-    @patch("investing_algorithm_framework.services.data_providers.DataProviderService."
+    @patch("quantrig.services.data_providers.DataProviderService."
             "get_ticker_data")
     def test_trade_net_gain_when_take_profit_order_canceled(
         self, mock_get_ticker_data

@@ -6,7 +6,7 @@ from typing import Any, Dict, Iterable
 import pandas as pd
 from pyindicators import crossover, crossunder, ema
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource,
     DataType,
     Schedule,

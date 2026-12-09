@@ -1,9 +1,9 @@
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     DecisionTrace, DecisionTraceEntry, Signal, SignalSide,
 )
-from investing_algorithm_framework.domain.models.decision_trace import (
+from quantrig.domain.models.decision_trace import (
     DECISION_TRACE_METADATA_KEY, DECISION_TRACE_VERSION,
 )
 
@@ -36,7 +36,7 @@ class TestScoreCardEntry(TestCase):
 class TestScoreCard(TestCase):
 
     def test_legacy_imports_and_canonical_version_precedence(self):
-        from investing_algorithm_framework.domain.models.score_card import (
+        from quantrig.domain.models.score_card import (
             ScoreCard, ScoreCardEntry, SCORE_CARD_METADATA_KEY,
         )
         self.assertIs(ScoreCard, DecisionTrace)
@@ -109,10 +109,10 @@ class TestSignalWithScoreCard(TestCase):
         from examples.framework_features.decision_tree_tracing import (
             ExplainedSignalStrategy,
         )
-        from investing_algorithm_framework.app.eventloop import (
+        from quantrig.app.eventloop import (
             _build_signal_report,
         )
-        from investing_algorithm_framework import INDEX_DATETIME
+        from quantrig import INDEX_DATETIME
         from unittest.mock import Mock
 
         strategy = ExplainedSignalStrategy()

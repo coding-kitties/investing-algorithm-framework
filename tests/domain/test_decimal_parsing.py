@@ -1,7 +1,7 @@
 from decimal import Decimal
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import \
+from quantrig.domain import \
     parse_string_to_decimal, parse_decimal_to_string
 
 

@@ -1,8 +1,8 @@
 import os
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential
-from investing_algorithm_framework.domain import RESOURCE_DIRECTORY, \
+from quantrig.domain import RESOURCE_DIRECTORY, \
     DATABASE_DIRECTORY_NAME, DATABASE_DIRECTORY_PATH, DATABASE_NAME, \
     ENVIRONMENT, Environment, BacktestDateRange
 from tests.resources import random_string, TestBase

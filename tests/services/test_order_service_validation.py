@@ -13,12 +13,12 @@ Covers:
   "still working at the venue".
 """
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration,
     MarketCredential,
     OrderStatus,
 )
-from investing_algorithm_framework.domain import OperationalException
+from quantrig.domain import OperationalException
 from tests.resources import TestBase
 
 

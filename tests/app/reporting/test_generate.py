@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from investing_algorithm_framework.app.reporting.generate import (
+from quantrig.app.reporting.generate import (
     get_time_frame_from_file_name,
 )
 

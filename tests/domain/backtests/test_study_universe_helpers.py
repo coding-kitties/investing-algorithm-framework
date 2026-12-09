@@ -10,9 +10,9 @@ from datetime import datetime, timezone
 from unittest import TestCase
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework import Backtest, Universe
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
-from investing_algorithm_framework.domain import (
+from quantrig import Backtest, Universe
+from quantrig.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import (
     BacktestMetrics,
     BacktestRun,
     OperationalException,

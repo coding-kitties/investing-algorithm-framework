@@ -4,7 +4,7 @@ from typing import Dict, Any, Iterable
 import pandas as pd
 from pyindicators import ema, rsi, crossover, crossunder, supertrend, bollinger_bands
 
-from investing_algorithm_framework import TradingStrategy, DataSource, \
+from quantrig import TradingStrategy, DataSource, \
     DataType, PositionSize, StopLossRule, TakeProfitRule, \
     ScalingRule, CooldownRule, Schedule, TimeUnit, \
     Signal, SignalSeries, SignalSide, DecisionTrace, DecisionTraceEntry

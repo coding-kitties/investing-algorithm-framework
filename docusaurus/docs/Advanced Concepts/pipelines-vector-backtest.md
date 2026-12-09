@@ -44,7 +44,7 @@ post-factor pipeline (universe filter + drop + sort) onto Polars'
 streaming engine:
 
 ```python
-from investing_algorithm_framework.services.pipeline import (
+from quantrig.services.pipeline import (
     VectorPipelineEngine,
 )
 

@@ -16,9 +16,9 @@ immediately rather than as silent metric drift in tutorials.
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework import Backtest
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
-from investing_algorithm_framework.domain import (
+from quantrig import Backtest
+from quantrig.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import (
     BacktestRun,
     BacktestMetrics,
     PortfolioSnapshot,

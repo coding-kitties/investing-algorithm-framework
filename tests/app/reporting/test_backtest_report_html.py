@@ -8,9 +8,9 @@ from io import StringIO
 from pathlib import Path
 from unittest import TestCase, skipUnless
 
-from investing_algorithm_framework.app.reporting import BacktestReport
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
-from investing_algorithm_framework.domain import (
+from quantrig.app.reporting import BacktestReport
+from quantrig.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import (
     Backtest, BacktestRun, BacktestMetrics, PortfolioSnapshot,
     BacktestDateRange, OperationalException, PositionSnapshot,
     Order, Trade,
@@ -500,7 +500,7 @@ class TestBacktestReportDataTransform(TestCase):
 class TestDashboardJavascript(TestCase):
     def run_javascript(self, code):
         dashboard = Path(__file__).parents[3] / (
-            "investing_algorithm_framework/app/reporting/templates/dashboard.js"
+            "quantrig/app/reporting/templates/dashboard.js"
         )
         harness = """
 const assert = require('node:assert/strict');

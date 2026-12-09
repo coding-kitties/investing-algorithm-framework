@@ -20,7 +20,7 @@ one portfolio are all evaluated sequentially.
 ```python
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestWindow,
@@ -115,7 +115,7 @@ Choose the input based on what you are testing:
 Use an `Algorithm` when interactions between strategies are part of the test:
 
 ```python
-from investing_algorithm_framework import Algorithm
+from quantrig import Algorithm
 
 algorithm = Algorithm(
     algorithm_id="combined_portfolio",
@@ -135,7 +135,7 @@ portfolio to be attributed to the strategy that created them.
 Generate a visual report from the loaded backtest:
 
 ```python
-from investing_algorithm_framework import BacktestReport
+from quantrig import BacktestReport
 
 report = BacktestReport(backtest)
 report.show(browser=True)

@@ -17,7 +17,7 @@ A `BacktestReport` inlines every backtest into a single HTML file, which becomes
 ## Quick Start
 
 ```python
-from investing_algorithm_framework import BacktestReport
+from quantrig import BacktestReport
 
 # Single strategy report
 report = BacktestReport(backtests=[backtest])
@@ -55,7 +55,7 @@ python -m examples.dashboard_demo.demo --reports-only
 passing it to `BacktestReport`:
 
 ```python
-from investing_algorithm_framework import Study, Universe, BacktestWindow
+from quantrig import Study, Universe, BacktestWindow
 
 study = Study(
     universe=Universe(market="bitvavo", trading_symbol="EUR"),
@@ -162,7 +162,7 @@ report.show()
 When metric calculations are updated in a newer framework version, previously saved backtests may have stale metrics. Use `recalculate_backtests_in_directory` to recompute all per-run and summary metrics from the raw portfolio snapshots and trades — **directly on disk**, without ever loading the full set of backtests into memory:
 
 ```python
-from investing_algorithm_framework import recalculate_backtests_in_directory
+from quantrig import recalculate_backtests_in_directory
 
 # Rewrites every bundle in ./my_backtests in place
 recalculate_backtests_in_directory("./my_backtests")
@@ -277,9 +277,9 @@ viewer is online.
 ## Example: Full Workflow
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 from datetime import datetime, timezone
-from investing_algorithm_framework import (
+from quantrig import (
     create_app, BacktestDateRange, BacktestReport, Study, Universe,
     BacktestWindow, recalculate_backtests_in_directory,
 )

@@ -20,7 +20,7 @@ from unittest import TestCase
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, DataSource, TimeUnit, DataType,
     create_app, BacktestDateRange, PositionSize,
     RESOURCE_DIRECTORY, CSVOHLCVDataProvider, TradingCost,
@@ -363,7 +363,7 @@ class TestTradingCostVectorBacktest(TestCase):
 
     def test_trading_cost_resolve_market_level(self):
         """resolve() falls back to market-level defaults."""
-        from investing_algorithm_framework import PortfolioConfiguration
+        from quantrig import PortfolioConfiguration
         pc = PortfolioConfiguration(
             market="TEST", trading_symbol="EUR",
             fee_percentage=0.3, slippage_percentage=0.1

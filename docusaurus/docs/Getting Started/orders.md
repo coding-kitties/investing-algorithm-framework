@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Orders
 
-Learn how to create and manage trading orders with the Investing Algorithm Framework.
+Learn how to create and manage trading orders with the QuantRig.
 
 ## Overview
 
@@ -49,7 +49,7 @@ Execute at the best available price. The framework looks up the current price as
 **Using the general method:**
 
 ```python
-from investing_algorithm_framework import OrderSide
+from quantrig import OrderSide
 
 # Buy order - spend 100 EUR worth of BTC at market price
 context.create_market_order(
@@ -94,7 +94,7 @@ context.create_market_sell_order(
 In backtesting, market orders fill at the **Open price of the next candle** after the order is placed. If you have configured `TradingCost` with a `slippage_percentage`, slippage is applied on top of the open price:
 
 ```python
-from investing_algorithm_framework import TradingCost, ExecutionConfig
+from quantrig import TradingCost, ExecutionConfig
 
 study = Study(
     ...,
@@ -111,7 +111,7 @@ study = Study(
 Execute only at a specified price or better:
 
 ```python
-from investing_algorithm_framework import OrderSide
+from quantrig import OrderSide
 
 # Buy limit order
 context.create_limit_order(
@@ -136,7 +136,7 @@ Use a **short** order to open a position that benefits when the asset price
 falls. Use a **cover** order to close all or part of that short position.
 
 ```python
-from investing_algorithm_framework import OrderType
+from quantrig import OrderType
 
 # Open a limit short using 10% of portfolio net size as collateral
 context.create_short_order(
@@ -175,7 +175,7 @@ A **stop order** rests in the book until the market trades through a configured 
 - **BUY stop** triggers when the market rises to (or above) `stop_price` — used for breakout entries.
 
 ```python
-from investing_algorithm_framework import OrderType, OrderSide
+from quantrig import OrderType, OrderSide
 
 # SELL stop — exit if BTC drops to 45,000 EUR
 context.create_order(
@@ -252,7 +252,7 @@ For common sizing patterns the framework exposes five high-level helpers on `Con
 | `order_target_percent(symbol, target_percent, price)` | `((net_size * target_percent / 100) / price) - current_amount` | Portfolio rebalancing |
 
 ```python
-from investing_algorithm_framework import OrderSide, TradingStrategy
+from quantrig import OrderSide, TradingStrategy
 
 class RebalanceStrategy(TradingStrategy):
 
@@ -356,7 +356,7 @@ All order creation methods support these additional parameters:
 ### Checking Order Status
 
 ```python
-from investing_algorithm_framework import OrderSide, OrderStatus
+from quantrig import OrderSide, OrderStatus
 
 def apply_strategy(self, context, data):
     pending_orders = context.get_orders(status=OrderStatus.OPEN.value)
@@ -510,7 +510,7 @@ Always check if your orders are being filled as expected:
 
 ```python
 from datetime import datetime, timezone
-from investing_algorithm_framework import OrderStatus
+from quantrig import OrderStatus
 
 def check_order_health(context):
     orders = context.get_orders(status=OrderStatus.OPEN.value)
@@ -540,7 +540,7 @@ def report_fill_progress(context):
 Always include risk controls in your order logic:
 
 ```python
-from investing_algorithm_framework import OrderSide
+from quantrig import OrderSide
 
 def apply_strategy(self, context, data):
     portfolio = context.get_portfolio()

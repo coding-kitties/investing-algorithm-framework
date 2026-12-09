@@ -1,12 +1,12 @@
 # Order architecture
 
 This document describes how orders, trades, fills, and risk rules
-interact in `investing-algorithm-framework` (IAF) v9.0. It is the
+interact in `quantrig` (IAF) v9.0. It is the
 companion to the broader [`architecture.md`](architecture.md) and
 expands on the order/trade lifecycle that
-[`OrderService`](../../investing_algorithm_framework/services/order_service/order_service.py)
+[`OrderService`](../../quantrig/services/order_service/order_service.py)
 and
-[`TradeService`](../../investing_algorithm_framework/services/trade_service/trade_service.py)
+[`TradeService`](../../quantrig/services/trade_service/trade_service.py)
 implement.
 
 If you are migrating from v8, also read
@@ -356,16 +356,16 @@ These hold across the live engine and the event backtest engine:
 
 | Concern | File |
 |---|---|
-| Order CRUD, validation, fill dispatch | [`services/order_service/order_service.py`](../../investing_algorithm_framework/services/order_service/order_service.py) |
+| Order CRUD, validation, fill dispatch | [`services/order_service/order_service.py`](../../quantrig/services/order_service/order_service.py) |
 | Pending-order sync against venue | `OrderService.check_pending_orders` (same file) |
-| Trade creation at fill + SL/TP materialization | [`services/trade_service/trade_service.py`](../../investing_algorithm_framework/services/trade_service/trade_service.py) — `create_trade_at_fill`, `add_stop_loss`, `add_take_profit` |
+| Trade creation at fill + SL/TP materialization | [`services/trade_service/trade_service.py`](../../quantrig/services/trade_service/trade_service.py) — `create_trade_at_fill`, `add_stop_loss`, `add_take_profit` |
 | Allocation ledger (FIFO + explicit) | `TradeService._create_trade_allocations_*`, `_allocate_sell_to_trade` |
-| Pending SL/TP on orders | [`domain/models/order/order.py`](../../investing_algorithm_framework/domain/models/order/order.py) — `add_pending_stop_loss`, `add_pending_take_profit`, `pending_*` properties, `reservation_price`, `get_size` |
-| Trade model | [`domain/models/trade/trade.py`](../../investing_algorithm_framework/domain/models/trade/trade.py) |
-| OrderExecutor contract | [`domain/order_executor.py`](../../investing_algorithm_framework/domain/order_executor.py) |
-| PortfolioProvider contract | [`domain/portfolio_provider.py`](../../investing_algorithm_framework/domain/portfolio_provider.py) |
-| Live evaluator | [`services/trade_order_evaluator/default_trade_order_evaluator.py`](../../investing_algorithm_framework/services/trade_order_evaluator/default_trade_order_evaluator.py) |
-| Backtest evaluator | [`services/trade_order_evaluator/backtest_trade_oder_evaluator.py`](../../investing_algorithm_framework/services/trade_order_evaluator/backtest_trade_oder_evaluator.py) |
+| Pending SL/TP on orders | [`domain/models/order/order.py`](../../quantrig/domain/models/order/order.py) — `add_pending_stop_loss`, `add_pending_take_profit`, `pending_*` properties, `reservation_price`, `get_size` |
+| Trade model | [`domain/models/trade/trade.py`](../../quantrig/domain/models/trade/trade.py) |
+| OrderExecutor contract | [`domain/order_executor.py`](../../quantrig/domain/order_executor.py) |
+| PortfolioProvider contract | [`domain/portfolio_provider.py`](../../quantrig/domain/portfolio_provider.py) |
+| Live evaluator | [`services/trade_order_evaluator/default_trade_order_evaluator.py`](../../quantrig/services/trade_order_evaluator/default_trade_order_evaluator.py) |
+| Backtest evaluator | [`services/trade_order_evaluator/backtest_trade_oder_evaluator.py`](../../quantrig/services/trade_order_evaluator/backtest_trade_oder_evaluator.py) |
 
 ---
 

@@ -6,14 +6,14 @@ from unittest.mock import patch
 import pandas as pd
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     CooldownRule, DataSource, OperationalException, PortfolioConfiguration,
     PositionMode,
     ScenarioSetupError, ScenarioStepResult, SignalSide, StopLossRule,
     StrategyScenario,
     TradingCost,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     INDEX_DATETIME, OrderSide, OrderStatus, OrderType, TradeStatus,
 )
 from tests.resources.strategies_for_testing.confluence_strategy import (
@@ -624,7 +624,7 @@ class TestStepping(EvaluationFrameworkTestCase):
                 side_effect=RuntimeError("executor failed"),
             ):
                 with self.assertLogs(
-                    "investing_algorithm_framework", level="ERROR",
+                    "quantrig", level="ERROR",
                 ):
                     with self.assertRaisesRegex(
                         OperationalException, "executor failed",

@@ -1,8 +1,8 @@
 # import os
 # from unittest import TestCase
 #
-# from investing_algorithm_framework.app import pretty_print_orders
-# from investing_algorithm_framework.domain import Backtest
+# from quantrig.app import pretty_print_orders
+# from quantrig.domain import Backtest
 #
 #
 # class Test(TestCase):

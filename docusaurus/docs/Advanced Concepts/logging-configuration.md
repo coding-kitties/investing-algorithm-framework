@@ -16,7 +16,7 @@ Proper logging is essential for production trading systems. It enables monitorin
 
 ```python
 import logging
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 # Create app with default logging
 app = create_app()
@@ -740,7 +740,7 @@ archiver.archive_old_logs()
 ### App-Level Logging
 
 ```python
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 # Configure logging before creating app
 logging.config.dictConfig(LOGGING_CONFIG)

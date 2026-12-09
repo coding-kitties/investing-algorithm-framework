@@ -6,7 +6,7 @@ from typing import Any, Dict
 import numpy as np
 from scipy.optimize import minimize
 
-from investing_algorithm_framework import (
+from quantrig import (
     Context,
     DataSource,
     DataType,

@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from investing_algorithm_framework import (
+from quantrig import (
     MarketCredential,
     OperationalException,
     OrderSide,
@@ -49,7 +49,7 @@ class TestOrderConvenienceFunctions(TestBase):
         self.assertEqual("LIMIT", order.get_order_type())
 
     @patch(
-        "investing_algorithm_framework.services.data_providers"
+        "quantrig.services.data_providers"
         ".DataProviderService.get_ticker_data"
     )
     def test_trading_symbol_precision_matches_reserved_balance(
@@ -127,7 +127,7 @@ class TestOrderConvenienceFunctions(TestBase):
     # order_target
     # ---------------------------------------------------------------
     @patch(
-        "investing_algorithm_framework.services.data_providers"
+        "quantrig.services.data_providers"
         ".DataProviderService.get_ticker_data"
     )
     def test_order_target_buys_from_zero(self, mock_get_ticker):
@@ -148,7 +148,7 @@ class TestOrderConvenienceFunctions(TestBase):
         self.assertEqual("BUY", order.get_order_side())
 
     @patch(
-        "investing_algorithm_framework.services.data_providers"
+        "quantrig.services.data_providers"
         ".DataProviderService.get_ticker_data"
     )
     def test_order_target_sells_excess(self, mock_get_ticker):
@@ -178,7 +178,7 @@ class TestOrderConvenienceFunctions(TestBase):
         self.assertEqual("SELL", order.get_order_side())
 
     @patch(
-        "investing_algorithm_framework.services.data_providers"
+        "quantrig.services.data_providers"
         ".DataProviderService.get_ticker_data"
     )
     def test_order_target_no_op_when_already_at_target(
@@ -257,7 +257,7 @@ class TestOrderConvenienceFunctions(TestBase):
         self.assertEqual("BUY", order.get_order_side())
 
     @patch(
-        "investing_algorithm_framework.services.data_providers"
+        "quantrig.services.data_providers"
         ".DataProviderService.get_ticker_data"
     )
     def test_order_target_percent_rebalances_down(self, mock_get_ticker):

@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework.services.metrics import get_omega_ratio
+from quantrig.services.metrics import get_omega_ratio
 
 
 class MockSnapshot:

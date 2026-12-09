@@ -11,7 +11,7 @@ Tests cover:
 import unittest
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework.domain.backtesting.combine_backtests import (
+from quantrig.domain.backtesting.combine_backtests import (
     safe_weighted_mean,
     _compound_percentage_returns,
     generate_backtest_summary_metrics,

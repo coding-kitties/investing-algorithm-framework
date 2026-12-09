@@ -5,8 +5,8 @@ from unittest.mock import patch, MagicMock
 import pandas as pd
 import polars as pl
 
-from investing_algorithm_framework.domain import DataType, DataSource
-from investing_algorithm_framework.infrastructure import \
+from quantrig.domain import DataType, DataSource
+from quantrig.infrastructure import \
     AlphaVantageOHLCVDataProvider
 
 
@@ -98,12 +98,12 @@ class TestAlphaVantageGetData(TestCase):
     """Test the get_data method with mocked alpha_vantage."""
 
     @patch(
-        "investing_algorithm_framework.infrastructure"
+        "quantrig.infrastructure"
         ".data_providers.alpha_vantage"
         ".AlphaVantageOHLCVDataProvider._download_ohlcv"
     )
     @patch(
-        "investing_algorithm_framework.infrastructure"
+        "quantrig.infrastructure"
         ".data_providers.alpha_vantage"
         ".AlphaVantageOHLCVDataProvider._get_api_key"
     )
@@ -141,12 +141,12 @@ class TestAlphaVantageGetData(TestCase):
         )
 
     @patch(
-        "investing_algorithm_framework.infrastructure"
+        "quantrig.infrastructure"
         ".data_providers.alpha_vantage"
         ".AlphaVantageOHLCVDataProvider._download_ohlcv"
     )
     @patch(
-        "investing_algorithm_framework.infrastructure"
+        "quantrig.infrastructure"
         ".data_providers.alpha_vantage"
         ".AlphaVantageOHLCVDataProvider._get_api_key"
     )
@@ -252,7 +252,7 @@ class TestAlphaVantageRegistration(TestCase):
     """Test that provider is registered as a default provider."""
 
     def test_in_default_data_providers(self):
-        from investing_algorithm_framework.infrastructure.data_providers \
+        from quantrig.infrastructure.data_providers \
             import get_default_data_providers
         providers = get_default_data_providers()
         matching = [
@@ -262,7 +262,7 @@ class TestAlphaVantageRegistration(TestCase):
         self.assertEqual(len(matching), 1)
 
     def test_in_default_ohlcv_data_providers(self):
-        from investing_algorithm_framework.infrastructure.data_providers \
+        from quantrig.infrastructure.data_providers \
             import get_default_ohlcv_data_providers
         providers = get_default_ohlcv_data_providers()
         matching = [

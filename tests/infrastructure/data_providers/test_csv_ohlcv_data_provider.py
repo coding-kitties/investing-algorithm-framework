@@ -2,9 +2,9 @@ import os
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import OperationalException, \
+from quantrig.domain import OperationalException, \
     DATETIME_FORMAT, DataSource, TimeFrame, BacktestDateRange
-from investing_algorithm_framework.infrastructure import \
+from quantrig.infrastructure import \
     CSVOHLCVDataProvider
 
 

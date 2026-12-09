@@ -2,8 +2,8 @@ from datetime import datetime
 from unittest import TestCase
 from unittest.mock import patch
 
-from investing_algorithm_framework import PositionMode, PaperTradingMode
-from investing_algorithm_framework.domain import PortfolioConfiguration, \
+from quantrig import PositionMode, PaperTradingMode
+from quantrig.domain import PortfolioConfiguration, \
     ImproperlyConfigured
 
 

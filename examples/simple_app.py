@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from pyindicators import crossover, crossunder, ema, rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestReport,

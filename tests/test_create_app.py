@@ -1,9 +1,9 @@
 import os
 from unittest import TestCase
 
-from investing_algorithm_framework import create_app, \
+from quantrig import create_app, \
     PortfolioConfiguration, MarketCredential
-from investing_algorithm_framework.domain import RESOURCE_DIRECTORY
+from quantrig.domain import RESOURCE_DIRECTORY
 from tests.resources import OrderExecutorTest, PortfolioProviderTest
 
 

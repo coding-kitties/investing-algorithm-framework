@@ -2,8 +2,8 @@ from unittest import TestCase
 from datetime import datetime, timedelta
 import pandas as pd
 
-from investing_algorithm_framework import get_price_efficiency_ratio
-from investing_algorithm_framework.domain.exceptions import OperationalException
+from quantrig import get_price_efficiency_ratio
+from quantrig.domain.exceptions import OperationalException
 
 
 class TestGetPriceEfficiencyRatio(TestCase):

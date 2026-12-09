@@ -33,23 +33,23 @@ import pandas as pd
 import psutil
 import pyarrow as arrow
 
-from investing_algorithm_framework import (
+from quantrig import (
     Backtest, BacktestDateRange, BacktestEngine, BacktestRunConfiguration,
     BacktestWindow, CSVOHLCVDataProvider, PortfolioConfiguration, PositionSize,
     RESOURCE_DIRECTORY, Schedule, SnapshotInterval, Study, TimeUnit, Universe,
     create_app,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     CooldownRule, StopLossRule, TakeProfitRule,
 )
-from investing_algorithm_framework.domain.backtesting.bundle import save_bundle
-from investing_algorithm_framework.infrastructure.services.backtesting import (
+from quantrig.domain.backtesting.bundle import save_bundle
+from quantrig.infrastructure.services.backtesting import (
     vector_backtest_service as vector_module,
 )
-from investing_algorithm_framework.services.backtest_store import (
+from quantrig.services.backtest_store import (
     LocalTieredStore,
 )
-from investing_algorithm_framework.services.metrics.generate import (
+from quantrig.services.metrics.generate import (
     create_backtest_metrics,
 )
 from scripts.bench_vector_snapshot_events import result_digest
@@ -81,9 +81,9 @@ def python_data_path(mode):
     if mode != 'baseline':
         raise ValueError('Unknown Python data path')
     from sqlalchemy import inspect
-    from investing_algorithm_framework.infrastructure.repositories \
+    from quantrig.infrastructure.repositories \
         .event_memory import EventMemoryState
-    from investing_algorithm_framework.infrastructure.repositories \
+    from quantrig.infrastructure.repositories \
         .event_snapshot_archive import EventAccountingArchive
 
     def select(archive, params, *, order=False, ascending=False):
@@ -141,7 +141,7 @@ def python_data_path(mode):
         ))
         for name in ('csv', 'ccxt', 'pandas', 'ohlcv_base'):
             module = importlib.import_module(
-                'investing_algorithm_framework.infrastructure.data_providers.'
+                'quantrig.infrastructure.data_providers.'
                 + name)
             stack.enter_context(patch.object(
                 module, 'convert_polars_to_pandas', new=convert))
@@ -150,9 +150,9 @@ def python_data_path(mode):
 
 @contextmanager
 def preparation_path(mode):
-    from investing_algorithm_framework.domain.utils.polars import \
+    from quantrig.domain.utils.polars import \
         convert_polars_to_pandas
-    from investing_algorithm_framework.services.order_service.order_service \
+    from quantrig.services.order_service.order_service \
         import OrderService
 
     counts = Counter()
@@ -189,11 +189,11 @@ def preparation_path(mode):
     with ExitStack() as stack:
         stack.enter_context(patch.object(OrderService, 'get_all', new=orders))
         stack.enter_context(patch(
-            'investing_algorithm_framework.services.data_providers.'
+            'quantrig.services.data_providers.'
             'data_provider_service.convert_polars_to_pandas', new=convert))
         for name in ('csv', 'ccxt', 'pandas', 'ohlcv_base'):
             module = importlib.import_module(
-                'investing_algorithm_framework.infrastructure.data_providers.'
+                'quantrig.infrastructure.data_providers.'
                 + name)
             stack.enter_context(patch.object(
                 module, 'convert_polars_to_pandas', new=convert))
@@ -207,7 +207,7 @@ def archive_decoder(mode):
         return
     from sqlalchemy import inspect
     from sqlalchemy.orm.attributes import set_committed_value
-    from investing_algorithm_framework.infrastructure.repositories \
+    from quantrig.infrastructure.repositories \
         .event_snapshot_archive import EventSnapshotArchive
 
     def read(archive, offset, size):
@@ -381,9 +381,9 @@ def event_case(strategy, date_range, directory, event_fill_backend='python',
 def acceptance_sweep(directory, count, days, backend, workers,
                      hard_memory_limit_mb=None, event_state_backend='sql'):
     import sys
-    from investing_algorithm_framework.domain.backtesting.backtest_run \
+    from quantrig.domain.backtesting.backtest_run \
         import _deserialise_signal_events
-    from investing_algorithm_framework.services.backtest_store.recording \
+    from quantrig.services.backtest_store.recording \
         import iter_signal_reports
 
     directory.mkdir(parents=True, exist_ok=False)
@@ -547,7 +547,7 @@ def worker(connection, case):
 
                 from sqlalchemy import event
                 from sqlalchemy.engine import Engine
-                from investing_algorithm_framework.app.eventloop import \
+                from quantrig.app.eventloop import \
                     EventLoopService
 
                 run_iteration = EventLoopService._run_iteration
@@ -566,7 +566,7 @@ def worker(connection, case):
                     finally:
                         inside_event_tick = False
 
-                from investing_algorithm_framework.app.native_schedule import \
+                from quantrig.app.native_schedule import \
                     load_native_schedule
 
                 def load_schedule():
@@ -579,7 +579,7 @@ def worker(connection, case):
 
                     return run_schedule
 
-                from investing_algorithm_framework.services \
+                from quantrig.services \
                     .trade_order_evaluator.native import select_native_fill
 
                 def select_fill(*args, **kwargs):
@@ -625,7 +625,7 @@ def worker(connection, case):
                                                    list(getattr(run, field)))
                             return working
                         stack.enter_context(patch(
-                            'investing_algorithm_framework.services.metrics.'
+                            'quantrig.services.metrics.'
                             'generate.prepare_metric_inputs',
                             new=prepare_inputs,
                         ))
@@ -643,14 +643,14 @@ def worker(connection, case):
                     if (case.get('event_schedule_backend') == 'rust'
                             or case.get('event_state_backend') == 'rust'):
                         stack.enter_context(patch(
-                            'investing_algorithm_framework.app.'
+                            'quantrig.app.'
                             'native_schedule.load_native_schedule',
                             new=load_schedule,
                         ))
                     if (case.get('event_fill_backend') == 'rust'
                             or case.get('event_state_backend') == 'rust'):
                         stack.enter_context(patch(
-                            'investing_algorithm_framework.services.'
+                            'quantrig.services.'
                             'trade_order_evaluator.native.select_native_fill',
                             new=select_fill,
                         ))
@@ -659,7 +659,7 @@ def worker(connection, case):
                         'vector_backtest_service',
                     ):
                         stack.enter_context(patch(
-                            'investing_algorithm_framework.infrastructure.'
+                            'quantrig.infrastructure.'
                             f'services.backtesting.{module}.'
                             'create_backtest_metrics', new=calculate_metrics,
                         ))
@@ -870,13 +870,13 @@ def writer_case(rows, batch_rows, level, asynchronous, diagnostic):
 
 
 def copy_read_cases(repeats):
-    from investing_algorithm_framework.domain import OrderSide, OrderType
-    from investing_algorithm_framework.infrastructure.database import SQLBaseModel
-    from investing_algorithm_framework.infrastructure.models import \
+    from quantrig.domain import OrderSide, OrderType
+    from quantrig.infrastructure.database import SQLBaseModel
+    from quantrig.infrastructure.models import \
         SQLOrder, SQLTradeAllocation
-    from investing_algorithm_framework.infrastructure.repositories.event_memory \
+    from quantrig.infrastructure.repositories.event_memory \
         import event_memory_scope
-    from investing_algorithm_framework.infrastructure.repositories \
+    from quantrig.infrastructure.repositories \
         .order_repository import SQLOrderRepository
 
     results = []

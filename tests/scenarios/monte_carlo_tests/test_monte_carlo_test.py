@@ -8,7 +8,7 @@ from unittest import TestCase
 import pandas as pd
 from pyindicators import ema, rsi, crossover, crossunder
 
-from investing_algorithm_framework import TradingStrategy, DataSource, \
+from quantrig import TradingStrategy, DataSource, \
     TimeUnit, DataType, create_app, BacktestDateRange, \
     RESOURCE_DIRECTORY, DATA_DIRECTORY, PositionSize, Schedule, \
     SignalSide, signal_series_from_column

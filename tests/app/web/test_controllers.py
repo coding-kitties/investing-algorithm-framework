@@ -12,7 +12,7 @@ override it here.
 """
 import json
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential
 from tests.resources import WebTestBase
 from tests.resources.strategies_for_testing import StrategyOne

@@ -12,7 +12,7 @@ for the high-level concept.
 ## Quick start
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     BacktestDateRange,
   BacktestWindow,
@@ -114,7 +114,7 @@ Symbols with no data at the current bar (e.g. listed late) are dropped.
 ## Declaring a pipeline
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume, Pipeline, Returns, RSI, SMA, Volatility,
 )
 
@@ -163,7 +163,7 @@ Subclass `CustomFactor` and implement `compute_panel`:
 
 ```python
 import polars as pl
-from investing_algorithm_framework import CustomFactor
+from quantrig import CustomFactor
 
 class HighLowRange(CustomFactor):
     inputs = ["high", "low"]

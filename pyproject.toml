@@ -1,9 +1,13 @@
 [tool.poetry]
-name = "investing-algorithm-framework"
+name = "quantrig"
 version = "9.1.0"
 description = "A framework for creating trading bots"
 authors = ["MDUYN"]
 readme = "README.md"
+packages = [
+    { include = "quantrig" },
+    { include = "investing_algorithm_framework" },
+]
 exclude = ["tests", "static", "examples", "docs"]
 
 
@@ -65,7 +69,8 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.scripts]
-investing-algorithm-framework = "investing_algorithm_framework.cli.cli:cli"
+quantrig = "quantrig.cli.cli:cli"
+investing-algorithm-framework = "quantrig.cli.cli:legacy_cli"
 
 [tool.coverage.run]
 omit = ["*/dependency_injector/*"]

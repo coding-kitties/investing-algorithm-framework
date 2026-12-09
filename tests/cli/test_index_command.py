@@ -8,18 +8,18 @@ from unittest import TestCase
 
 from click.testing import CliRunner
 
-from investing_algorithm_framework.domain import Backtest, BUNDLE_EXT
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.domain import Backtest, BUNDLE_EXT
+from quantrig.domain.backtesting.bundle import (
     save_bundle,
 )
-from investing_algorithm_framework.cli.cli import (
+from quantrig.cli.cli import (
     index_cmd, list_cmd, rank_cmd,
 )
-from investing_algorithm_framework.cli.index_command import (
+from quantrig.cli.index_command import (
     build_index, list_index, rank_index, format_table, prune_backtests,
     promote_backtests,
 )
-from investing_algorithm_framework.services.backtest_index import (
+from quantrig.services.backtest_index import (
     SqliteBacktestIndex,
 )
 

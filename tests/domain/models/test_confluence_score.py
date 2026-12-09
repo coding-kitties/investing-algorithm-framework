@@ -7,15 +7,15 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     AllOf, AnyOf, AtLeast, ConfluenceScoreCard, ConfluenceScoreRule,
     DecisionTrace, EvaluationContext, Expression, Not, Requirement, Rule,
     Schedule, SignalSide, Threshold, TimeUnit, TradingStrategy, Veto, condition,
 )
-from investing_algorithm_framework.domain.backtesting.records import (
+from quantrig.domain.backtesting.records import (
     CardDefinition, ConfluenceEvaluation,
 )
-from investing_algorithm_framework.domain.models.confluence_native import (
+from quantrig.domain.models.confluence_native import (
     NativeConfluenceUnsupported,
 )
 
@@ -149,8 +149,8 @@ class TestNamedScoring(TestCase):
             Threshold("primary", 1).evaluate_series(pd.DataFrame({"x": [1]}))
 
     def test_serialization_formatting_immutability_and_public_exports(self):
-        import investing_algorithm_framework.domain as domain
-        import investing_algorithm_framework.domain.models as models
+        import quantrig.domain as domain
+        import quantrig.domain.models as models
 
         for name in ("ConfluenceScoreCard", "ConfluenceScoreRule", "Rule", "Threshold"):
             self.assertIs(getattr(domain, name), getattr(models, name))
@@ -269,7 +269,7 @@ class TestNamedBatchAndRecords(TestCase):
             self.assertEqual(result.qualified, bool(batch.loc[index, "qualified"]))
 
     def test_native_direct_dispatch_rejects_the_new_definition(self):
-        from investing_algorithm_framework.domain.models.confluence_native import evaluate_native_card
+        from quantrig.domain.models.confluence_native import evaluate_native_card
 
         # Even direct low-level dispatch must not hand the named schema to an old kernel.
         with self.assertRaises(NativeConfluenceUnsupported):
@@ -324,7 +324,7 @@ class TestNamedBatchAndRecords(TestCase):
 
     def test_auto_does_not_hide_unrelated_evaluation_errors(self):
         with patch(
-            "investing_algorithm_framework.domain.models.confluence_frame._expression",
+            "quantrig.domain.models.confluence_frame._expression",
             side_effect=RuntimeError("bad predicate"),
         ), self.assertRaisesRegex(RuntimeError, "bad predicate"):
             card().evaluate_series(pd.DataFrame({"z": [-3.]}), backend="auto")

@@ -6,7 +6,7 @@ bundle. It is the working reference for developers building on,
 inspecting, or interoperating with the format — including third-party
 tooling (the Finterion upload CLI, ingestion pipelines, `debug_iafbt.py`).
 
-Reference implementation: [investing_algorithm_framework/domain/backtesting/bundle.py](../../investing_algorithm_framework/domain/backtesting/bundle.py).
+Reference implementation: [quantrig/domain/backtesting/bundle.py](../../quantrig/domain/backtesting/bundle.py).
 
 ---
 
@@ -279,11 +279,11 @@ peek_bundle_format_version(path)  # int, no full decode needed
 ## 6. Quick reference — public surface
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     BUNDLE_FORMAT_VERSION,   # int, currently 5
     Backtest,
 )
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.domain.backtesting.bundle import (
     BUNDLE_EXT,              # ".iafbt"
     save_bundle,
     open_bundle,             # supports summary_only=True

@@ -55,8 +55,8 @@ matters: stop losses, take profits, intra-bar fills, and time-of-day
 position sizing all behave the same as in live trading.
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
-from investing_algorithm_framework import (
+from quantrig import BacktestRunConfiguration
+from quantrig import (
     create_app, BacktestDateRange, BacktestWindow, Study, Universe,
     Algorithm, Task, Schedule, TimeUnit, TradingStrategy,
 )
@@ -139,8 +139,8 @@ event-driven validation. It is ideal for parameter sweeps, running hundreds of
 strategy variants, and large-scale optimization.
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
-from investing_algorithm_framework import (
+from quantrig import BacktestRunConfiguration
+from quantrig import (
     create_app, BacktestDateRange, BacktestWindow, Study, Universe,
     Schedule, TimeUnit, TradingStrategy,
 )

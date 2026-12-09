@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     CrossSectionalMean,
     Neutralize,
@@ -24,7 +24,7 @@ from investing_algorithm_framework import (
     RollingBeta,
     StaticPerSymbol,
 )
-from investing_algorithm_framework.services.pipeline import PipelineEngine
+from quantrig.services.pipeline import PipelineEngine
 
 
 def _ohlcv(symbol_to_closes):

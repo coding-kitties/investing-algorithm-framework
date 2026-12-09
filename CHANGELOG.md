@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed the Python distribution, canonical import package, and CLI to
+  `quantrig`. Updated internal imports, scaffold templates, tests, and current
+  documentation. Existing repository and documentation URLs are unchanged.
+- The `investing_algorithm_framework` import namespace and
+  `investing-algorithm-framework` command remain as deprecated compatibility
+  aliases throughout v9, with removal scheduled for v10. Both import paths
+  resolve to the same modules and classes.
+
 ## [9.1.0] - 2026-11-28
 
 ### Added

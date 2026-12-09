@@ -3,17 +3,17 @@ from dataclasses import replace
 from unittest import TestCase
 from unittest.mock import Mock
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConfluenceCard, DecisionTrace, DecisionTraceEntry, EvaluationContext,
     EvidenceGroup, PrimaryGroup, Requirement, ScoreRule, ScoreType, Veto,
     condition,
 )
-from investing_algorithm_framework.domain.backtesting.records import (
+from quantrig.domain.backtesting.records import (
     CardDefinition, ConfluenceEvaluation, Outcome, canonical_bytes, content_id,
     decode_canonical, decode_trace, diagnostic_record, encode_trace,
     iter_decision_traces, pack_bits, timestamp_us, unpack_bits,
 )
-from investing_algorithm_framework.domain.backtesting.record_schemas import (
+from quantrig.domain.backtesting.record_schemas import (
     provenance_id, record_batch, record_schema, validate_provenance,
 )
 

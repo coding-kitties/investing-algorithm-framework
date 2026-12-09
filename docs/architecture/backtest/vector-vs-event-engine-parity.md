@@ -16,7 +16,7 @@ automated test that runs in CI, not a one-off manual check.
 
 ## The question
 
-`investing-algorithm-framework` lets a strategy run unmodified
+`quantrig` lets a strategy run unmodified
 against two backtest engines:
 
 - **event** — processes one bar at a time, in simulated real-time

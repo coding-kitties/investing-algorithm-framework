@@ -2,9 +2,9 @@
 
 This document describes the per-iteration loop that drives both live
 trading and the event-driven backtest engine in
-`investing-algorithm-framework` (IAF) v9.0. It is the companion to
+`quantrig` (IAF) v9.0. It is the companion to
 [`general.md`](general.md) and expands on the contract implemented by
-[`EventLoopService`](../../investing_algorithm_framework/app/eventloop.py).
+[`EventLoopService`](../../quantrig/app/eventloop.py).
 
 For the order/trade lifecycle invoked from inside an iteration, see
 [`orders.md`](orders.md) and [`trades.md`](trades.md).
@@ -318,7 +318,7 @@ guarantees:
 
 ## 4. The seven steps of `_run_iteration`
 
-The body of [`_run_iteration`](../../investing_algorithm_framework/app/eventloop.py)
+The body of [`_run_iteration`](../../quantrig/app/eventloop.py)
 is the canonical reference. The ordering is load-bearing — each step
 assumes the previous one has run.
 
@@ -498,11 +498,11 @@ These hold across both engines:
 
 | Concern | File |
 |---|---|
-| Iteration body, step ordering | [`app/eventloop.py`](../../investing_algorithm_framework/app/eventloop.py) — `_run_iteration` |
+| Iteration body, step ordering | [`app/eventloop.py`](../../quantrig/app/eventloop.py) — `_run_iteration` |
 | Live / backtest dispatch | `app/eventloop.py` — `start` |
-| Schedule evaluation | [`domain/models/scheduling/`](../../investing_algorithm_framework/domain/models/) — `Schedule.is_due` |
-| Live reconciliation | [`services/trade_order_evaluator/default_trade_order_evaluator.py`](../../investing_algorithm_framework/services/trade_order_evaluator/default_trade_order_evaluator.py) |
-| Backtest reconciliation | [`services/trade_order_evaluator/backtest_trade_oder_evaluator.py`](../../investing_algorithm_framework/services/trade_order_evaluator/backtest_trade_oder_evaluator.py) |
+| Schedule evaluation | [`domain/models/scheduling/`](../../quantrig/domain/models/) — `Schedule.is_due` |
+| Live reconciliation | [`services/trade_order_evaluator/default_trade_order_evaluator.py`](../../quantrig/services/trade_order_evaluator/default_trade_order_evaluator.py) |
+| Backtest reconciliation | [`services/trade_order_evaluator/backtest_trade_oder_evaluator.py`](../../quantrig/services/trade_order_evaluator/backtest_trade_oder_evaluator.py) |
 | Per-iteration data fetch | `app/eventloop.py` — `_get_data_sources_for_iteration`, `_get_pending_orders_and_trades_data_for_iteration` |
 | Snapshots | `app/eventloop.py` — `_snapshot`, `_drain_cash_flow_for_snapshot` |
 | Cash reconciliation | `app/eventloop.py` — `_tick_broker_balance`, `_auto_sync_markets` |

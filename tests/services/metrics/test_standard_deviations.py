@@ -13,7 +13,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 import numpy as np
 
-from investing_algorithm_framework.services.metrics.standard_deviation import (
+from quantrig.services.metrics.standard_deviation import (
     get_standard_deviation_downside_returns,
     get_standard_deviation_returns,
     get_daily_returns_std,

@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from investing_algorithm_framework.domain.fx import (
+from quantrig.domain.fx import (
     FXRateProvider, StaticFXRateProvider,
 )
 

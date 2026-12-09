@@ -37,7 +37,7 @@ from typing import Any, Dict, Iterable
 import pandas as pd
 from dotenv import load_dotenv
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestWindow,
     DataSource,

@@ -260,7 +260,7 @@
   <!-- text -->
   <text x="86" y="35" font-family="system-ui,-apple-system,sans-serif" font-size="9" fill="#0891b2" letter-spacing="1.5" font-weight="700">BUILT-IN MCP SERVER</text>
   <text x="86" y="55" font-family="system-ui,-apple-system,sans-serif" font-size="14" fill="#0f172a" font-weight="600">Query backtests with Copilot, Claude, or any agent</text>
-  <text x="86" y="73" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#475569">investing-algorithm-framework mcp · rank · compare · drill into trades</text>
+  <text x="86" y="73" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#475569">quantrig mcp · rank · compare · drill into trades</text>
 </g>
 
 <!-- Notes & Annotations card -->

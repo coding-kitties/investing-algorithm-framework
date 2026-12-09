@@ -5,18 +5,18 @@ from unittest.mock import patch
 import pandas as pd
 from sqlalchemy import event, text
 
-from investing_algorithm_framework.app.context import Context
-from investing_algorithm_framework.domain import \
+from quantrig.app.context import Context
+from quantrig.domain import \
     OrderSide, OrderType, TradeStatus
-from investing_algorithm_framework.infrastructure.database import Session
-from investing_algorithm_framework.infrastructure.models import SQLTrade
-from investing_algorithm_framework.infrastructure.repositories.event_memory \
+from quantrig.infrastructure.database import Session
+from quantrig.infrastructure.models import SQLTrade
+from quantrig.infrastructure.repositories.event_memory \
     import event_memory_scope
-from investing_algorithm_framework.infrastructure.repositories \
+from quantrig.infrastructure.repositories \
     .order_repository import SQLOrderRepository
-from investing_algorithm_framework.infrastructure.repositories \
+from quantrig.infrastructure.repositories \
     .trade_repository import SQLTradeRepository
-from investing_algorithm_framework.services.repository_service \
+from quantrig.services.repository_service \
     import RepositoryService
 from tests.resources import BitvavoTestBase
 
@@ -108,7 +108,7 @@ class TestArchivedTradeOpenedSince(TestCase):
         for backend in ("python", "rust"):
             with self.subTest(backend=backend):
                 if backend == "rust":
-                    from investing_algorithm_framework.domain.native_event \
+                    from quantrig.domain.native_event \
                         import load_native_event_accounting
                     try:
                         load_native_event_accounting()

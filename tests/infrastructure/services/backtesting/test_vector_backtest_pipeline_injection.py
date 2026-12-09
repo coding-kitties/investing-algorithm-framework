@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     BacktestDateRange,
     DataSource,
@@ -23,7 +23,7 @@ from investing_algorithm_framework import (
     Pipeline,
     Returns,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_backtest_service import VectorBacktestService
 
 
@@ -143,7 +143,7 @@ class TestVectorBacktestPipelineInjection(unittest.TestCase):
         data = {}
 
         logger_name = (
-            "investing_algorithm_framework.infrastructure.services."
+            "quantrig.infrastructure.services."
             "backtesting.vector_backtest_service"
         )
         with self.assertLogs(logger_name, level=logging.WARNING) as cm:
@@ -179,7 +179,7 @@ class TestVectorBacktestPipelineInjection(unittest.TestCase):
         strategy = _StubStrategy(data_sources=sources, pipelines=[_Broken])
 
         logger_name = (
-            "investing_algorithm_framework.infrastructure.services."
+            "quantrig.infrastructure.services."
             "backtesting.vector_backtest_service"
         )
         # Failure is expected here — assertLogs both captures the

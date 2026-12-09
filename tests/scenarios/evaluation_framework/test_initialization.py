@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration,
     PositionMode,
     ScenarioSetupError,

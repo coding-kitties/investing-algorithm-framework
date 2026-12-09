@@ -5,9 +5,9 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
-from investing_algorithm_framework import BacktestDateRange
-from investing_algorithm_framework.domain import OperationalException
-from investing_algorithm_framework.infrastructure import BacktestService
+from quantrig import BacktestDateRange
+from quantrig.domain import OperationalException
+from quantrig.infrastructure import BacktestService
 
 
 class _FakeStrategy:
@@ -152,7 +152,7 @@ class TestCheckpointPersistence(unittest.TestCase):
         self.directory.cleanup()
 
     @patch(
-        "investing_algorithm_framework.infrastructure.services.backtesting."
+        "quantrig.infrastructure.services.backtesting."
         "backtest_service.save_backtests_to_directory"
     )
     def test_batch_save_writes_v9_id_list(self, save_backtests):
@@ -218,7 +218,7 @@ class TestCheckpointPersistence(unittest.TestCase):
                     self.service._load_checkpoint_cache(self.directory.name)
 
     @patch(
-        "investing_algorithm_framework.infrastructure.services.backtesting."
+        "quantrig.infrastructure.services.backtesting."
         "backtest_service.save_backtests_to_directory"
     )
     def test_repeated_saves_deduplicate_ids_and_preserve_other_windows(
@@ -247,7 +247,7 @@ class TestCheckpointPersistence(unittest.TestCase):
         )
 
     @patch(
-        "investing_algorithm_framework.infrastructure.services.backtesting."
+        "quantrig.infrastructure.services.backtesting."
         "backtest_service.save_backtests_to_directory"
     )
     def test_failed_atomic_replace_preserves_last_durable_checkpoint(
@@ -261,7 +261,7 @@ class TestCheckpointPersistence(unittest.TestCase):
         cache = self.service._load_checkpoint_cache(self.directory.name)
 
         with patch(
-            "investing_algorithm_framework.infrastructure.services."
+            "quantrig.infrastructure.services."
             "backtesting.backtest_service.os.replace",
             side_effect=OSError("simulated checkpoint write failure"),
         ), self.assertRaisesRegex(OSError, "checkpoint write failure"):

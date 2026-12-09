@@ -1,13 +1,13 @@
 from unittest import TestCase
 
-from investing_algorithm_framework.domain.models.data.data_source import (
+from quantrig.domain.models.data.data_source import (
     DataSource,
 )
-from investing_algorithm_framework.domain.models.data.data_type import (
+from quantrig.domain.models.data.data_type import (
     DataType,
 )
-from investing_algorithm_framework.domain.models.time_frame import TimeFrame
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.domain.models.time_frame import TimeFrame
+from quantrig.infrastructure.services.backtesting \
     .vector_backtest_service import VectorBacktestService
 
 

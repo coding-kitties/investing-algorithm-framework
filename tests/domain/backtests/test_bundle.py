@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestIndex,
     BUNDLE_EXT,
@@ -26,10 +26,10 @@ from investing_algorithm_framework.domain import (
     migrate_backtests,
     save_backtests_to_directory,
 )
-from investing_algorithm_framework.domain.backtesting.backtest_utils import (
+from quantrig.domain.backtesting.backtest_utils import (
     iter_backtests_from_directory,
 )
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.domain.backtesting.bundle import (
     _MAGIC,
     is_bundle_file,
     open_bundle,
@@ -84,7 +84,7 @@ class TestBundleRoundTrip(TestCase):
     def test_save_does_not_use_whole_payload_encoder(self):
         target = Path(self.tmp) / 'streamed.obtf'
         with patch(
-            'investing_algorithm_framework.domain.backtesting.bundle.'
+            'quantrig.domain.backtesting.bundle.'
             '_encode_payload', side_effect=AssertionError('Whole payload'),
         ):
             save_bundle(self.fixture, target)
@@ -95,10 +95,10 @@ class TestBundleRoundTrip(TestCase):
 
     def test_metric_spool_round_trip_and_invalid_input_cleanup(self):
         from datetime import datetime, timedelta, timezone
-        from investing_algorithm_framework.domain.backtesting.bundle import (
+        from quantrig.domain.backtesting.bundle import (
             _series_to_parquet_file, _parquet_bytes_to_series,
         )
-        from investing_algorithm_framework.domain.backtesting.history import (
+        from quantrig.domain.backtesting.history import (
             BacktestHistory,
         )
 
@@ -118,7 +118,7 @@ class TestBundleRoundTrip(TestCase):
             with self.subTest(invalid=invalid):
                 source = tempfile.TemporaryFile()
                 with patch(
-                    'investing_algorithm_framework.domain.backtesting.'
+                    'quantrig.domain.backtesting.'
                     'bundle.tempfile.TemporaryFile', return_value=source,
                 ):
                     self.assertIsNone(_series_to_parquet_file(
@@ -128,7 +128,7 @@ class TestBundleRoundTrip(TestCase):
     def test_metric_spool_closes_when_blob_is_released(self):
         import gc
         from datetime import datetime, timezone
-        from investing_algorithm_framework.domain.backtesting.bundle import (
+        from quantrig.domain.backtesting.bundle import (
             _series_to_parquet_file,
         )
 
@@ -143,7 +143,7 @@ class TestBundleRoundTrip(TestCase):
 
     def test_stream_encoder_bounds_extra_allocation(self):
         import tracemalloc
-        from investing_algorithm_framework.domain.backtesting.bundle import (
+        from quantrig.domain.backtesting.bundle import (
             _atomic_write_document, _decode_payload,
         )
 
@@ -165,7 +165,7 @@ class TestBundleRoundTrip(TestCase):
 
     def test_stream_encoder_large_strings_do_not_add_full_buffer_copy(self):
         import tracemalloc
-        from investing_algorithm_framework.domain.backtesting.bundle import (
+        from quantrig.domain.backtesting.bundle import (
             _atomic_write_document, _decode_payload,
         )
 
@@ -201,7 +201,7 @@ class TestBundleRoundTrip(TestCase):
 
     def test_stream_encoder_preserves_bytes_at_scalar_buffer_boundary(self):
         import msgpack
-        from investing_algorithm_framework.domain.backtesting.bundle import (
+        from quantrig.domain.backtesting.bundle import (
             _iter_msgpack_chunks,
         )
 
@@ -220,7 +220,7 @@ class TestBundleRoundTrip(TestCase):
                     )
 
     def test_stream_failure_preserves_target_and_cleans_temporary_files(self):
-        from investing_algorithm_framework.domain.backtesting.bundle import (
+        from quantrig.domain.backtesting.bundle import (
             _atomic_write_document, _atomic_bundle_file,
         )
 
@@ -244,7 +244,7 @@ class TestBundleRoundTrip(TestCase):
     def test_vector_result_bundle_numeric_and_history_fidelity(self):
         from datetime import datetime, timezone
         from scripts.bench_backtest_streaming import strategy_for, vector_case
-        from investing_algorithm_framework import BacktestDateRange
+        from quantrig import BacktestDateRange
 
         result = vector_case(strategy_for('ema', ['BTC']), BacktestDateRange(
             start_date=datetime(2023, 11, 2, tzinfo=timezone.utc),

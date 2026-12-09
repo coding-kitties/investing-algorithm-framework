@@ -26,7 +26,7 @@ The framework treats external cash flow as a first-class concept. You
 declare it on the market and the event loop absorbs new funds for you:
 
 ```python
-from investing_algorithm_framework import ScheduledDeposit, TimeUnit
+from quantrig import ScheduledDeposit, TimeUnit
 
 app.add_market(
     market="BITVAVO",

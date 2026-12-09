@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework.app.context import Context
-from investing_algorithm_framework.domain import (
+from quantrig.app.context import Context
+from quantrig.domain import (
     OperationalException, OrderSide, OrderType, TradeStatus,
 )
 

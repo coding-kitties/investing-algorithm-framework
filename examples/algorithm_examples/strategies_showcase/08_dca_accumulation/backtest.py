@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestWindow,
     ScheduledDeposit,

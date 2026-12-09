@@ -1,6 +1,6 @@
 """Invalid seeds fail explicitly without changing existing state."""
 
-from investing_algorithm_framework import ScenarioSetupError, SignalSide
+from quantrig import ScenarioSetupError, SignalSide
 from tests.resources.strategies_for_testing.confluence_strategy import (
     ConfluenceScoringStrategy,
 )

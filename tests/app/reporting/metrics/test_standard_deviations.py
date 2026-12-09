@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from datetime import datetime, timedelta
 import numpy as np
 
-from investing_algorithm_framework import \
+from quantrig import \
     get_standard_deviation_downside_returns
 
 class Snapshot:

@@ -12,7 +12,7 @@ import shutil
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import BacktestRun, \
+from quantrig.domain import BacktestRun, \
     BacktestDateRange, BacktestWindow, PortfolioSnapshot, Backtest, BacktestMetrics
 
 
@@ -225,7 +225,7 @@ class TestBacktestSave(TestCase):
 
         # Simulate the buggy upstream pre-condition: backtest_summary
         # was set from a single window only.
-        from investing_algorithm_framework.domain.backtesting \
+        from quantrig.domain.backtesting \
             .combine_backtests import generate_backtest_summary_metrics
 
         stale_summary = generate_backtest_summary_metrics(

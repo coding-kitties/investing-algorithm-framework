@@ -1,6 +1,6 @@
 """Seeded holdings and pending orders gate real RSI/EMA signals."""
 
-from investing_algorithm_framework import SignalSide
+from quantrig import SignalSide
 from tests.resources.strategies_for_testing.confluence_strategy import (
     ConfluenceScoringStrategy,
 )

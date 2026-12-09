@@ -42,7 +42,7 @@ Both classes use the same fixed, real BTC/EUR (BITVAVO, 2h) CSV file
 already used by the rest of the event-backtest test suite, so results
 are reproducible and require no network access.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import dataclasses
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -51,7 +51,7 @@ from unittest import TestCase
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     create_app, BacktestDateRange, RESOURCE_DIRECTORY, CSVOHLCVDataProvider,
     SnapshotInterval, Study, Universe, BacktestWindow, BacktestEngine,
 )

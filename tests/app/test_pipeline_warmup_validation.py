@@ -8,7 +8,7 @@ columns until enough bars accrue.
 """
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource,
     DataType,
     Pipeline,
@@ -19,7 +19,7 @@ from investing_algorithm_framework import (
     TradingStrategy,
     Schedule,
 )
-from investing_algorithm_framework.domain import OperationalException
+from quantrig.domain import OperationalException
 
 
 class _ShortPipeline(Pipeline):

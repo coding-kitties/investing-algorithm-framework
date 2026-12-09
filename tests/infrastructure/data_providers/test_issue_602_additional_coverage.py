@@ -22,11 +22,11 @@ from unittest import TestCase
 
 import polars as pl
 
-from investing_algorithm_framework import create_app, RESOURCE_DIRECTORY, \
+from quantrig import create_app, RESOURCE_DIRECTORY, \
     TradingStrategy, DataSource, DataType, PositionSize, Schedule, \
     TimeUnit, Study, Universe, BacktestWindow, BacktestDateRange, \
     BacktestEngine
-from investing_algorithm_framework.infrastructure import (
+from quantrig.infrastructure import (
     OHLCVDataProviderBase,
 )
 

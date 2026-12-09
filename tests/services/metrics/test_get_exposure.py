@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta
 
-from investing_algorithm_framework import get_exposure_ratio
+from quantrig import get_exposure_ratio
 
 # Mock classes to simulate report and trades
 class MockTrade:

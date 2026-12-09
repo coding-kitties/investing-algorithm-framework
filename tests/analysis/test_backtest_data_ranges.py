@@ -3,11 +3,11 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from investing_algorithm_framework.analysis.backtest_data_ranges import (
+from quantrig.analysis.backtest_data_ranges import (
     generate_rolling_backtest_windows,
     generate_k_fold_backtest_windows,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     BacktestDateRange,
     BacktestWindow,
 )

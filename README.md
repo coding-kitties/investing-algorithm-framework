@@ -1,4 +1,4 @@
-![QuantOS — modular trading framework. From research to execution.](static/branding/quantos-ceramic-banner.svg)
+![QuantRig — modular trading framework. From research to execution.](static/branding/quantrig-ceramic-banner.svg)
 
 <p align="center">
   <a href="https://pypi.org/project/investing-algorithm-framework/"><img src="https://img.shields.io/pypi/v/investing-algorithm-framework?style=flat-square&amp;labelColor=242D43&amp;color=634DCC&amp;label=pypi" alt="PyPI version"></a>
@@ -11,30 +11,35 @@
   <a href="https://finterion.com/community/forum"><img src="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Ffinterion.com%2Fapi%2Fforum-badge.svg&amp;query=%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%20and%20contains%28.%2C%20%27%20members%27%29%5D&amp;label=forum&amp;style=flat-square&amp;labelColor=242D43&amp;color=634DCC" alt="Forum member count"></a>
 </p>
 
-# QuantOS
+# QuantRig
 
-> **Note:** QuantOS is the new name for the Investing Algorithm Framework and introduces several improvements and changes to the framework. Old references to the framework, such as package names and documentation URLs, still use the previous name but will be updated over time. You can install all the new versions of QuantOS using the existing package name:
+> **Note:** QuantRig is the new name for the Investing Algorithm Framework.
+> Install the package as `quantrig` and use `from quantrig import ...` and the
+> `quantrig` command. The old `investing_algorithm_framework` imports and
+> `investing-algorithm-framework` command remain available with deprecation
+> warnings throughout v9 and are scheduled for removal in v10. Repository and
+> documentation URLs retain their existing names for now.
 >
 > ```bash
-> pip install quantos
+> pip install quantrig
 > ```
 
 **From research to execution.**
 
-QuantOS (formerly Investing Algorithm Framework) is a Python framework for the complete quantitative
+QuantRig (formerly Investing Algorithm Framework) is a Python framework for the complete quantitative
 trading workflow. Define a strategy once, explore it with vector backtests,
 validate it in an event-driven simulation, inspect the results in an interactive
 dashboard, and run the same strategy in paper or live trading.
 
 
 
->**Note:** The current documentation website is not fully up-to-date with v9 of QuantOS. If you need guidance or have any questions please reach out on the [forum](https://finterion.com/community/forum).
+>**Note:** The current documentation website is not fully up-to-date with v9 of QuantRig. If you need guidance or have any questions please reach out on the [forum](https://finterion.com/community/forum).
 
-[Get started](#getting-started) · [Features](#feature-highlights) · [Platforms & hosting](#platforms-integrations--hosting) · [Guides & examples](#guides--examples) · [Dashboard](#dashboard) · [Deployment](#deployment) · [Forum](#join-the-quantos-forum-hosted-on-finterioncom)
+[Get started](#getting-started) · [Features](#feature-highlights) · [Platforms & hosting](#platforms-integrations--hosting) · [Guides & examples](#guides--examples) · [Dashboard](#dashboard) · [Deployment](#deployment) · [Forum](#join-the-quantrig-forum-hosted-on-finterioncom)
 
-## Join the QuantOS forum hosted on Finterion.com
+## Join the QuantRig forum hosted on Finterion.com
 
-Building a strategy, exploring backtest results, or getting started with QuantOS?
+Building a strategy, exploring backtest results, or getting started with QuantRig?
 Connect with the community on the Finterion forum to ask questions, share what
 you're building, discuss trading research, and help shape the framework.
 
@@ -43,16 +48,16 @@ you're building, discuss trading research, and help shape the framework.
 **[Join the forum](https://finterion.com/community/forum)** — bring a question,
 share a strategy, or start a discussion.
 
-## QuantOS Sponsors and Infrastructure Partners
+## QuantRig Sponsors and Infrastructure Partners
 
-[![Sponsors / Infrastructure partners — Finterion supports QuantOS open-source development.](static/sponsors/finterion-console-credit.png)](https://finterion.com)
+[![Sponsors / Infrastructure partners — Finterion supports QuantRig open-source development.](static/sponsors/finterion-console-credit.png)](https://finterion.com)
 
 ## Getting started
 
 > **v9 is now available.**
 >
 > ```bash
-> pip install investing-algorithm-framework==9.0.0
+> pip install quantrig==9.0.0
 > ```
 >
 > See the [v9.0 release notes](docusaurus/blog/2026-08-02-v9.0-release.md)
@@ -61,7 +66,7 @@ share a strategy, or start a discussion.
 
 > **Documentation update in progress.** Our current documentation is out of date,
 > and we're working hard to bring it up to date with **v9.0**. If you have
-> questions or need help, please [start a question on the QuantOS forum hosted on Finterion.com](https://finterion.com/community/forum).
+> questions or need help, please [start a question on the QuantRig forum hosted on Finterion.com](https://finterion.com/community/forum).
 
 [Installation guide](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/installation) · [Tutorial notebooks](examples/tutorial/README.md) · [Strategy showcase](examples/algorithm_examples/strategies_showcase/README.md)
 
@@ -104,14 +109,14 @@ share a strategy, or start a discussion.
 <a id="integrations--ecosystem"></a>
 ## Platforms, integrations & hosting
 
-Run QuantOS independently on your own infrastructure, use serverless deployment
+Run QuantRig independently on your own infrastructure, use serverless deployment
 options, or connect an optional hosted platform.
 
 | Platform or hosting option | How it fits |
 | --- | --- |
 | Local / self-hosted | Run research, backtests, dashboards, and paper or live strategies on your own machine or infrastructure, including Docker. |
-| AWS Lambda | Scaffold a serverless application with `investing-algorithm-framework init --type aws_lambda`. |
-| Azure Functions | Scaffold a serverless application with `investing-algorithm-framework init --type azure_function`. |
+| AWS Lambda | Scaffold a serverless application with `quantrig init --type aws_lambda`. |
+| Azure Functions | Scaffold a serverless application with `quantrig init --type azure_function`. |
 | [Finterion](https://finterion.com) | Optional hosted analytics, strategy releases, paper or live deployment, monitoring, and distribution through the integration plugin. |
 
 See the [deployment examples](#deployment) and
@@ -120,9 +125,9 @@ for self-hosted and serverless setup.
 
 ### Finterion — quantitative trading infrastructure
 
-[![Develop and backtest with QuantOS, exchange portable OBTF research, and connect Finterion for analytics, releases, deployment, monitoring, and distribution. QuantOS works independently.](static/integrations/finterion-workflow.svg)](https://finterion.com)
+[![Develop and backtest with QuantRig, exchange portable OBTF research, and connect Finterion for analytics, releases, deployment, monitoring, and distribution. QuantRig works independently.](static/integrations/finterion-workflow.svg)](https://finterion.com)
 
-[Finterion](https://finterion.com) connects your QuantOS strategies to hosted
+[Finterion](https://finterion.com) connects your QuantRig strategies to hosted
 research and trading infrastructure. Organize backtest experiments, manage
 versioned releases, and deploy and monitor paper or live strategies.
 
@@ -136,10 +141,10 @@ versioned releases, and deploy and monitor paper or live strategies.
 [![Explore Finterion](static/integrations/explore-finterion.svg)](https://finterion.com)
 [![Integration plugin](static/integrations/integration-plugin.svg)](https://github.com/Finterion/finterion-investing-algorithm-framework-plugin)
 
-**Optional by design.** QuantOS remains usable independently. Finterion extends
+**Optional by design.** QuantRig remains usable independently. Finterion extends
 your workflow; it is not required to develop, backtest, or run strategies.
 
-QuantOS's dashboard analyzes backtest results; Finterion's monitoring covers
+QuantRig's dashboard analyzes backtest results; Finterion's monitoring covers
 deployment execution activity.
 
 ## Guides & examples
@@ -187,7 +192,7 @@ and routing. This replaces the default signal-processing pipeline: declaring
 strategy risk rules alone does not apply that pipeline to your custom orders.
 
 ```python
-from quantos import DataSource, OrderSide, Schedule, TimeUnit, TradingStrategy
+from quantrig import DataSource, OrderSide, Schedule, TimeUnit, TradingStrategy
 
 
 
@@ -225,7 +230,7 @@ Emit trading intent rather than orders. The framework applies its normal
 conflict resolution, sizing, risk, execution, and cooldown phases.
 
 ```python
-from quantos import DataSource, PositionSize, Schedule, \
+from quantrig import DataSource, PositionSize, Schedule, \
     SignalSide, TimeUnit, TradingStrategy, \
     signal_series_from_column, signals_from_column
 
@@ -285,7 +290,7 @@ Precomputation is appropriate here because RSI uses only present and past data.
 ```python
 from pyindicators import rsi
 
-from quantos import (
+from quantrig import (
     ConfluenceScoringStrategy, ConfluenceScoreConfig, CooldownRule,
     DataSource, IndicatorConfig, IndicatorRule, PositionSize, Schedule,
     SignalSide, StopLossRule, TakeProfitRule, TimeUnit,
@@ -390,7 +395,7 @@ Backtests use a `Study` to describe the experiment and a
 `BacktestRunConfiguration` to control execution and persistence.
 
 ```python
-from quantos import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 
 results = app.run_backtests(
     strategies=strategies,
@@ -510,10 +515,10 @@ Run the application on your own machine or infrastructure, package it in Docker,
 or scaffold AWS Lambda and Azure Functions projects from the CLI:
 
 ```bash
-pip install investing-algorithm-framework
-investing-algorithm-framework init
-investing-algorithm-framework init --type aws_lambda
-investing-algorithm-framework init --type azure_function
+pip install quantrig
+quantrig init
+quantrig init --type aws_lambda
+quantrig init --type azure_function
 ```
 
 See the [deployment guide](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/deployment)
@@ -582,7 +587,7 @@ running a separate server.
 </p>
 
 ```python
-from quantos import BacktestReport
+from quantrig import BacktestReport
 
 # Materialize only the selected results when working with a large index.
 BacktestReport(
@@ -599,7 +604,7 @@ BacktestReport.open(
 
 The built-in MCP server lets compatible AI tools query stored backtests, compare
 strategies, inspect trades, and work with report notes through
-`investing-algorithm-framework mcp`.
+`quantrig mcp`.
 
 See the [report guide](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/backtest-reports)
 and [MCP server guide](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/mcp-server).
@@ -640,7 +645,7 @@ maintain independent long and short legs for the same symbol, each with its own
 entry, scaling, stop-loss, take-profit, cooldown, and P&L.
 
 ```python
-from quantos import PositionMode
+from quantrig import PositionMode
 
 app.add_market(
   market="BITVAVO",
@@ -674,7 +679,7 @@ universe, rank candidates, normalize factors, and construct multi-factor or
 risk-neutral signals without manually looping over symbols.
 
 ```python
-from quantos import AverageDollarVolume, Pipeline, Returns
+from quantrig import AverageDollarVolume, Pipeline, Returns
 
 
 class MomentumScreener(Pipeline):
@@ -759,7 +764,7 @@ and optimizers can be added without replacing the core workflow.
 
 ## Development & Contributing
 
-[![Build the next chapter of QuantOS. Explore the GitHub project boards and find a way to contribute.](static/community/quantos-contribute.svg)](https://github.com/coding-kitties/investing-algorithm-framework/projects)
+[![Build the next chapter of QuantRig. Explore the GitHub project boards and find a way to contribute.](static/community/quantrig-contribute.svg)](https://github.com/coding-kitties/investing-algorithm-framework/projects)
 
 ### What we're working on
 
@@ -787,8 +792,8 @@ Contributions are welcome. Open an issue, choose an existing one, or submit a
 pull request against the `dev` branch.
 
 ```bash
-git clone https://github.com/coding-kitties/investing-algorithm-framework.git
-cd investing-algorithm-framework
+git clone https://github.com/coding-kitties/investing-algorithm-framework.git quantrig
+cd quantrig
 poetry install
 python -m unittest discover -s tests
 ```

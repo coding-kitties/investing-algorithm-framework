@@ -27,7 +27,7 @@ Subclass `Task` and implement the `run(self, context)` method. You can set the s
 **Class-level attributes (recommended for simple tasks):**
 
 ```python
-from investing_algorithm_framework import Task, TimeUnit
+from quantrig import Task, TimeUnit
 
 class LogOpenTrades(Task):
     time_unit = TimeUnit.MINUTE
@@ -41,7 +41,7 @@ class LogOpenTrades(Task):
 **Constructor parameters:**
 
 ```python
-from investing_algorithm_framework import Task, TimeUnit
+from quantrig import Task, TimeUnit
 
 class PortfolioLoggerTask(Task):
 
@@ -64,7 +64,7 @@ Both approaches are equivalent. Class-level attributes are simpler when the sche
 Use `@app.task()` to turn any function into a task:
 
 ```python
-from investing_algorithm_framework import create_app, TimeUnit
+from quantrig import create_app, TimeUnit
 
 app = create_app()
 
@@ -84,7 +84,7 @@ def check_positions(context):
 Register a class-based task (instance or class) using `app.add_task()`:
 
 ```python
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 app = create_app()
 
@@ -106,7 +106,7 @@ app.add_tasks([PortfolioLoggerTask, AnotherTask()])
 ## Schedule Examples
 
 ```python
-from investing_algorithm_framework import Task, TimeUnit
+from quantrig import Task, TimeUnit
 
 # Run every 30 seconds
 class FrequentCheck(Task):
@@ -146,7 +146,7 @@ class DailyTask(Task):
 ### Trade Monitoring
 
 ```python
-from investing_algorithm_framework import Task, TimeUnit
+from quantrig import Task, TimeUnit
 
 class TradeMonitorTask(Task):
 
@@ -167,7 +167,7 @@ class TradeMonitorTask(Task):
 ### Portfolio Snapshot
 
 ```python
-from investing_algorithm_framework import Task, TimeUnit
+from quantrig import Task, TimeUnit
 
 class PortfolioSnapshotTask(Task):
 
@@ -186,7 +186,7 @@ class PortfolioSnapshotTask(Task):
 ### Trade Count Summary
 
 ```python
-from investing_algorithm_framework import create_app, TimeUnit
+from quantrig import create_app, TimeUnit
 
 app = create_app()
 
@@ -204,7 +204,7 @@ def daily_summary(context):
 ## Full Example
 
 ```python
-from investing_algorithm_framework import create_app, Task, TimeUnit
+from quantrig import create_app, Task, TimeUnit
 
 app = create_app()
 

@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     AllOf,
     AnyOf,
     AtLeast,
@@ -69,8 +69,8 @@ class TestConfluenceCard(TestCase):
         self.assertEqual(card, ConfluenceCard.from_dict(card.to_dict()))
 
     def test_condition_factory_reuses_validation_and_public_exports(self):
-        from investing_algorithm_framework.domain import condition as domain
-        from investing_algorithm_framework.domain.models import (
+        from quantrig.domain import condition as domain
+        from quantrig.domain.models import (
             condition as model,
         )
         from examples.framework_features.confluence_score_cards import (
@@ -96,7 +96,7 @@ class TestConfluenceCard(TestCase):
         from examples.framework_features.confluence_score_cards import (
             ConfluenceEntryStrategy,
         )
-        from investing_algorithm_framework import SignalSide
+        from quantrig import SignalSide
 
         strategy = ConfluenceEntryStrategy()
         self.assertIs(strategy.long_entry_card,
@@ -236,7 +236,7 @@ class TestConfluenceCard(TestCase):
                 )
 
     def test_batch_empty_frames_and_required_columns(self):
-        from investing_algorithm_framework import Expression
+        from quantrig import Expression
 
         card = ConfluenceCard("Ready", PrimaryGroup(
             condition("value", Operator.CROSS_ABOVE, 3)
@@ -472,7 +472,7 @@ class TestConfluenceCard(TestCase):
         from examples.framework_features.confluence_score_cards import (
             ConfluenceEntryStrategy,
         )
-        from investing_algorithm_framework import (
+        from quantrig import (
             DECISION_TRACE_METADATA_KEY, SignalSide,
         )
 
@@ -566,7 +566,7 @@ class TestConfluenceCard(TestCase):
         from examples.framework_features.confluence_score_cards import (
             ConfluenceEntryStrategy,
         )
-        from investing_algorithm_framework import SignalSide
+        from quantrig import SignalSide
 
         strategy = ConfluenceEntryStrategy()
         for current, previous, expected in (
@@ -616,7 +616,7 @@ class TestConfluenceCard(TestCase):
         from examples.framework_features.confluence_score_cards import (
             ConfluenceEntryStrategy,
         )
-        from investing_algorithm_framework import SignalSeries, TradingStrategy
+        from quantrig import SignalSeries, TradingStrategy
 
         frame = pd.DataFrame({
             "rsi": [29, 31, 71, 69, 29, 31],
@@ -643,10 +643,10 @@ class TestConfluenceCard(TestCase):
                 {event.side for event in events},
             )
         pd.testing.assert_frame_equal(original, frame)
-        from investing_algorithm_framework.infrastructure.services \
+        from quantrig.infrastructure.services \
             .backtesting.backtest_service import BacktestService
         BacktestService.validate_strategy_for_vector_backtest(strategy)
-        from investing_algorithm_framework.infrastructure.services \
+        from quantrig.infrastructure.services \
             .backtesting.vector_backtest_service import VectorBacktestService
         buy, sell, scale_in, scale_out, short, cover = (
             VectorBacktestService._bucket_signal_series(series)

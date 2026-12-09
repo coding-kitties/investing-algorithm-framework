@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from investing_algorithm_framework.app.app import _apply_study_to_backtests
-from investing_algorithm_framework.domain.backtesting.study import Study
-from investing_algorithm_framework.analysis.markdown import (
+from quantrig.app.app import _apply_study_to_backtests
+from quantrig.domain.backtesting.study import Study
+from quantrig.analysis.markdown import (
     _run_matches,
     create_backtest_metrics_table,
     create_markdown_table,
@@ -17,7 +17,7 @@ from investing_algorithm_framework.analysis.markdown import (
     show_backtest_summaries,
     show_trade_insights,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestIndex,
     BacktestDateRange,
@@ -382,7 +382,7 @@ class TestBacktestTableHeadings(unittest.TestCase):
         self.assertNotIn("Capital-Weighted Window Return %", table)
 
     @patch(
-        "investing_algorithm_framework.analysis.markdown."
+        "quantrig.analysis.markdown."
         "create_backtest_metrics_table",
         return_value="table",
     )
@@ -397,12 +397,12 @@ class TestBacktestTableHeadings(unittest.TestCase):
         self.assertNotIn("- **Study:**", result)
 
     @patch(
-        "investing_algorithm_framework.analysis.markdown."
+        "quantrig.analysis.markdown."
         "_count_matching_runs",
         return_value=26,
     )
     @patch(
-        "investing_algorithm_framework.analysis.markdown."
+        "quantrig.analysis.markdown."
         "create_backtest_metrics_table",
         return_value="table",
     )
@@ -681,7 +681,7 @@ class TestShowBacktestRunsFromIndex(unittest.TestCase):
         with patch.object(
             BacktestIndex, "load_backtests", return_value=[],
         ), patch(
-            "investing_algorithm_framework.analysis.markdown."
+            "quantrig.analysis.markdown."
             "create_backtest_metrics_table",
         ) as render:
             with self.assertRaisesRegex(OperationalException, "No partial"):
@@ -694,7 +694,7 @@ class TestShowBacktestRunsFromIndex(unittest.TestCase):
         with TemporaryDirectory() as directory:
             index = BacktestIndex(directory, self.index.df.copy())
             with self.assertLogs(
-                "investing_algorithm_framework", level="ERROR",
+                "quantrig", level="ERROR",
             ), self.assertRaisesRegex(OperationalException, "No partial"):
                 show_backtest_runs(
                     backtest_index=index, workers=1, **self.options,
@@ -702,7 +702,7 @@ class TestShowBacktestRunsFromIndex(unittest.TestCase):
 
     def test_real_loader_deduplicates_index_rows(self):
         with patch(
-            "investing_algorithm_framework.domain.backtesting."
+            "quantrig.domain.backtesting."
             "backtest_utils._load_one_bundle",
             return_value=self.backtest,
         ) as load:

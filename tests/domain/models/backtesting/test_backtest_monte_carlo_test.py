@@ -1,9 +1,9 @@
 import unittest
 from types import SimpleNamespace
 
-from investing_algorithm_framework import BacktestDateRange, BacktestWindow
-from investing_algorithm_framework.app.app import App
-from investing_algorithm_framework.domain.backtesting import \
+from quantrig import BacktestDateRange, BacktestWindow
+from quantrig.app.app import App
+from quantrig.domain.backtesting import \
     BacktestMonteCarloTest
 
 

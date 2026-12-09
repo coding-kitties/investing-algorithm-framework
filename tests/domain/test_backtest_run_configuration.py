@@ -1,9 +1,9 @@
 import unittest
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestRunConfiguration, SnapshotInterval,
 )
-from investing_algorithm_framework.domain import ImproperlyConfigured
+from quantrig.domain import ImproperlyConfigured
 
 
 class TestBacktestRunConfiguration(unittest.TestCase):
