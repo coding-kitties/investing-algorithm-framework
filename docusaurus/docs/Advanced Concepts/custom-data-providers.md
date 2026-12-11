@@ -73,7 +73,7 @@ The following settings are optional and shared by all three HTTP formats:
 
 | Setting | Meaning |
 |---------|---------|
-| `date_column` | Observation timestamp, such as the day a sentiment score describes. Required when temporal settings below are enabled. |
+| `date_column` | Observation timestamp, such as the trading date a closing price describes. Required when temporal settings below are enabled. |
 | `availability_column` | Publication timestamp. May be created in `post_process`. Decision/end cutoffs use this column instead of the observation timestamp. |
 | `max_history_days` | Positive rolling history limit in UTC calendar days, **including today**. For example, 365 means today and the previous 364 days, not 365 guaranteed complete observations. |
 | `expected_interval` | Positive `timedelta` for gap detection. Expected timestamps align to the Unix epoch; daily timestamps align to midnight UTC. |
@@ -99,66 +99,132 @@ With temporal settings enabled:
 - Without these settings, existing HTTP sources retain their previous
   behavior.
 
-### Example: AssetFeed Daily Sentiment
+### Example: Historical Stock Prices with a 90-Day Limit
 
-[AssetFeed's chart API](https://assetfeed.com/docs/rest) returns JSON with
-daily UTC observations in `data.series` and supports up to 365 days of
-history. Use a preprocessing callback to extract the series:
+Suppose a stock API serves daily closing prices for the last **90 UTC
+calendar days**, including today. The endpoint below is illustrative:
+replace it and the API key with your own. A response might look like this:
+
+```json
+{
+  "symbol": "ACME",
+  "data": {
+    "bars": [
+      {"session": "2026-12-08", "close": "102.50", "published_at": "2026-12-08T21:05:00Z"},
+      {"session": "2026-12-09", "close": "103.20", "published_at": "2026-12-09T21:05:00Z"}
+    ]
+  }
+}
+```
+
+`pre_process` flattens the nested response into JSON records with stable
+column names. The JSON provider loads those records into Polars and parses
+`date`; `post_process` converts numeric strings and publication timestamps
+to typed columns.
 
 ```python
 import json
 import os
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 import polars as pl
-from investing_algorithm_framework import DataSource
+from investing_algorithm_framework import DataSource, JSONURLDataProvider
+from investing_algorithm_framework.domain.exceptions import (
+    DataProviderValidationError,
+)
 
 
-def extract_series(text):
-    payload = json.loads(text)
-    if payload.get("success") is not True:
-        raise ValueError(f"AssetFeed request failed: {payload.get('error')}")
-    return json.dumps(payload["data"]["series"])
+def normalize_response(text):
+    bars = json.loads(text)["data"]["bars"]
+    return json.dumps([
+        {
+            "date": bar["session"],
+            "close": bar["close"],
+            "available_at": bar["published_at"],
+        }
+        for bar in bars
+    ])
 
 
-def add_availability(frame):
-    return frame.filter(pl.col("value").is_not_null()).with_columns(
-        (pl.col("date") + pl.duration(days=1)).alias("available_at")
+def normalize_types(frame):
+    return frame.with_columns(
+        pl.col("close").cast(pl.Float64),
+        pl.col("available_at").str.to_datetime(time_zone="UTC"),
     )
 
 
-sentiment = DataSource.from_json(
-    identifier="btc_sentiment",
-    url=(
-        "https://api.assetfeed.com/api/v2/get_chart_data"
-        "?class=crypto&identifier=bitcoin&kind=index&days=365"
-    ),
-    headers={"X-Api-Token": os.environ["ASSETFEED_API_KEY"]},
+stock_history = DataSource.from_json(
+    identifier="acme_daily_close",
+    url="https://market-data.example.com/v1/stocks/ACME/bars?days=90",
+    headers={"Authorization": f"Bearer {os.environ['STOCK_DATA_API_KEY']}"},
+    cache=True,
+    refresh_interval="1h",
+    pre_process=normalize_response,
     date_column="date",
+    date_format="%Y-%m-%d",
+    post_process=normalize_types,
     availability_column="available_at",
-    max_history_days=365,
+    max_history_days=90,
     expected_interval=timedelta(days=1),
-    missing_data_policy="report",  # Use "raise" to reject gaps.
-    refresh_interval="1d",
-    pre_process=extract_series,
-    post_process=add_availability,
+    missing_data_policy="report",
 )
 ```
 
-Declare `sentiment` in your strategy's `data_sources`; the built-in JSON
-provider is selected automatically. Historical data is fetched during
-backtest preparation and reused during the run.
+The normalized Polars DataFrame looks like this:
 
-This example **assumes** a day's value becomes usable at the following UTC
-midnight. Confirm the actual publication schedule with the vendor and
-adjust the timestamp if necessary. Low-activity days may have no sentiment
-index, so reporting gaps is generally more appropriate than strict mode.
-API history fetched today is not a guarantee of the exact values originally
-published.
+| `date` (`Datetime`, UTC) | `close` (`Float64`) | `available_at` (`Datetime`, UTC) |
+| --- | ---: | --- |
+| 2026-12-08 00:00 | 102.50 | 2026-12-08 21:05 |
+| 2026-12-09 00:00 | 103.20 | 2026-12-09 21:05 |
 
-Full-range/vectorized reads retain `available_at`, but do not perform a
-point-in-time join for the strategy: align those values to price decisions
-using publication timestamps, not the observation date.
+Add `stock_history` to a strategy's `data_sources` to select the built-in
+JSON provider automatically. This is a custom closing-price series, not
+an OHLCV execution feed. To try the provider directly:
+
+```python
+provider = JSONURLDataProvider().copy(stock_history)
+today = datetime.now(timezone.utc).replace(
+    hour=0, minute=0, second=0, microsecond=0,
+)
+start = today - timedelta(days=7)
+
+# Reject an unsupported date range before fetching.
+try:
+    provider.prepare_backtest_data(today - timedelta(days=120), today)
+except DataProviderValidationError as exc:
+    print(exc)  # HTTP data history covers the last 90 days (...).
+
+provider.prepare_backtest_data(start, today)
+
+# At the simulated decision time, only already-published prices appear.
+print(provider.get_backtest_data(
+    backtest_start_date=start,
+    backtest_index_date=today - timedelta(hours=12),
+))
+
+# Full-range reads retain available_at for joins against decision times.
+print(provider.get_backtest_data(
+    backtest_start_date=start,
+    backtest_end_date=today,
+))
+
+# Reports missing completed UTC days without filling them.
+print(provider.get_missing_data_dates(start, today))
+```
+
+- **Fetch and cache:** `headers` authenticates the GET request. The URL's
+  `days` parameter requests the history; `max_history_days` enforces the
+  advertised limit independently. `cache` and `refresh_interval` control
+  reuse and hourly refresh for live reads. Backtests reuse the snapshot
+  loaded during preparation.
+- **Publication timing:** The Dec 9 close is hidden at noon UTC on Dec 9
+  and visible from 21:05 UTC. Vectorized strategies must join on
+  `available_at`, not `date`, to avoid seeing later publications early.
+- **Missing observations:** This daily cadence checks calendar days, not
+  exchange sessions. Weekends and holidays can appear in the report.
+  Use `"raise"` only when all completed intervals in the requested range
+  are expected to contain observations. Out-of-window requests raise
+  regardless of the missing-data policy.
 
 ## Creating a Custom OHLCV Data Provider
 
