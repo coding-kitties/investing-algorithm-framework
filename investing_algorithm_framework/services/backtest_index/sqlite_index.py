@@ -580,7 +580,9 @@ class SqliteBacktestIndex:
         if row.summary_metrics is not None:
             summary_dict = row.summary_metrics.to_dict()
             for k, v in summary_dict.items():
-                if k in _SUMMARY_FIELD_NAMES:
+                if k == "statistic_coverage" and v is not None:
+                    record[f"summary_{k}"] = _safe_json(v)
+                elif k in _SUMMARY_FIELD_NAMES:
                     record[f"summary_{k}"] = _coerce_scalar(v)
                 else:
                     summary_extras[k] = v

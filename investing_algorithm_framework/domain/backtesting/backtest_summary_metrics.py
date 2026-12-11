@@ -93,6 +93,17 @@ class BacktestSummaryMetrics:
             net gain.
         number_of_windows_with_trades (int): Number of windows with at least
             one closed trade.
+        statistic_coverage (dict): Per-statistic diagnostics for
+            statistics that left out a window because its input was
+            missing or invalid, keyed by summary field name. Each entry
+            holds ``valid_window_count`` (windows that contributed;
+            absent for composite scores), ``missing_window_ids``
+            (positions in the list of window metrics that was
+            aggregated, which for a backtest is its run list) and
+            ``reason`` (``"; "``-joined when reasons differ). An empty
+            mapping means nothing was left out; ``None`` means the
+            summary predates this field. See
+            ``generate_backtest_summary_metrics`` for the policy.
     """
     aggregation_semantics_version: int = None
     aggregation_mode: str = None
@@ -177,6 +188,7 @@ class BacktestSummaryMetrics:
     win_rate_stability: float = None
     sharpe_stability: float = None
     stability_score: float = None
+    statistic_coverage: dict = None
 
     def to_dict(self) -> dict:
         """
@@ -278,6 +290,7 @@ class BacktestSummaryMetrics:
             "win_rate_stability": self.win_rate_stability,
             "sharpe_stability": self.sharpe_stability,
             "stability_score": self.stability_score,
+            "statistic_coverage": self.statistic_coverage,
         }
 
     def save(self, file_path: str | Path) -> None:
@@ -292,6 +305,17 @@ class BacktestSummaryMetrics:
         """Reconstruct a BacktestSummaryMetrics from a plain dict."""
         if data is None:
             return None
+        coverage = data.get("statistic_coverage")
+        if coverage is not None and not isinstance(coverage, dict):
+            # Flat index rows (Parquet / SQLite) store it as JSON text;
+            # an empty tabular cell can come back as NaN.
+            try:
+                coverage = json.loads(coverage)
+            except (TypeError, ValueError):
+                coverage = None
+            if not isinstance(coverage, dict):
+                coverage = None
+            data = {**data, "statistic_coverage": coverage}
         return cls(**data)
 
     @staticmethod
