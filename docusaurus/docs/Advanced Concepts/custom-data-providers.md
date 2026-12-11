@@ -40,6 +40,20 @@ DataSource("AAPL", market="YAHOO", time_frame="1d")
        for AAPL / 1d / YAHOO
 ```
 
+### Optional Availability Hooks
+
+Set `validate_window=check_window` on a `DataSource` to enforce availability
+rules for any framework-managed `DataProvider`, including OHLCV, ticker, and
+custom providers. Provider authors can supply a default by passing
+`validate_window` to `DataProvider.__init__`; a hook on the source takes
+precedence. Providers should return a dedicated instance from `copy()`.
+
+The framework validates the warm-up-adjusted range after provider selection
+and before starting a backtest. It also checks dated reads. For direct calls
+to a custom provider outside the framework, call `validate_request_window()`
+before fetching or returning data if the provider implements its own reads.
+See the fixed-archive example below for the callback signature and exception.
+
 ## Built-in Data Providers
 
 The framework ships with these OHLCV data providers:
@@ -79,6 +93,7 @@ The following settings are optional and shared by all three HTTP formats:
 | `max_history_days` | Positive rolling history limit in UTC calendar days, **including today**. For example, 365 means today and the previous 364 days, not 365 guaranteed complete observations. |
 | `expected_interval` | Positive `timedelta` for gap detection. Expected timestamps align to the Unix epoch; daily timestamps align to midnight UTC. |
 | `missing_data_policy` | `"report"` (default) leaves gaps unfilled; call the provider's `get_missing_data_dates(start, end)` to inspect them. `"raise"` rejects requested ranges containing missing completed intervals. Requires `expected_interval`. |
+| `validate_window` | Optional callback for custom availability rules. It receives UTC request bounds and can reject a request before any data is read. |
 
 With temporal settings enabled:
 
@@ -226,6 +241,35 @@ print(provider.get_missing_data_dates(start, today))
   Use `"raise"` only when all completed intervals in the requested range
   are expected to contain observations. Out-of-window requests raise
   regardless of the missing-data policy.
+
+#### Custom availability rules
+
+For a fixed archive or a source with symbol-specific limits, pass
+`validate_window=validate_archive_window` to `DataSource.from_json_url()`,
+`from_csv_url()`, or `from_parquet_url()`. For example:
+
+```python
+def validate_archive_window(start_date, end_date):
+    first = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    last = datetime(2026, 12, 31, 23, 59, 59, 999999, tzinfo=timezone.utc)
+    for bound in (start_date, end_date):
+        if bound is not None and not first <= bound <= last:
+            raise DataProviderValidationError(
+                f"Requested {bound.isoformat()}; archive only covers 2026 UTC."
+            )
+```
+
+The callback receives two UTC-aware `datetime` values for a range, or the
+same value twice for a single decision time. A missing bound is `None`.
+Requests with no dates skip the callback. If both a range and a decision
+time are supplied, they are checked separately. Backtest registration
+checks the range including warm-up before the run starts. Dated reads also
+validate before using the network or cache, so keep the callback lightweight.
+
+Use the callback instead of `max_history_days` for an archive without a
+rolling limit, or alongside it for an additional constraint. It validates
+the request, not the returned rows; it does not change normalization or
+slicing.
 
 ## Creating a Custom OHLCV Data Provider
 

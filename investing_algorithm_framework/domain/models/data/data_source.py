@@ -9,6 +9,9 @@ from investing_algorithm_framework.domain.models.time_frame import TimeFrame
 from .data_type import DataType
 
 
+WindowValidator = Callable[[Optional[datetime], Optional[datetime]], None]
+
+
 @dataclass(frozen=True)
 class DataSource:
     """
@@ -58,6 +61,9 @@ class DataSource:
     max_history_days: Optional[int] = None
     expected_interval: Optional[timedelta] = None
     missing_data_policy: Optional[str] = None
+    validate_window: Optional[WindowValidator] = field(
+        default=None, repr=False, compare=False
+    )
 
     def __post_init__(self):
         # Handle backward compatibility for window_size -> warmup_window
@@ -138,6 +144,7 @@ class DataSource:
         max_history_days: int = None,
         expected_interval: timedelta = None,
         missing_data_policy: str = None,
+        validate_window: Optional[WindowValidator] = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches CSV data from a remote URL.
@@ -167,6 +174,8 @@ class DataSource:
             max_history_days: Rolling UTC history limit, including today.
             expected_interval: Expected spacing for gap detection.
             missing_data_policy: ``"report"`` (default) or ``"raise"``.
+            validate_window: Optional date-window validator; see
+                ``from_json_url`` for the callback contract.
 
         Returns:
             DataSource: A configured DataSource for CSV URL fetching.
@@ -197,6 +206,7 @@ class DataSource:
             max_history_days=max_history_days,
             expected_interval=expected_interval,
             missing_data_policy=missing_data_policy,
+            validate_window=validate_window,
         )
 
     @classmethod
@@ -215,6 +225,7 @@ class DataSource:
         max_history_days: int = None,
         expected_interval: timedelta = None,
         missing_data_policy: str = None,
+        validate_window: Optional[WindowValidator] = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches JSON data from a remote URL.
@@ -256,6 +267,11 @@ class DataSource:
                 ``"raise"`` rejects requested ranges with missing
                 completed intervals. Requires ``expected_interval``.
                 Defaults to the provider's policy (``"report"``).
+            validate_window: Optional callback receiving
+                ``(start_date, end_date)`` as UTC datetimes or ``None`` for
+                an omitted bound. A single decision time is passed as
+                both bounds. Raise ``DataProviderValidationError`` to
+                reject the request before reading data.
 
         Returns:
             DataSource: A configured DataSource for JSON URL fetching.
@@ -283,6 +299,7 @@ class DataSource:
             max_history_days=max_history_days,
             expected_interval=expected_interval,
             missing_data_policy=missing_data_policy,
+            validate_window=validate_window,
         )
 
     @classmethod
@@ -300,6 +317,7 @@ class DataSource:
         max_history_days: int = None,
         expected_interval: timedelta = None,
         missing_data_policy: str = None,
+        validate_window: Optional[WindowValidator] = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches Parquet data from a remote
@@ -325,6 +343,8 @@ class DataSource:
             max_history_days: Rolling UTC history limit, including today.
             expected_interval: Expected spacing for gap detection.
             missing_data_policy: ``"report"`` (default) or ``"raise"``.
+            validate_window: Optional date-window validator; see
+                ``from_json_url`` for the callback contract.
 
         Returns:
             DataSource: A configured DataSource for Parquet URL
@@ -351,6 +371,7 @@ class DataSource:
             max_history_days=max_history_days,
             expected_interval=expected_interval,
             missing_data_policy=missing_data_policy,
+            validate_window=validate_window,
         )
 
     from_csv = from_csv_url

@@ -13,6 +13,9 @@ from investing_algorithm_framework.domain import DataProvider, DataType
 from investing_algorithm_framework.domain.exceptions import (
     DataProviderValidationError,
 )
+from investing_algorithm_framework.domain.models.data.data_source import (
+    WindowValidator,
+)
 
 logger = logging.getLogger("investing_algorithm_framework")
 
@@ -62,6 +65,7 @@ class HTTPDataProvider(DataProvider):
     """
     data_type = DataType.CUSTOM
     data_provider_identifier = None  # Must be set by subclasses
+    validates_read_windows = True
 
     def __init__(
         self,
@@ -79,6 +83,7 @@ class HTTPDataProvider(DataProvider):
         max_history_days: int = None,
         expected_interval: timedelta = None,
         missing_data_policy: str = "report",
+        validate_window: WindowValidator | None = None,
     ):
         super().__init__(
             data_provider_identifier=(
@@ -86,6 +91,7 @@ class HTTPDataProvider(DataProvider):
             ),
             data_type=DataType.CUSTOM.value,
             priority=priority,
+            validate_window=validate_window,
         )
         self._url = url
         self._date_column = date_column
@@ -190,7 +196,7 @@ class HTTPDataProvider(DataProvider):
         self, date=None, start_date=None, end_date=None, save=False
     ):
         """Fetch and return data from the configured URL."""
-        self._validate_request(date, start_date, end_date)
+        self.validate_request_window(date, start_date, end_date)
         if self._should_refetch():
             self._fetch_and_parse()
 
@@ -220,7 +226,7 @@ class HTTPDataProvider(DataProvider):
         data_source=None,
     ):
         """Return data for a specific backtest date."""
-        self._validate_request(
+        self.validate_request_window(
             backtest_index_date, backtest_start_date, backtest_end_date
         )
         if self._cached_data is None:
@@ -250,8 +256,8 @@ class HTTPDataProvider(DataProvider):
 
     def get_number_of_data_points(self, start_date, end_date):
         """Return the number of rows in the cached data."""
+        self.validate_date_range(start_date, end_date)
         if self._temporal:
-            self.validate_date_range(start_date, end_date)
             if self._cached_data is None:
                 self._fetch_and_parse()
             return len(self._slice(self._now(), start_date, end_date))
@@ -307,6 +313,12 @@ class HTTPDataProvider(DataProvider):
             post_process=post_process,
             priority=self.priority,
             identifier=identifier,
+            validate_window=(
+                data_source.validate_window
+                if data_source is not None
+                and data_source.validate_window is not None
+                else self.window_validator
+            ),
             **{
                 name: (
                     getattr(data_source, name)
@@ -340,31 +352,30 @@ class HTTPDataProvider(DataProvider):
             return value.replace(tzinfo=timezone.utc)
         return value.astimezone(timezone.utc)
 
-    def validate_date_range(self, start_date=None, end_date=None):
+    def validate_date_range(
+        self, start_date: datetime | None = None,
+        end_date: datetime | None = None,
+    ) -> None:
+        super().validate_date_range(start_date, end_date)
         if not self._temporal:
             return
+        start_date = self._utc_window_bound(start_date)
+        end_date = self._utc_window_bound(end_date)
         if start_date is not None and end_date is not None \
-                and self._utc(start_date) > self._utc(end_date):
+                and start_date > end_date:
             raise DataProviderValidationError(
                 "HTTP data request start_date must not be after end_date."
             )
-        if self._max_history_days is None:
-            return
-        today = self._now().date()
-        earliest = today - timedelta(days=self._max_history_days - 1)
-        for value in (start_date, end_date):
-            if value is not None and not (
-                earliest <= self._utc(value).date() <= today
-            ):
-                raise DataProviderValidationError(
-                    f"HTTP data history covers the last "
-                    f"{self._max_history_days} days ({earliest} through "
-                    f"{today}, UTC). Requested {self._utc(value).date()}."
-                )
-
-    def _validate_request(self, as_of, start_date, end_date):
-        self.validate_date_range(start_date, end_date)
-        self.validate_date_range(as_of, as_of)
+        if self._max_history_days is not None:
+            today = self._now().date()
+            earliest = today - timedelta(days=self._max_history_days - 1)
+            for value in (start_date, end_date):
+                if value is not None and not earliest <= value.date() <= today:
+                    raise DataProviderValidationError(
+                        f"HTTP data history covers the last "
+                        f"{self._max_history_days} days ({earliest} through "
+                        f"{today}, UTC). Requested {value.date()}."
+                    )
 
     def _prepare_temporal_columns(self, df: pl.DataFrame) -> pl.DataFrame:
         if not self._temporal:

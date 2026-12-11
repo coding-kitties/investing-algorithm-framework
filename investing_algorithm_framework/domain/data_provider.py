@@ -1,12 +1,13 @@
 from typing import List, Any, Union
 from abc import ABC, abstractmethod
-from datetime import datetime
+from datetime import datetime, timezone
 from investing_algorithm_framework.domain.exceptions import \
-    ImproperlyConfigured
+    DataProviderValidationError, ImproperlyConfigured
 from investing_algorithm_framework.domain.models.time_frame import TimeFrame
 from investing_algorithm_framework.domain.models.data.data_type import DataType
-from investing_algorithm_framework.domain.models.data.data_source import \
-    DataSource
+from investing_algorithm_framework.domain.models.data.data_source import (
+    DataSource, WindowValidator,
+)
 
 
 class DataProvider(ABC):
@@ -44,6 +45,8 @@ class DataProvider(ABC):
     data_type: DataType = None
     data_provider_identifier: str = None
     supports_prepared_data_reuse = False
+    validates_read_windows = False
+    window_validator: WindowValidator | None = None
 
     def __init__(
         self,
@@ -57,6 +60,7 @@ class DataProvider(ABC):
         storage_path=None,
         storage_directory=None,
         config=None,
+        validate_window: WindowValidator | None = None,
     ):
         """
         Initializes the DataProvider. The data provider should be defined
@@ -122,6 +126,7 @@ class DataProvider(ABC):
 
         self.priority = priority
         self._config = config
+        self.window_validator = validate_window
         self.window_size = window_size
         self.storage_path = storage_path
         self.storage_directory = storage_directory
@@ -197,9 +202,39 @@ class DataProvider(ABC):
         raise NotImplementedError("Subclasses should implement this method.")
 
     def validate_date_range(
-        self, start_date: datetime = None, end_date: datetime = None
+        self, start_date: datetime | None = None,
+        end_date: datetime | None = None,
     ) -> None:
-        """Validate a request window; providers may enforce data limits."""
+        """Run the optional availability hook with UTC request bounds."""
+        if self.window_validator is None:
+            return
+        start = self._utc_window_bound(start_date)
+        end = self._utc_window_bound(end_date)
+        if start is not None and end is not None and start > end:
+            raise DataProviderValidationError(
+                "Data request start_date must not be after end_date."
+            )
+        if start is not None or end is not None:
+            self.window_validator(start, end)
+
+    @staticmethod
+    def _utc_window_bound(value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+
+    def validate_request_window(
+        self, date: datetime | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+    ) -> None:
+        """Validate the range and any separate decision timestamp."""
+        if start_date is not None or end_date is not None:
+            self.validate_date_range(start_date, end_date)
+        if date is not None:
+            self.validate_date_range(date, date)
 
     @abstractmethod
     def get_data(

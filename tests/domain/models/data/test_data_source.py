@@ -390,6 +390,7 @@ class TestDataSource(TestCase):
             "max_history_days",
             "expected_interval",
             "missing_data_policy",
+            "validate_window",
         ]
 
         self.assertEqual(set(field_names), set(expected_fields))

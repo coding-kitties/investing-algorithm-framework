@@ -479,6 +479,56 @@ class TestHTTPTemporalData(unittest.TestCase):
             [55, 58],
         )
 
+    def test_window_validator_gets_utc_bounds_before_reading_cached_data(self):
+        earliest = self.utc(8)
+        validate = MagicMock()
+
+        def check(start, end):
+            if any(bound < earliest for bound in (start, end) if bound):
+                raise DataProviderValidationError("Outside the stock archive")
+
+        validate.side_effect = check
+        provider = JSONURLDataProvider().copy(DataSource.from_json_url(
+            identifier="stock", url="https://example.com/stock",
+            validate_window=validate,
+        ))
+        provider._get_cache_path = lambda: None
+        provider.get_data()
+        validate.assert_not_called()
+        decision = datetime(
+            2026, 12, 9, 2, tzinfo=timezone(timedelta(hours=2))
+        )
+        provider.get_data(date=decision)
+        start, end = validate.call_args.args
+        self.assertEqual((start, end), (self.utc(9), self.utc(9)))
+        self.assertIs(start.tzinfo, timezone.utc)
+        self.assertIs(end.tzinfo, timezone.utc)
+
+        with self.assertRaisesRegex(
+            DataProviderValidationError, "Outside the stock archive"
+        ):
+            provider.get_data(start_date=datetime(2026, 12, 7))
+        validate.assert_called_with(self.utc(7), None)
+        self.urlopen.assert_called_once()
+
+    def test_window_validator_rejects_warmup_during_registration(self):
+        validate = MagicMock(side_effect=DataProviderValidationError(
+            "The archive starts after the required warm-up"
+        ))
+        source = DataSource(
+            identifier="stock", data_type="CUSTOM",
+            data_provider_identifier="json_url_data_provider",
+            url="https://example.com/stock", time_frame="1d",
+            warmup_window=2, validate_window=validate,
+        )
+        index = DataProviderIndex([JSONURLDataProvider()])
+        with self.assertRaisesRegex(DataProviderValidationError, "warm-up"):
+            index.register_backtest_data_source(
+                source, BacktestDateRange(self.utc(10), self.utc(11))
+            )
+        validate.assert_called_once_with(self.utc(8), self.utc(11))
+        self.urlopen.assert_not_called()
+
     def test_strict_gaps_respect_decision_time(self):
         provider = self.provider(missing_data_policy="raise")
         # December 10 is still in progress at this decision time.
