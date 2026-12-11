@@ -10,7 +10,7 @@ Load CSV, JSON, or Parquet data from any URL during strategy execution or as a p
 
 The framework provides two ways to load external data:
 
-1. **Data Sources** — Declare `DataSource.from_csv()`, `DataSource.from_json()`, or `DataSource.from_parquet()` in your strategy's `data_sources` list. Data is fetched automatically and available in your `data` dict.
+1. **Data Sources** — Declare `DataSource.from_csv_url()`, `DataSource.from_json_url()`, or `DataSource.from_parquet_url()` in your strategy's `data_sources` list. Data is fetched automatically and available in your `data` dict.
 2. **Context methods** — Call `context.fetch_csv()`, `context.fetch_json()`, or `context.fetch_parquet()` on demand inside your strategy's `run_strategy` method.
 
 Both approaches support caching, refresh intervals, date parsing, request headers, and pre/post-processing callbacks.
@@ -19,9 +19,9 @@ Both approaches support caching, refresh intervals, date parsing, request header
 
 | Format | DataSource Factory | Context Method | Provider Class |
 |--------|-------------------|----------------|----------------|
-| CSV | `DataSource.from_csv()` | `context.fetch_csv()` | `CSVURLDataProvider` |
-| JSON | `DataSource.from_json()` | `context.fetch_json()` | `JSONURLDataProvider` |
-| Parquet | `DataSource.from_parquet()` | `context.fetch_parquet()` | `ParquetURLDataProvider` |
+| CSV | `DataSource.from_csv_url()` | `context.fetch_csv()` | `CSVURLDataProvider` |
+| JSON | `DataSource.from_json_url()` | `context.fetch_json()` | `JSONURLDataProvider` |
+| Parquet | `DataSource.from_parquet_url()` | `context.fetch_parquet()` | `ParquetURLDataProvider` |
 
 ## Using DataSource (Pre-Declared)
 
@@ -38,7 +38,7 @@ class SentimentStrategy(TradingStrategy):
     symbols = ["BTC"]
 
     data_sources = [
-        DataSource.from_csv(
+        DataSource.from_csv_url(
             identifier="sentiment",
             url="https://example.com/crypto_sentiment.csv",
             date_column="date",
@@ -60,7 +60,7 @@ class SentimentStrategy(TradingStrategy):
 
 ```python
 data_sources = [
-    DataSource.from_json(
+    DataSource.from_json_url(
         identifier="earnings",
         url="https://api.example.com/earnings.json",
         date_column="report_date",
@@ -78,7 +78,7 @@ The JSON data must be either:
 
 ```python
 data_sources = [
-    DataSource.from_parquet(
+    DataSource.from_parquet_url(
         identifier="features",
         url="https://storage.example.com/features.parquet",
         date_column="date",
@@ -189,7 +189,7 @@ def clean_csv(text):
     lines = [line for line in text.split("\n") if not line.startswith("#")]
     return "\n".join(lines)
 
-DataSource.from_csv(
+DataSource.from_csv_url(
     identifier="cleaned_data",
     url="https://example.com/messy_data.csv",
     pre_process=clean_csv,
@@ -211,7 +211,7 @@ def add_z_score(df):
         ((pl.col("score") - mean) / std).alias("z_score")
     )
 
-DataSource.from_csv(
+DataSource.from_csv_url(
     identifier="scored_data",
     url="https://example.com/scores.csv",
     post_process=add_z_score,
@@ -245,7 +245,7 @@ External data sources work with backtesting. The framework calls `prepare_backte
 
 ```python
 data_sources = [
-    DataSource.from_csv(
+    DataSource.from_csv_url(
         identifier="macro",
         url="https://example.com/macro_indicators.csv",
         date_column="date",

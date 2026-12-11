@@ -123,7 +123,7 @@ class DataSource:
             object.__setattr__(self, 'symbol', self.symbol.upper())
 
     @classmethod
-    def from_csv(
+    def from_csv_url(
         cls,
         identifier: str,
         url: str,
@@ -163,7 +163,7 @@ class DataSource:
                 DataFrame. Receives a DataFrame, must return a
                 DataFrame.
             availability_column: Publication timestamp column. See
-                ``from_json`` for shared HTTP temporal settings.
+                ``from_json_url`` for shared HTTP temporal settings.
             max_history_days: Rolling UTC history limit, including today.
             expected_interval: Expected spacing for gap detection.
             missing_data_policy: ``"report"`` (default) or ``"raise"``.
@@ -172,7 +172,7 @@ class DataSource:
             DataSource: A configured DataSource for CSV URL fetching.
 
         Example:
-            DataSource.from_csv(
+            DataSource.from_csv_url(
                 identifier="sentiment",
                 url="https://example.com/crypto_sentiment.csv",
                 date_column="date",
@@ -200,7 +200,7 @@ class DataSource:
         )
 
     @classmethod
-    def from_json(
+    def from_json_url(
         cls,
         identifier: str,
         url: str,
@@ -261,7 +261,7 @@ class DataSource:
             DataSource: A configured DataSource for JSON URL fetching.
 
         Example:
-            DataSource.from_json(
+            DataSource.from_json_url(
                 identifier="earnings",
                 url="https://api.example.com/earnings.json",
                 date_column="report_date",
@@ -286,7 +286,7 @@ class DataSource:
         )
 
     @classmethod
-    def from_parquet(
+    def from_parquet_url(
         cls,
         identifier: str,
         url: str,
@@ -321,7 +321,7 @@ class DataSource:
             post_process: Optional callback to transform the parsed
                 DataFrame.
             availability_column: Publication timestamp column. See
-                ``from_json`` for shared HTTP temporal settings.
+                ``from_json_url`` for shared HTTP temporal settings.
             max_history_days: Rolling UTC history limit, including today.
             expected_interval: Expected spacing for gap detection.
             missing_data_policy: ``"report"`` (default) or ``"raise"``.
@@ -331,7 +331,7 @@ class DataSource:
             fetching.
 
         Example:
-            DataSource.from_parquet(
+            DataSource.from_parquet_url(
                 identifier="features",
                 url="https://storage.example.com/features.parquet",
             )
@@ -352,6 +352,10 @@ class DataSource:
             expected_interval=expected_interval,
             missing_data_policy=missing_data_policy,
         )
+
+    from_csv = from_csv_url
+    from_json = from_json_url
+    from_parquet = from_parquet_url
 
     def get_identifier(self):
         """

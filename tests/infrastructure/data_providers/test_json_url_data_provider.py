@@ -330,7 +330,7 @@ class TestHTTPTemporalData(unittest.TestCase):
                 ]},
             }).encode()
         )
-        source = DataSource.from_json(
+        source = DataSource.from_json_url(
             identifier="btc_sentiment",
             url="https://example.com/sentiment",
             date_column="date",
@@ -549,9 +549,9 @@ class TestHTTPTemporalData(unittest.TestCase):
             CSVURLDataProvider, ParquetURLDataProvider,
         )
         for factory, provider_type in (
-            (DataSource.from_json, JSONURLDataProvider),
-            (DataSource.from_csv, CSVURLDataProvider),
-            (DataSource.from_parquet, ParquetURLDataProvider),
+            (DataSource.from_json_url, JSONURLDataProvider),
+            (DataSource.from_csv_url, CSVURLDataProvider),
+            (DataSource.from_parquet_url, ParquetURLDataProvider),
         ):
             with self.subTest(factory=factory.__name__):
                 source = factory(

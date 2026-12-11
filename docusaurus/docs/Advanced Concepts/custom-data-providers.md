@@ -55,8 +55,8 @@ All OHLCV providers return data as [Polars](https://pola.rs/) DataFrames with co
 
 ## HTTP Data Sources (JSON, CSV, and Parquet)
 
-For tabular HTTP APIs, start with `DataSource.from_json()`,
-`DataSource.from_csv()`, or `DataSource.from_parquet()` rather than writing
+For tabular HTTP APIs, start with `DataSource.from_json_url()`,
+`DataSource.from_csv_url()`, or `DataSource.from_parquet_url()` rather than writing
 another HTTP client. Their built-in providers share `HTTPDataProvider`,
 which handles requests, authentication headers, caching, refresh intervals,
 and preprocessing/postprocessing. Provider selection still uses the format's
@@ -65,7 +65,8 @@ provider identifier; the HTTP base itself is abstract.
 `HTTPDataProvider` is available from `investing_algorithm_framework`.
 The old import
 `investing_algorithm_framework.infrastructure.data_providers.base_url.BaseURLDataProvider`
-remains an alias for compatibility.
+remains an alias for compatibility. The original factory names
+`from_json()`, `from_csv()`, and `from_parquet()` also remain aliases.
 
 ### Publication Timing, History Limits, and Gaps
 
@@ -153,7 +154,7 @@ def normalize_types(frame):
     )
 
 
-stock_history = DataSource.from_json(
+stock_history = DataSource.from_json_url(
     identifier="acme_daily_close",
     url="https://market-data.example.com/v1/stocks/ACME/bars?days=90",
     headers={"Authorization": f"Bearer {os.environ['STOCK_DATA_API_KEY']}"},

@@ -13,7 +13,7 @@ class CSVURLDataProvider(HTTPDataProvider):
     processing callbacks for data transformation.
 
     This provider is automatically used when a DataSource is created
-    via ``DataSource.from_csv()``.
+    via ``DataSource.from_csv_url()``.
     """
     data_provider_identifier = "csv_url_data_provider"
 

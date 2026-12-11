@@ -13,7 +13,7 @@ class ParquetURLDataProvider(HTTPDataProvider):
     processing callbacks for data transformation.
 
     This provider is automatically used when a DataSource is created
-    via ``DataSource.from_parquet()``.
+    via ``DataSource.from_parquet_url()``.
 
     Note: Pre-processing callbacks are not applied for Parquet data
     since Parquet is a binary format.

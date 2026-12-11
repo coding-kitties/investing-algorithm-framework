@@ -13,7 +13,7 @@ class JSONURLDataProvider(HTTPDataProvider):
     processing callbacks for data transformation.
 
     This provider is automatically used when a DataSource is created
-    via ``DataSource.from_json()``.
+    via ``DataSource.from_json_url()``.
 
     The JSON data must be either:
     - An array of objects (records orientation), or
