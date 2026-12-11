@@ -690,7 +690,7 @@ analysis workflow.
 | [Finterion plugin](https://github.com/Finterion/finterion-investing-algorithm-framework-plugin) | Publish and operate strategies on Finterion |
 | [CCXT](https://github.com/ccxt/ccxt) | Exchange market data and live order execution |
 | Pandas and Polars | Native tabular inputs for strategy and backtest workflows |
-| Yahoo Finance, Alpha Vantage, and Polygon | Built-in market data providers |
+| Yahoo Finance | Optional stock, ETF, index, forex, and crypto market data |
 | AWS and Azure | Optional state storage and serverless deployment integrations |
 
 Custom data providers, order executors, storage adapters, strategies, metrics,

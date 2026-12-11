@@ -8,6 +8,7 @@ from typing import List, Tuple, Optional, Dict, Any
 from investing_algorithm_framework.domain import DataProvider, \
     OperationalException, ImproperlyConfigured, DataSource, DataType, \
     BacktestDateRange, tqdm, convert_polars_to_pandas, TimeFrame
+from investing_algorithm_framework.domain.exceptions import DataProviderValidationError
 
 logger = logging.getLogger("investing_algorithm_framework")
 
@@ -256,6 +257,14 @@ class DataProviderIndex:
         # Sort by priority and pick the best one (lowest priority first)
         best_provider = sorted(matches, key=lambda x: x.priority)[0]
         best_provider = best_provider.copy(data_source)
+        validate_date_range = getattr(best_provider, "validate_date_range", None)
+        if validate_date_range is not None:
+            validate_date_range(
+                data_source.create_start_date_data(
+                    backtest_date_range.start_date
+                ),
+                backtest_date_range.end_date,
+            )
         self.data_providers_lookup[data_source] = best_provider
 
         symbol = data_source.symbol
@@ -1050,6 +1059,8 @@ class DataProviderService:
                         fill_missing_data=fill_missing_data,
                         show_progress=show_progress,
                     )
+                except DataProviderValidationError:
+                    raise
                 except Exception as e:
                     logger.error(
                         f"Error preparing backtest data for {data_source}: {e}"
@@ -1065,6 +1076,8 @@ class DataProviderService:
                         fill_missing_data=fill_missing_data,
                         show_progress=show_progress,
                     )
+                except DataProviderValidationError:
+                    raise
                 except Exception as e:
                     logger.error(
                         f"Error preparing backtest data for {data_source}: {e}"

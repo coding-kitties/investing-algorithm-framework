@@ -182,9 +182,8 @@ from .infrastructure import AzureBlobStorageStateHandler, \
     CSVOHLCVDataProvider, CSVTickerDataProvider, CSVURLDataProvider, \
     JSONURLDataProvider, ParquetURLDataProvider, \
     CCXTOHLCVDataProvider, CCXTTickerDataProvider, \
-    PandasOHLCVDataProvider, OHLCVDataProviderBase, \
+    PandasOHLCVDataProvider, OHLCVDataProviderBase, HTTPDataProvider, \
     YahooOHLCVDataProvider, \
-    AlphaVantageOHLCVDataProvider, PolygonOHLCVDataProvider, \
     AWSS3StorageStateHandler
 from .create_app import create_app
 from .cli.index_command import build_index, rank_index, format_table, \
@@ -404,13 +403,11 @@ __all__ = [
     'DataType',
     'CSVOHLCVDataProvider',
     'CSVTickerDataProvider',
-    'CSVURLDataProvider', 'JSONURLDataProvider',
+    'HTTPDataProvider', 'CSVURLDataProvider', 'JSONURLDataProvider',
     'ParquetURLDataProvider', "CCXTOHLCVDataProvider",
     "CCXTTickerDataProvider",
     "OHLCVDataProviderBase",
     "YahooOHLCVDataProvider",
-    "AlphaVantageOHLCVDataProvider",
-    "PolygonOHLCVDataProvider",
     "DataProvider",
     "get_annual_volatility",
     "get_sortino_ratio",

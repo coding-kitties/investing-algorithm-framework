@@ -187,23 +187,6 @@ frozenlist = ">=1.1.0"
 typing-extensions = {version = ">=4.2", markers = "python_version < \"3.13\""}
 
 [[package]]
-name = "alpha-vantage"
-version = "3.0.0"
-description = "Python module to get stock data from the Alpha Vantage Api"
-optional = true
-python-versions = "*"
-groups = ["main"]
-markers = "extra == \"alpha-vantage\" or extra == \"all\""
-files = [
-    {file = "alpha_vantage-3.0.0-py3-none-any.whl", hash = "sha256:5c64b3a179cfcd68aa2166bacaf581758522fa4fe06392a0298847d49db9596f"},
-    {file = "alpha_vantage-3.0.0.tar.gz", hash = "sha256:f97fe2b8efad2da97580199d54f8556c8007053870c462d10b9eaa815186c484"},
-]
-
-[package.dependencies]
-aiohttp = "*"
-requests = "*"
-
-[[package]]
 name = "annotated-doc"
 version = "0.0.5"
 description = "Document parameters, class attributes, return types, and variables inline, with Annotated."
@@ -3450,24 +3433,6 @@ files = [
 ]
 
 [[package]]
-name = "polygon-api-client"
-version = "1.16.3"
-description = "Official Polygon.io REST and Websocket client."
-optional = true
-python-versions = "<4.0,>=3.9"
-groups = ["main"]
-markers = "extra == \"polygon\" or extra == \"all\""
-files = [
-    {file = "polygon_api_client-1.16.3-py3-none-any.whl", hash = "sha256:4dec9e27fb5d17a36aacd9372d1df30af2f2b7639b4166ca10d2d48d128d2cd8"},
-    {file = "polygon_api_client-1.16.3.tar.gz", hash = "sha256:df575ff6a4a7636cc92272803749adca7e81d2340af493c51a19fe75b51530fc"},
-]
-
-[package.dependencies]
-certifi = ">=2022.5.18,<2026.0.0"
-urllib3 = ">=1.26.9"
-websockets = ">=14.0"
-
-[[package]]
 name = "prometheus-client"
 version = "0.25.0"
 description = "Python client for the Prometheus monitoring system."
@@ -5958,15 +5923,13 @@ files = [
 cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and python_version < \"3.14\"", "cffi (>=2.0.0b0) ; platform_python_implementation != \"PyPy\" and python_version >= \"3.14\""]
 
 [extras]
-all = ["alpha_vantage", "azure-identity", "azure-mgmt-resource", "azure-mgmt-storage", "azure-mgmt-web", "azure-storage-blob", "boto3", "ipython", "polygon-api-client", "yfinance"]
-alpha-vantage = ["alpha_vantage"]
+all = ["azure-identity", "azure-mgmt-resource", "azure-mgmt-storage", "azure-mgmt-web", "azure-storage-blob", "boto3", "ipython", "yfinance"]
 aws = ["boto3"]
 azure = ["azure-identity", "azure-mgmt-resource", "azure-mgmt-storage", "azure-mgmt-web", "azure-storage-blob"]
 notebook = ["ipython"]
-polygon = ["polygon-api-client"]
 yahoo = ["yfinance"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "3b3aa39c38e63e5d89ad24fc0d462c0006808851d12b7d48a879c204c20d16eb"
+content-hash = "18e8be0a8d7f08822b1f2f89f1865d4f6046c5ffb627f8ebfaf0825dba6f7ce4"

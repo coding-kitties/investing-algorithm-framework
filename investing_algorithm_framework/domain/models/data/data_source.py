@@ -54,6 +54,10 @@ class DataSource:
     post_process: Optional[Callable] = field(
         default=None, repr=False, compare=False
     )
+    availability_column: Optional[str] = None
+    max_history_days: Optional[int] = None
+    expected_interval: Optional[timedelta] = None
+    missing_data_policy: Optional[str] = None
 
     def __post_init__(self):
         # Handle backward compatibility for window_size -> warmup_window
@@ -130,6 +134,10 @@ class DataSource:
         headers: dict = None,
         pre_process: Callable = None,
         post_process: Callable = None,
+        availability_column: str = None,
+        max_history_days: int = None,
+        expected_interval: timedelta = None,
+        missing_data_policy: str = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches CSV data from a remote URL.
@@ -154,6 +162,11 @@ class DataSource:
             post_process: Optional callback to transform the parsed
                 DataFrame. Receives a DataFrame, must return a
                 DataFrame.
+            availability_column: Publication timestamp column. See
+                ``from_json`` for shared HTTP temporal settings.
+            max_history_days: Rolling UTC history limit, including today.
+            expected_interval: Expected spacing for gap detection.
+            missing_data_policy: ``"report"`` (default) or ``"raise"``.
 
         Returns:
             DataSource: A configured DataSource for CSV URL fetching.
@@ -180,6 +193,10 @@ class DataSource:
             headers=headers,
             pre_process=pre_process,
             post_process=post_process,
+            availability_column=availability_column,
+            max_history_days=max_history_days,
+            expected_interval=expected_interval,
+            missing_data_policy=missing_data_policy,
         )
 
     @classmethod
@@ -194,6 +211,10 @@ class DataSource:
         headers: dict = None,
         pre_process: Callable = None,
         post_process: Callable = None,
+        availability_column: str = None,
+        max_history_days: int = None,
+        expected_interval: timedelta = None,
+        missing_data_policy: str = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches JSON data from a remote URL.
@@ -219,6 +240,22 @@ class DataSource:
                 a string.
             post_process: Optional callback to transform the parsed
                 DataFrame.
+            availability_column: Optional publication timestamp column.
+                When temporal settings are enabled, start bounds apply
+                to ``date_column`` and end/decision bounds apply to this
+                column (or ``date_column`` if omitted). Naive times are
+                UTC. The column may be created by ``post_process``.
+            max_history_days: Optional positive rolling history limit in
+                UTC calendar days, including today. Rejects older and
+                future requests, including backtest warm-up.
+            expected_interval: Optional positive timedelta for detecting
+                missing, completed observation intervals, aligned to the
+                Unix epoch (midnight UTC for daily data).
+            missing_data_policy: ``"report"`` leaves gaps unfilled and
+                exposes them through ``get_missing_data_dates``;
+                ``"raise"`` rejects requested ranges with missing
+                completed intervals. Requires ``expected_interval``.
+                Defaults to the provider's policy (``"report"``).
 
         Returns:
             DataSource: A configured DataSource for JSON URL fetching.
@@ -242,6 +279,10 @@ class DataSource:
             headers=headers,
             pre_process=pre_process,
             post_process=post_process,
+            availability_column=availability_column,
+            max_history_days=max_history_days,
+            expected_interval=expected_interval,
+            missing_data_policy=missing_data_policy,
         )
 
     @classmethod
@@ -255,6 +296,10 @@ class DataSource:
         refresh_interval: str = None,
         headers: dict = None,
         post_process: Callable = None,
+        availability_column: str = None,
+        max_history_days: int = None,
+        expected_interval: timedelta = None,
+        missing_data_policy: str = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches Parquet data from a remote
@@ -275,6 +320,11 @@ class DataSource:
                 payloads.
             post_process: Optional callback to transform the parsed
                 DataFrame.
+            availability_column: Publication timestamp column. See
+                ``from_json`` for shared HTTP temporal settings.
+            max_history_days: Rolling UTC history limit, including today.
+            expected_interval: Expected spacing for gap detection.
+            missing_data_policy: ``"report"`` (default) or ``"raise"``.
 
         Returns:
             DataSource: A configured DataSource for Parquet URL
@@ -297,6 +347,10 @@ class DataSource:
             refresh_interval=refresh_interval,
             headers=headers,
             post_process=post_process,
+            availability_column=availability_column,
+            max_history_days=max_history_days,
+            expected_interval=expected_interval,
+            missing_data_policy=missing_data_policy,
         )
 
     def get_identifier(self):

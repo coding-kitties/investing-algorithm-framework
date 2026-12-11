@@ -2,10 +2,10 @@ import json
 
 import polars as pl
 
-from .base_url import BaseURLDataProvider
+from .http import HTTPDataProvider
 
 
-class JSONURLDataProvider(BaseURLDataProvider):
+class JSONURLDataProvider(HTTPDataProvider):
     """
     Data provider that fetches JSON data from a remote URL.
 
@@ -45,9 +45,7 @@ class JSONURLDataProvider(BaseURLDataProvider):
 
     def _write_cache_file(self, df, path):
         """Write a DataFrame to a JSON cache file."""
-        records = df.to_dicts()
-        with open(path, "w") as f:
-            json.dump(records, f)
+        df.write_json(path)
 
     def _cache_file_suffix(self):
         return ".json"

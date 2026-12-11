@@ -2,10 +2,10 @@ from io import BytesIO
 
 import polars as pl
 
-from .base_url import BaseURLDataProvider
+from .http import HTTPDataProvider
 
 
-class ParquetURLDataProvider(BaseURLDataProvider):
+class ParquetURLDataProvider(HTTPDataProvider):
     """
     Data provider that fetches Parquet data from a remote URL.
 

@@ -27,10 +27,10 @@ DataSource("AAPL", market="YAHOO", time_frame="1d")
       │  └─────────────────┘ │
       └──────────┬──────────┘
                  │
-    ┌────────────┼────────────┐
-    ▼            ▼            ▼
-  CCXT        Yahoo       Polygon
-  ✗            ✓            ✗
+    ┌────────────┤
+    ▼            ▼
+  CCXT        Yahoo
+  ✗            ✓
                 │
                 ▼
          copy(data_source)
@@ -48,12 +48,117 @@ The framework ships with these OHLCV data providers:
 |----------|--------|-----------------|------------------|
 | `CCXTOHLCVDataProvider` | Any CCXT exchange (e.g. `BINANCE`, `BITVAVO`) | Depends on exchange | Crypto |
 | `YahooOHLCVDataProvider` | `YAHOO` | No | Stocks, ETFs, indices, forex, crypto |
-| `AlphaVantageOHLCVDataProvider` | `ALPHA_VANTAGE` | Yes | Stocks, forex, crypto |
-| `PolygonOHLCVDataProvider` | `POLYGON` | Yes | US stocks, options, forex, crypto |
 | `CSVOHLCVDataProvider` | N/A | No | Any (from local CSV files) |
 | `PandasOHLCVDataProvider` | N/A | No | Any (from pandas DataFrames) |
 
 All OHLCV providers return data as [Polars](https://pola.rs/) DataFrames with columns: `Datetime`, `Open`, `High`, `Low`, `Close`, `Volume`.
+
+## HTTP Data Sources (JSON, CSV, and Parquet)
+
+For tabular HTTP APIs, start with `DataSource.from_json()`,
+`DataSource.from_csv()`, or `DataSource.from_parquet()` rather than writing
+another HTTP client. Their built-in providers share `HTTPDataProvider`,
+which handles requests, authentication headers, caching, refresh intervals,
+and preprocessing/postprocessing. Provider selection still uses the format's
+provider identifier; the HTTP base itself is abstract.
+
+`HTTPDataProvider` is available from `investing_algorithm_framework`.
+The old import
+`investing_algorithm_framework.infrastructure.data_providers.base_url.BaseURLDataProvider`
+remains an alias for compatibility.
+
+### Publication Timing, History Limits, and Gaps
+
+The following settings are optional and shared by all three HTTP formats:
+
+| Setting | Meaning |
+|---------|---------|
+| `date_column` | Observation timestamp, such as the day a sentiment score describes. Required when temporal settings below are enabled. |
+| `availability_column` | Publication timestamp. May be created in `post_process`. Decision/end cutoffs use this column instead of the observation timestamp. |
+| `max_history_days` | Positive rolling history limit in UTC calendar days, **including today**. For example, 365 means today and the previous 364 days, not 365 guaranteed complete observations. |
+| `expected_interval` | Positive `timedelta` for gap detection. Expected timestamps align to the Unix epoch; daily timestamps align to midnight UTC. |
+| `missing_data_policy` | `"report"` (default) leaves gaps unfilled; call the provider's `get_missing_data_dates(start, end)` to inspect them. `"raise"` rejects requested ranges containing missing completed intervals. Requires `expected_interval`. |
+
+With temporal settings enabled:
+
+- Naive timestamps are interpreted as UTC. Invalid or missing configured
+  timestamp columns raise a `DataProviderValidationError` (an
+  `OperationalException`), rather than returning unfiltered data.
+- Start bounds are inclusive and apply to observations. End bounds are
+  inclusive and apply to publication timestamps (or observations when no
+  availability column is configured). Event-driven backtests also apply
+  the simulated decision-time cutoff; live reads apply the current time.
+- History limits are checked before fetching or reading cached data.
+  Backtest registration also validates the strategy's warm-up start, so an
+  unsupported range produces the history-limit error, not "No data provider
+  found". Validation errors propagate out of backtest preparation.
+- Gap detection checks observation timestamps, excludes intervals that have
+  not finished, and never fills or estimates values. Strict checks respect
+  the simulated decision time. They do not model an additional publication
+  delay for an absent observation.
+- Without these settings, existing HTTP sources retain their previous
+  behavior.
+
+### Example: AssetFeed Daily Sentiment
+
+[AssetFeed's chart API](https://assetfeed.com/docs/rest) returns JSON with
+daily UTC observations in `data.series` and supports up to 365 days of
+history. Use a preprocessing callback to extract the series:
+
+```python
+import json
+import os
+from datetime import timedelta
+
+import polars as pl
+from investing_algorithm_framework import DataSource
+
+
+def extract_series(text):
+    payload = json.loads(text)
+    if payload.get("success") is not True:
+        raise ValueError(f"AssetFeed request failed: {payload.get('error')}")
+    return json.dumps(payload["data"]["series"])
+
+
+def add_availability(frame):
+    return frame.filter(pl.col("value").is_not_null()).with_columns(
+        (pl.col("date") + pl.duration(days=1)).alias("available_at")
+    )
+
+
+sentiment = DataSource.from_json(
+    identifier="btc_sentiment",
+    url=(
+        "https://api.assetfeed.com/api/v2/get_chart_data"
+        "?class=crypto&identifier=bitcoin&kind=index&days=365"
+    ),
+    headers={"X-Api-Token": os.environ["ASSETFEED_API_KEY"]},
+    date_column="date",
+    availability_column="available_at",
+    max_history_days=365,
+    expected_interval=timedelta(days=1),
+    missing_data_policy="report",  # Use "raise" to reject gaps.
+    refresh_interval="1d",
+    pre_process=extract_series,
+    post_process=add_availability,
+)
+```
+
+Declare `sentiment` in your strategy's `data_sources`; the built-in JSON
+provider is selected automatically. Historical data is fetched during
+backtest preparation and reused during the run.
+
+This example **assumes** a day's value becomes usable at the following UTC
+midnight. Confirm the actual publication schedule with the vendor and
+adjust the timestamp if necessary. Low-activity days may have no sentiment
+index, so reporting gaps is generally more appropriate than strict mode.
+API history fetched today is not a guarantee of the exact values originally
+published.
+
+Full-range/vectorized reads retain `available_at`, but do not perform a
+point-in-time join for the strategy: align those values to price decisions
+using publication timestamps, not the observation date.
 
 ## Creating a Custom OHLCV Data Provider
 
@@ -210,7 +315,7 @@ Called during `has_data()` to validate whether the provider supports the request
 def _storage_file_suffix(self) -> str:
 ```
 
-Returns the suffix used for cached CSV file names. Defaults to `market_name.lower()`. Override if you need a different naming convention (e.g. `"alpha_vantage"` instead of `"alpha_vantage"`).
+Returns the suffix used for cached CSV file names. Defaults to `market_name.lower()`. Override if you need a different naming convention.
 
 ### Inherited Methods (no override needed)
 

@@ -196,6 +196,11 @@ class DataProvider(ABC):
         """
         raise NotImplementedError("Subclasses should implement this method.")
 
+    def validate_date_range(
+        self, start_date: datetime = None, end_date: datetime = None
+    ) -> None:
+        """Validate a request window; providers may enforce data limits."""
+
     @abstractmethod
     def get_data(
         self,

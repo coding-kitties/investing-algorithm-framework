@@ -2,10 +2,10 @@ from io import StringIO
 
 import polars as pl
 
-from .base_url import BaseURLDataProvider
+from .http import HTTPDataProvider
 
 
-class CSVURLDataProvider(BaseURLDataProvider):
+class CSVURLDataProvider(HTTPDataProvider):
     """
     Data provider that fetches CSV data from a remote URL.
 
