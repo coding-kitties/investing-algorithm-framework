@@ -69,6 +69,10 @@ class OperationalException(Exception):
         }
 
 
+class DataProviderValidationError(OperationalException):
+    """A requested data window or configured data contract is invalid."""
+
+
 class NetworkError(Exception):
     """
     Class NetworkError: Exception class indicating a problem occurred

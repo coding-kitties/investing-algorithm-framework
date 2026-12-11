@@ -2,10 +2,10 @@ from io import BytesIO
 
 import polars as pl
 
-from .base_url import BaseURLDataProvider
+from .http import HTTPDataProvider
 
 
-class ParquetURLDataProvider(BaseURLDataProvider):
+class ParquetURLDataProvider(HTTPDataProvider):
     """
     Data provider that fetches Parquet data from a remote URL.
 
@@ -13,7 +13,7 @@ class ParquetURLDataProvider(BaseURLDataProvider):
     processing callbacks for data transformation.
 
     This provider is automatically used when a DataSource is created
-    via ``DataSource.from_parquet()``.
+    via ``DataSource.from_parquet_url()``.
 
     Note: Pre-processing callbacks are not applied for Parquet data
     since Parquet is a binary format.

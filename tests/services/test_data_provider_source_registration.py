@@ -1,5 +1,7 @@
 """Named native-timeframe frames and execution marks must stay separate."""
 from unittest import TestCase
+from unittest.mock import Mock, patch
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -7,6 +9,10 @@ import pandas as pd
 
 from investing_algorithm_framework import (
     BacktestDateRange, CSVOHLCVDataProvider, DataSource,
+    PandasOHLCVDataProvider,
+)
+from investing_algorithm_framework.domain.exceptions import (
+    DataProviderValidationError,
 )
 from investing_algorithm_framework.services.data_providers \
     .data_provider_service import DataProviderService
@@ -31,6 +37,44 @@ class FrameProvider:
 
 
 class TestDataProviderSourceRegistration(TestCase):
+    def test_non_http_source_can_reject_backtests_and_live_reads(self):
+        earliest = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        end = datetime(2025, 1, 2, tzinfo=timezone.utc)
+        old = datetime(2024, 12, 31, tzinfo=timezone.utc)
+        index = pd.DatetimeIndex([earliest, end], name="Datetime")
+        frame = pd.DataFrame({
+            name: [1., 2.] for name in (
+                "Open", "High", "Low", "Close", "Volume",
+            )
+        }, index=index)
+        provider = PandasOHLCVDataProvider(frame, "ACME", "1d", "ARCHIVE")
+        default = Mock()
+        provider.window_validator = default
+
+        def check(start, end):
+            if start is not None and start < earliest:
+                raise DataProviderValidationError("Outside the stock archive")
+
+        source = DataSource(
+            identifier="acme", symbol="ACME", market="ARCHIVE",
+            data_type="ohlcv", time_frame="1d", validate_window=check,
+        )
+        service = DataProviderService()
+        selected = service.register_data_provider(source, provider)
+        with patch.object(selected, "get_data") as read:
+            with self.assertRaisesRegex(
+                DataProviderValidationError, "Outside the stock archive"
+            ):
+                service.get_data(source, date=old)
+            read.assert_not_called()
+        with self.assertRaisesRegex(
+            DataProviderValidationError, "Outside the stock archive"
+        ):
+            service.prepare_backtest_data(
+                BacktestDateRange(old, end), show_progress=False,
+            )
+        default.assert_not_called()
+
     def test_equal_timeframe_reregistration_refreshes_execution_marks(self):
         source = DataSource(
             symbol="ASSET0/EUR", market="BITVAVO", data_type="ohlcv",

@@ -9,6 +9,9 @@ from investing_algorithm_framework.domain.models.time_frame import TimeFrame
 from .data_type import DataType
 
 
+WindowValidator = Callable[[Optional[datetime], Optional[datetime]], None]
+
+
 @dataclass(frozen=True)
 class DataSource:
     """
@@ -52,6 +55,13 @@ class DataSource:
         default=None, repr=False, compare=False
     )
     post_process: Optional[Callable] = field(
+        default=None, repr=False, compare=False
+    )
+    availability_column: Optional[str] = None
+    max_history_days: Optional[int] = None
+    expected_interval: Optional[timedelta] = None
+    missing_data_policy: Optional[str] = None
+    validate_window: Optional[WindowValidator] = field(
         default=None, repr=False, compare=False
     )
 
@@ -119,7 +129,7 @@ class DataSource:
             object.__setattr__(self, 'symbol', self.symbol.upper())
 
     @classmethod
-    def from_csv(
+    def from_csv_url(
         cls,
         identifier: str,
         url: str,
@@ -130,6 +140,11 @@ class DataSource:
         headers: dict = None,
         pre_process: Callable = None,
         post_process: Callable = None,
+        availability_column: str = None,
+        max_history_days: int = None,
+        expected_interval: timedelta = None,
+        missing_data_policy: str = None,
+        validate_window: Optional[WindowValidator] = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches CSV data from a remote URL.
@@ -154,12 +169,19 @@ class DataSource:
             post_process: Optional callback to transform the parsed
                 DataFrame. Receives a DataFrame, must return a
                 DataFrame.
+            availability_column: Publication timestamp column. See
+                ``from_json_url`` for shared HTTP temporal settings.
+            max_history_days: Rolling UTC history limit, including today.
+            expected_interval: Expected spacing for gap detection.
+            missing_data_policy: ``"report"`` (default) or ``"raise"``.
+            validate_window: Optional date-window validator; see
+                ``from_json_url`` for the callback contract.
 
         Returns:
             DataSource: A configured DataSource for CSV URL fetching.
 
         Example:
-            DataSource.from_csv(
+            DataSource.from_csv_url(
                 identifier="sentiment",
                 url="https://example.com/crypto_sentiment.csv",
                 date_column="date",
@@ -180,10 +202,15 @@ class DataSource:
             headers=headers,
             pre_process=pre_process,
             post_process=post_process,
+            availability_column=availability_column,
+            max_history_days=max_history_days,
+            expected_interval=expected_interval,
+            missing_data_policy=missing_data_policy,
+            validate_window=validate_window,
         )
 
     @classmethod
-    def from_json(
+    def from_json_url(
         cls,
         identifier: str,
         url: str,
@@ -194,6 +221,11 @@ class DataSource:
         headers: dict = None,
         pre_process: Callable = None,
         post_process: Callable = None,
+        availability_column: str = None,
+        max_history_days: int = None,
+        expected_interval: timedelta = None,
+        missing_data_policy: str = None,
+        validate_window: Optional[WindowValidator] = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches JSON data from a remote URL.
@@ -219,12 +251,33 @@ class DataSource:
                 a string.
             post_process: Optional callback to transform the parsed
                 DataFrame.
+            availability_column: Optional publication timestamp column.
+                When temporal settings are enabled, start bounds apply
+                to ``date_column`` and end/decision bounds apply to this
+                column (or ``date_column`` if omitted). Naive times are
+                UTC. The column may be created by ``post_process``.
+            max_history_days: Optional positive rolling history limit in
+                UTC calendar days, including today. Rejects older and
+                future requests, including backtest warm-up.
+            expected_interval: Optional positive timedelta for detecting
+                missing, completed observation intervals, aligned to the
+                Unix epoch (midnight UTC for daily data).
+            missing_data_policy: ``"report"`` leaves gaps unfilled and
+                exposes them through ``get_missing_data_dates``;
+                ``"raise"`` rejects requested ranges with missing
+                completed intervals. Requires ``expected_interval``.
+                Defaults to the provider's policy (``"report"``).
+            validate_window: Optional callback receiving
+                ``(start_date, end_date)`` as UTC datetimes or ``None`` for
+                an omitted bound. A single decision time is passed as
+                both bounds. Raise ``DataProviderValidationError`` to
+                reject the request before reading data.
 
         Returns:
             DataSource: A configured DataSource for JSON URL fetching.
 
         Example:
-            DataSource.from_json(
+            DataSource.from_json_url(
                 identifier="earnings",
                 url="https://api.example.com/earnings.json",
                 date_column="report_date",
@@ -242,10 +295,15 @@ class DataSource:
             headers=headers,
             pre_process=pre_process,
             post_process=post_process,
+            availability_column=availability_column,
+            max_history_days=max_history_days,
+            expected_interval=expected_interval,
+            missing_data_policy=missing_data_policy,
+            validate_window=validate_window,
         )
 
     @classmethod
-    def from_parquet(
+    def from_parquet_url(
         cls,
         identifier: str,
         url: str,
@@ -255,6 +313,11 @@ class DataSource:
         refresh_interval: str = None,
         headers: dict = None,
         post_process: Callable = None,
+        availability_column: str = None,
+        max_history_days: int = None,
+        expected_interval: timedelta = None,
+        missing_data_policy: str = None,
+        validate_window: Optional[WindowValidator] = None,
     ) -> "DataSource":
         """
         Create a DataSource that fetches Parquet data from a remote
@@ -275,13 +338,20 @@ class DataSource:
                 payloads.
             post_process: Optional callback to transform the parsed
                 DataFrame.
+            availability_column: Publication timestamp column. See
+                ``from_json_url`` for shared HTTP temporal settings.
+            max_history_days: Rolling UTC history limit, including today.
+            expected_interval: Expected spacing for gap detection.
+            missing_data_policy: ``"report"`` (default) or ``"raise"``.
+            validate_window: Optional date-window validator; see
+                ``from_json_url`` for the callback contract.
 
         Returns:
             DataSource: A configured DataSource for Parquet URL
             fetching.
 
         Example:
-            DataSource.from_parquet(
+            DataSource.from_parquet_url(
                 identifier="features",
                 url="https://storage.example.com/features.parquet",
             )
@@ -297,7 +367,16 @@ class DataSource:
             refresh_interval=refresh_interval,
             headers=headers,
             post_process=post_process,
+            availability_column=availability_column,
+            max_history_days=max_history_days,
+            expected_interval=expected_interval,
+            missing_data_policy=missing_data_policy,
+            validate_window=validate_window,
         )
+
+    from_csv = from_csv_url
+    from_json = from_json_url
+    from_parquet = from_parquet_url
 
     def get_identifier(self):
         """

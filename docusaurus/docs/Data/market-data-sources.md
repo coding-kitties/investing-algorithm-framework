@@ -104,8 +104,6 @@ The framework ships with built-in data providers for multiple markets. Set the `
 |----------|-------------------|-----|
 | **Crypto trading** (live) | CCXT exchanges (`BINANCE`, `BITVAVO`, etc.) | Direct exchange connection, supports order execution |
 | **US stocks / ETFs** (research & backtesting) | `YAHOO` | Free, no API key, broad coverage |
-| **US stocks** (production-grade) | `POLYGON` | High reliability, real-time data, official exchange feeds |
-| **Stocks + forex + crypto** (lightweight) | `ALPHA_VANTAGE` | Simple API, good for prototyping |
 | **Local / offline data** | CSV or Pandas provider | Full control, no network dependency |
 
 ---
@@ -134,72 +132,6 @@ DataSource(
 **Symbol format:** Standard ticker symbols — `AAPL`, `MSFT`, `GOOGL`, `BTC-USD`, `EURUSD=X`
 
 > ⚠️ Yahoo Finance is great for research and backtesting but is not recommended for production live trading due to rate limits and data delays.
-
----
-
-### Polygon.io — `market="POLYGON"`
-
-**Best for:** Production-grade US stock, options, forex, and crypto data.
-
-Requires an API key from [Polygon.io](https://polygon.io/). Powered by the [polygon-api-client](https://github.com/polygon-io/client-python) library.
-
-**Installation:** `pip install investing-algorithm-framework[polygon]`
-
-```python
-from investing_algorithm_framework import MarketCredential
-
-app.add_market_credential(
-    MarketCredential(market="POLYGON", api_key="your_polygon_api_key")
-)
-
-DataSource(
-    identifier="aapl_daily",
-    market="POLYGON",
-    symbol="AAPL",
-    data_type="OHLCV",
-    time_frame="1d",
-    warmup_window=200,
-)
-```
-
-**Supported timeframes:** `1m`, `5m`, `15m`, `30m`, `1h`, `1d`, `1W`, `1M`
-
-**Symbol format:** Standard ticker symbols — `AAPL`, `MSFT`, `X:BTCUSD` (crypto), `C:EURUSD` (forex)
-
-> You can also configure the API key via environment variable: `export POLYGON_API_KEY=your_key`
-
----
-
-### Alpha Vantage — `market="ALPHA_VANTAGE"`
-
-**Best for:** Prototyping and lightweight stock/forex/crypto strategies.
-
-Requires a free or premium API key from [Alpha Vantage](https://www.alphavantage.co/). Powered by the [alpha_vantage](https://github.com/RomelTorres/alpha_vantage) Python library.
-
-**Installation:** `pip install investing-algorithm-framework[alpha_vantage]`
-
-```python
-from investing_algorithm_framework import MarketCredential
-
-app.add_market_credential(
-    MarketCredential(market="ALPHA_VANTAGE", api_key="your_av_api_key")
-)
-
-DataSource(
-    identifier="aapl_daily",
-    market="ALPHA_VANTAGE",
-    symbol="AAPL",
-    data_type="OHLCV",
-    time_frame="1d",
-    warmup_window=200,
-)
-```
-
-**Supported timeframes:** `1m`, `5m`, `15m`, `30m`, `1h`, `1d`, `1W`, `1M`
-
-**Symbol format:** Standard ticker symbols — `AAPL`, `MSFT`, `IBM`
-
-> ⚠️ The free tier is limited to 25 API calls per day. For heavier usage, consider a [premium plan](https://www.alphavantage.co/premium/).
 
 ---
 
