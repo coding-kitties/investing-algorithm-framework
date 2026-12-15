@@ -1438,14 +1438,14 @@ devel = ["colorama", "json-spec", "jsonschema", "pylint", "pytest", "pytest-benc
 
 [[package]]
 name = "finterion-charts"
-version = "1.5.0"
+version = "1.8.0"
 description = "Python binding for Finterion Charts — declarative ChartSpec builder, validator, and codec."
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "finterion_charts-1.5.0-py3-none-any.whl", hash = "sha256:a28e69f80ebcd0449f814e039b8134c8167ed01f972c04e899c131f70fd27545"},
-    {file = "finterion_charts-1.5.0.tar.gz", hash = "sha256:90efcbe1cbb55b0162c216cf5bfc1cebf7190589ca52c8f5912e462292ea403c"},
+    {file = "finterion_charts-1.8.0-py3-none-any.whl", hash = "sha256:a717d3c204827b86ed5ac6cccd90b6571263a9da39b6e9dd019b47817ae48240"},
+    {file = "finterion_charts-1.8.0.tar.gz", hash = "sha256:c282e6b95184774a161396e894045fa53e3054ad060563c478c2254654af476b"},
 ]
 
 [package.extras]
@@ -5969,4 +5969,4 @@ yahoo = ["yfinance"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "3b3aa39c38e63e5d89ad24fc0d462c0006808851d12b7d48a879c204c20d16eb"
+content-hash = "f8bf8e185c29cf07a45b36fca08af62b80b234a347210414ac13935825e81006"

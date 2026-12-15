@@ -17,6 +17,9 @@ from investing_algorithm_framework.domain import (
 from investing_algorithm_framework.domain.backtesting.backtest import (
     ENGINE_VECTOR,
 )
+from investing_algorithm_framework.analysis._metric_coverage import (
+    coverage_rows,
+)
 
 logger = logging.getLogger("investing_algorithm_framework")
 
@@ -660,6 +663,7 @@ backtest_utils import (
                 'color': color,
                 'tag': tag,
                 'summary': summary_dict,
+                'statisticCoverage': coverage_rows(primary_summary),
                 'repEQ': rep_eq,
                 'runIds': run_ids,
                 'runNameMap': run_name_map,
