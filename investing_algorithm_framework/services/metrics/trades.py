@@ -513,7 +513,8 @@ def get_median_trade_return(trades: List[Trade]) -> Tuple[float, float]:
     """
     Calculate the median return from a list of trades.
 
-    The median return is calculated as the median of all returns.
+    The median return is calculated as the median of the returns of
+    closed trades.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -522,6 +523,8 @@ def get_median_trade_return(trades: List[Trade]) -> Tuple[float, float]:
         Tuple[float, float]: The median return
         percentage of the median return
     """
+
+    trades = [t for t in trades or [] if TradeStatus.CLOSED.equals(t.status)]
 
     if not trades:
         return 0.0, 0.0

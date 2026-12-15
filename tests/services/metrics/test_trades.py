@@ -818,6 +818,18 @@ class TestGetMedianTradeReturn(unittest.TestCase):
         # Should sort to [100, 200, 300], median = 200
         self.assertEqual(median, 200.0)
 
+    def test_open_trades_are_ignored(self):
+        trades = [
+            create_trade(net_gain_absolute=100, cost=1000),
+            create_trade(net_gain_absolute=300, cost=1000),
+            create_trade(status="OPEN", net_gain_absolute=-50, cost=1000),
+        ]
+
+        median, percentage = get_median_trade_return(trades)
+
+        self.assertEqual(median, 200.0)
+        self.assertAlmostEqual(percentage, 0.2)
+
 
 class TestGetBestTrade(unittest.TestCase):
     """Tests for get_best_trade function."""
