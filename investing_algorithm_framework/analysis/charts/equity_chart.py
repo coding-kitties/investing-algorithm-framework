@@ -1,4 +1,4 @@
-"""Standalone Finterion charts for backtest analysis."""
+"""Standalone equity chart helpers."""
 
 from typing import Iterable
 
@@ -11,11 +11,10 @@ from investing_algorithm_framework.domain.backtesting.backtest_utils import \
     BacktestIndex
 from investing_algorithm_framework.services.metrics.equity_curve import \
     get_equity_curve
-
-
-_EQUITY_COLORS = (
-    "#10b981", "#3b82f6", "#f59e0b", "#ef4444",
-    "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16",
+from .._chart_data import selected_runs
+from ._benchmarks import BenchmarkLabels, Benchmarks, _resolve_benchmarks
+from ._common import (
+    ChartTheme, _EQUITY_COLORS, _resolve_theme, _strategy_legend_labels,
 )
 
 
@@ -77,6 +76,10 @@ def create_layered_equity_chart(
     normalize: bool = True,
     benchmark: pd.Series | None = None,
     benchmark_label: str = "Benchmark",
+    benchmarks: Benchmarks | None = None,
+    benchmark_labels: BenchmarkLabels | None = None,
+    strategy_labels: bool = False,
+    theme: ChartTheme = "finterion-light",
 ) -> ChartSpec:
     """Overlay equity curves for runs overlapping a date range.
 
@@ -95,6 +98,11 @@ def create_layered_equity_chart(
             carried forward through market closures, never filled backward
             from the future. No benchmark data is downloaded by this helper.
         benchmark_label: Legend label for the benchmark overlay.
+        benchmarks: Price series keyed by ID, e.g. ``[{"btc": close}]``.
+            Use instead of ``benchmark``. Each line is normalized separately.
+        benchmark_labels: Optional display labels keyed by benchmark ID.
+        strategy_labels: Use strategy IDs alone when they uniquely identify
+            plotted runs. Otherwise keep their full run labels.
 
     Returns:
         A validated Finterion ChartSpec with one panel and a labeled line
@@ -127,82 +135,66 @@ def create_layered_equity_chart(
         raise TypeError("normalize must be a bool.")
     if not isinstance(daterange, BacktestDateRange):
         raise TypeError("daterange must be a BacktestDateRange.")
-    if benchmark is not None:
-        if not normalize:
-            raise ValueError("Benchmark overlays require normalize=True.")
-        if not isinstance(benchmark, pd.Series):
-            raise TypeError("benchmark must be a pandas Series.")
-        if not isinstance(benchmark.index, pd.DatetimeIndex):
-            raise TypeError("benchmark must have a DatetimeIndex.")
-        if not isinstance(benchmark_label, str) or not benchmark_label.strip():
-            raise ValueError("benchmark_label must be a nonempty string.")
-    if isinstance(backtests, BacktestIndex):
-        sources = backtests.iter_backtests()
-    elif isinstance(backtests, Backtest):
-        sources = iter((backtests,))
-    else:
-        sources = iter(backtests)
-
+    references = _resolve_benchmarks(
+        benchmarks, benchmark_labels, benchmark=benchmark, benchmark_label=benchmark_label,
+    )
+    if references and not normalize:
+        raise ValueError("Benchmark overlays require normalize=True.")
     curves: dict[str, pd.Series] = {}
     labels: list[str] = []
-    for backtest in sources:
-        if not isinstance(backtest, Backtest):
-            raise TypeError("backtests must contain Backtest objects.")
-        for study in backtest.list_studies():
-            for engine in ("vector", "event"):
-                for run_index, run in enumerate(
-                    backtest.get_runs(engine, study=study),
-                ):
-                    if run.backtest_end_date < daterange.start_date \
-                            or run.backtest_start_date > daterange.end_date:
-                        continue
-                    window = run.backtest_window.name \
-                        or run.backtest_date_range_name \
-                        or f"run {run_index + 1}"
-                    label = (
-                        f"{backtest.algorithm_id} / {study} / "
-                        f"{engine} / {window}"
-                    )
-                    metrics = run.backtest_metrics
-                    if metrics is not None and metrics.equity_curve:
-                        equity = list(metrics.equity_curve)
-                    else:
-                        equity = get_equity_curve(list(
-                            run.portfolio_snapshots,
-                        ))
-                    name = f"equity_{len(curves)}"
-                    curves[name] = _prepare_equity_curve(
-                        equity, daterange, label, normalize=normalize,
-                    )
-                    labels.append(label)
+    strategies: dict[str, str] = {}
+    for label, backtest, _, _, run in selected_runs(backtests):
+        if run.backtest_end_date < daterange.start_date \
+                or run.backtest_start_date > daterange.end_date:
+            continue
+        metrics = run.backtest_metrics
+        if metrics is not None and metrics.equity_curve:
+            equity = list(metrics.equity_curve)
+        else:
+            equity = get_equity_curve(list(run.portfolio_snapshots))
+        name = f"equity_{len(curves)}"
+        curves[name] = _prepare_equity_curve(
+            equity, daterange, label, normalize=normalize,
+        )
+        labels.append(label)
+        if strategy_labels:
+            strategies[label] = backtest.algorithm_id or label
 
     if not curves:
         raise ValueError("No backtest runs overlap daterange.")
 
+    if strategy_labels:
+        labels = list(_strategy_legend_labels(
+            strategies, reserved=references,
+        ).values())
     aligned = pd.concat(curves, axis=1).sort_index()
-    if benchmark is not None:
+    equity_count = len(curves)
+    for index, (label, series) in enumerate(references.items()):
+        if label in labels:
+            raise ValueError(f"Benchmark legend label conflicts with another line: {label!r}.")
         prices = _prepare_equity_curve(
-            [(value, timestamp) for timestamp, value in benchmark.items()],
-            daterange, benchmark_label, normalize=False, include_prior=True,
+            [(value, timestamp) for timestamp, value in series.items()],
+            daterange, label, normalize=False, include_prior=True,
         )
         sampled = prices.reindex(aligned.index, method="ffill")
         available = sampled.dropna()
         if available.empty:
             raise ValueError(
-                f"{benchmark_label}: no quotes available at chart timestamps."
+                f"{label}: no quotes available at chart timestamps."
             )
         if available.iloc[0] <= 0:
             raise ValueError(
-                f"{benchmark_label}: initial sampled value must be positive."
+                f"{label}: initial sampled value must be positive."
             )
         sampled = sampled / available.iloc[0]
         if not np.isfinite(sampled.dropna().to_numpy()).all():
             raise ValueError(
-                f"{benchmark_label}: normalized benchmark must be finite."
+                f"{label}: normalized benchmark must be finite."
             )
-        aligned["benchmark"] = sampled
-        curves["benchmark"] = sampled
-        labels.append(benchmark_label)
+        name = "benchmark" if index == 0 else f"benchmark_{index}"
+        aligned[name] = sampled
+        curves[name] = sampled
+        labels.append(label)
     # Finterion otherwise scales this panel from only its primary line.
     minimum = float(aligned.min().min())
     maximum = float(aligned.max().max())
@@ -213,7 +205,8 @@ def create_layered_equity_chart(
     if not np.isfinite(y_range).all():
         raise ValueError("Equity range is too large to render with padding.")
     spec = ChartSpec(
-        theme="finterion-light", grid="horizontal", show_legend=True,
+        theme=_resolve_theme(theme), grid="horizontal", show_legend=True,
+        initial_zoom={"x": 100},
     )
     # Finterion requires OHLC anchors for a shared time axis; no price
     # panel is rendered, so these anchors are not plotted as equity.
@@ -229,7 +222,7 @@ def create_layered_equity_chart(
             overlays.append(Indicator(
                 values=name, kind="line", label=labels[index], id=name,
                 color=(
-                    "#64748b" if name == "benchmark"
+                    "#64748b" if index == equity_count
                     else _EQUITY_COLORS[index % len(_EQUITY_COLORS)]
                 ),
             ))
@@ -243,3 +236,6 @@ def create_layered_equity_chart(
         overlays=overlays, y_range=y_range,
     ))
     return spec.validate()
+
+
+equity_chart = create_layered_equity_chart

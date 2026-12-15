@@ -1,5 +1,5 @@
 """Analytics helpers for inspecting backtest date windows."""
-from typing import Any, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -272,7 +272,7 @@ def plot_backtest_windows(
     theme: str = "finterion_dark",
     height: Union[int, str] = 520,
     width: Union[int, str] = "100%",
-    initial_zoom: Optional[float] = None,
+    initial_zoom: Optional[Union[float, Mapping[str, float]]] = None,
     variant: str = "all-in-one",
 ) -> Any:
     """

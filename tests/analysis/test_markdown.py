@@ -8,13 +8,16 @@ from unittest.mock import patch
 import pandas as pd
 
 from investing_algorithm_framework.app.app import _apply_study_to_backtests
-from investing_algorithm_framework.domain.backtesting.study import Study
+from investing_algorithm_framework.domain.backtesting.study import (
+    Study, WindowPart,
+)
 from investing_algorithm_framework.analysis.markdown import (
     _run_matches,
     create_backtest_metrics_table,
     create_markdown_table,
     show_backtest_runs,
     show_backtest_summaries,
+    show_study,
     show_trade_insights,
 )
 from investing_algorithm_framework.domain import (
@@ -233,6 +236,34 @@ class TestCreateMarkdownTable(unittest.TestCase):
         data = [{"code": "12345", "zip": "01onal"}]
         result = create_markdown_table(data)
         self.assertIn("12345", result)
+
+
+class TestShowStudy(unittest.TestCase):
+    def test_days_counts_only_executed_ranges_inclusively(self):
+        train = BacktestDateRange("2025-01-01", "2025-03-31 22:00:00")
+        test = BacktestDateRange("2025-04-02", "2025-04-05")
+        cases = [
+            (WindowPart.TRAIN, test, "Train", "90"),
+            (WindowPart.TEST, test, "Test", "4"),
+            (WindowPart.BOTH, test, "Train + Test", "94"),
+            (WindowPart.TEST, None, "Train", "90"),
+        ]
+        for part, test_range, runs, days in cases:
+            with self.subTest(part=part, test_range=test_range):
+                study = Study(
+                    name="days_example", window_part=part,
+                    backtest_windows=[BacktestWindow(
+                        name="Example", train_range=train,
+                        test_range=test_range,
+                    )],
+                )
+                lines = show_study(study).splitlines()
+                header = next(line for line in lines if line.startswith("| Name"))
+                row = next(line for line in lines if line.startswith("| Example"))
+                columns = [cell.strip() for cell in header.strip("|").split("|")]
+                values = [cell.strip() for cell in row.strip("|").split("|")]
+                self.assertEqual(values[columns.index("Days")], days)
+                self.assertEqual(values[columns.index("Runs")], runs)
 
 
 class TestShowTradeInsights(unittest.TestCase):

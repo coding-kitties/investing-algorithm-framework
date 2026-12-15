@@ -1,5 +1,6 @@
 import math
 from typing import Dict, List, Any, Optional, TYPE_CHECKING, Union
+from ._metric_coverage import qualify_metric
 
 if TYPE_CHECKING:
     from investing_algorithm_framework.domain.backtesting.backtest_utils \
@@ -429,6 +430,12 @@ def create_backtest_metrics_table(
                     row[header] = str(value)
             else:
                 row[header] = str(value)
+            coverage = getattr(metrics_obj, "statistic_coverage", None)
+            if coverage and attr in coverage:
+                row[header] = qualify_metric(
+                    "Unavailable" if value is None else row[header],
+                    coverage, attr,
+                )
         rows.append(row)
 
     return create_markdown_table(rows)
@@ -733,6 +740,9 @@ def _run_matches(run: Any, window: Any) -> bool:
 def show_study(study) -> str:
     """Render a Study as a markdown summary for notebook display.
 
+    The Days column counts calendar days in the executed ranges, including
+    both endpoint dates. When both ranges run, their counts are added.
+
     Returns the markdown string and, when running in IPython/Jupyter,
     automatically displays it as rendered HTML.
     """
@@ -790,7 +800,8 @@ def show_study(study) -> str:
         lines.append("### Backtest Windows")
         lines.append(
             f"_Window part: **{window_part_str}** — determines which "
-            "range(s) below are actually executed._"
+            "range(s) below are actually executed. Days counts calendar "
+            "days per executed range, including both endpoint dates._"
         )
         lines.append("")
         win_data = []
@@ -799,19 +810,16 @@ def show_study(study) -> str:
             test = getattr(w, "test_range", None)
 
             if window_part_str == "train":
-                runs_label = "Train" if train else "—"
+                parts = [("Train", train)]
             elif window_part_str == "both":
-                parts = [
-                    label for label, rng in (("Train", train), ("Test", test))
-                    if rng
-                ]
-                runs_label = " + ".join(parts) if parts else "—"
+                parts = [("Train", train), ("Test", test)]
             else:  # "test" (default) — falls back to train_range
-                runs_label = "Test" if test else ("Train" if train else "—")
+                parts = [("Test", test)] if test else [("Train", train)]
+            executed = [(label, rng) for label, rng in parts if rng]
 
             row = {
                 "Name": getattr(w, "name", None) or "—",
-                "Runs": runs_label,
+                "Runs": " + ".join(label for label, _ in executed) or "—",
             }
             if train:
                 row["Train"] = (
@@ -823,6 +831,10 @@ def show_study(study) -> str:
                     f"{test.start_date:%Y-%m-%d} → "
                     f"{test.end_date:%Y-%m-%d}"
                 )
+            row["Days"] = sum(
+                (rng.end_date.date() - rng.start_date.date()).days + 1
+                for _, rng in executed
+            )
             win_data.append(row)
         lines.append(create_markdown_table(win_data))
 

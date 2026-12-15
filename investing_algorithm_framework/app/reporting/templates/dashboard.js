@@ -2092,6 +2092,19 @@ function updateStratSummary(stratIdx) {
       + '</div>';
   }
 
+  if (strat.statisticCoverage && strat.statisticCoverage.length) {
+    const coverage = document.createElement('section');
+    const heading = document.createElement('h4');
+    heading.textContent = 'Summary statistic coverage';
+    coverage.appendChild(heading);
+    for (const note of strat.statisticCoverage) {
+      const line = document.createElement('p');
+      line.textContent = note.metric + ': ' + note.value;
+      coverage.appendChild(line);
+    }
+    container.appendChild(coverage);
+  }
+
   // Portfolio Summary (only when a specific run is selected)
   const psEl = document.getElementById(sid + '-portfolio-summary');
   if (psEl) {

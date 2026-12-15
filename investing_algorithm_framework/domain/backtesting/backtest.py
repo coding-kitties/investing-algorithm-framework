@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+from copy import copy
 from dataclasses import dataclass, field
 from logging import getLogger
 from typing import Dict, Union, List, Optional, TYPE_CHECKING
@@ -370,6 +371,11 @@ class Backtest:
         :class:`Backtest`, in canonical order.
         """
         return list(self.studies.keys())
+
+    def _with_studies(self, studies: Dict[str, "Study"]) -> "Backtest":
+        result = copy(self)
+        result._studies = studies
+        return result
 
     def get_study(self, name=None) -> Optional["Study"]:
         """Return the named :class:`Study`, or the first study when

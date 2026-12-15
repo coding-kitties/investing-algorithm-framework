@@ -14,6 +14,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   runs across studies and engines. It accepts BacktestIndex/Backtest inputs
   directly, clips inclusively, retains missing-data gaps, and supports
   portfolio-snapshot fallback when equity metrics are absent.
+- Standalone return, drawdown, rolling-risk, price/activity, portfolio,
+  correlation, window and stored Monte Carlo charts, plus sortable metrics,
+  trading, protective-rule, study and coverage tables. All accept BacktestIndex
+  with study and window filters; summary tables read the resulting index rows.
+- An offline, linked-selection gallery in `examples/chart_and_tables` with
+  notebook examples and explicit missing-data/unit semantics.
+- Recorded per-statistic coverage annotations in standalone tables and
+  explanations in Markdown, MCP metrics and HTML strategy summaries.
+- Root-level `equity_chart`, `equity_drawdown_chart`, `drawdown_chart` and
+  `backtest_table` imports, including linked equity/drawdown panels.
+
+### Changed
+
+- Repair the reorganized trend-following showcase imports and backtest runners;
+  all three strategies use `ConfluenceScoringStrategy`, with 20% entry sizing
+  for the EMA crossover. The chart example reuses the relocated strategies.
+- Split standalone charts into one module per view under `analysis/charts`
+  and move the general table implementation to `analysis/tables/table.py`,
+  retaining existing `create_*` imports.
+- Pin `finterion-charts` to 1.8.0; local-source validation and the gallery do
+  not require downloading a newer release.
 
 ## [9.1.0] - 2026-11-28
 

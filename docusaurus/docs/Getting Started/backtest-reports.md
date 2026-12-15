@@ -41,7 +41,7 @@ chart = create_layered_equity_chart(
     daterange=BacktestDateRange("2024-01-01", "2024-12-31"),
 )
 chart.display_in_jupyter()  # Offline notebook display; requires notebook extras.
-# In a Python script: chart.show() opens the hosted Finterion chart renderer.
+chart.save("equity.html")  # Self-contained offline HTML with Finterion 1.8.
 ```
 
 Every overlapping run across all studies and both engines gets a labeled line
@@ -88,19 +88,80 @@ poetry install --extras yahoo
 python -m examples.charts.layered_equity_chart --sp500
 ```
 
-In the Interactive Window, use `main(inline=True, sp500=True)`. Downloading needs
+In Python, use `main(sp500=True)`. Downloading needs
 internet access, but the HTML chart remains self-contained. This price-index
 comparison excludes dividends and does not convert USD returns to EUR.
 
 An index loads its referenced bundles one at a time; filter it first to limit
-the algorithms loaded. All overlapping runs within each loaded bundle are
-included. Runs use stored equity metrics, or portfolio snapshots if those
+the algorithms loaded. Index study, engine and universe filters are respected;
+use `BacktestIndex.filter(study=..., window=...)` to narrow the runs before
+passing the index to a chart or table. Runs use stored
+equity metrics, or portfolio snapshots if those
 metrics are absent. Missing selected data and invalid normalization baselines
 raise explicit errors rather than silently dropping a curve.
 Identical repeated observations (such as opening snapshots) are collapsed;
 conflicting equity values at the same timestamp are rejected.
 The shared vertical range includes all selected curves, so comparison lines
 are not clipped to the primary curve's values.
+
+### Standalone charts and tables gallery
+
+The framework pins **finterion-charts 1.8.0**. Run the offline gallery:
+
+```bash
+python -m examples.chart_and_tables.demo --no-browser
+```
+
+Open `examples/chart_and_tables/output/gallery.html`. It includes equity and
+benchmark overlays, drawdown, monthly/yearly/calendar returns, distributions,
+rolling Sharpe/Sortino/volatility, candles and trading activity, portfolio
+views, correlations, windows and stored Monte Carlo distributions. Tables cover
+summary/run metrics, trades, orders vs fills, protective rules, studies and
+window coverage. Shared strategy selection is separate from legend visibility;
+single-run drill-down and table sorting work without rebuilding the gallery.
+
+Default data is explicitly illustrative, with no network or market-data
+downloads. To use actual results, pass `--index /path/to/backtests` and,
+optionally, `--ohlcv /path/to/prices.csv --symbol BTC`. See the
+[gallery README](https://github.com/coding-kitties/investing-algorithm-framework/tree/main/examples/chart_and_tables)
+for every API, notebook examples, units, missing-data behavior and local-library
+installation without downloading a newer release.
+
+```python
+from investing_algorithm_framework import (
+    equity_chart, equity_drawdown_chart, drawdown_chart,
+    backtest_table, create_trades_table,
+)
+
+equity_chart(results, daterange).save("equity.html")
+equity_drawdown_chart(results, daterange).save("equity-and-drawdown.html")
+drawdown_chart(results).save("drawdown.html")
+backtest_table(results).sort_by(
+    "Profit Factor", descending=True,
+).display_in_jupyter()
+# Here, results is a BacktestIndex.
+detail = results.filter(
+    lambda row: row["algorithm_id"] == "my-strategy"
+    and row["engine_type"] == "event",
+    study="my-study",
+).filter(window=0)
+create_trades_table(detail).display_in_jupyter()
+```
+
+Charts have one module per view under `investing_algorithm_framework.analysis.charts`;
+tables share `investing_algorithm_framework.analysis.tables.table`. Imports from
+these packages/modules and the framework root are supported. Existing `create_*`
+names remain compatible. `backtest_table` defaults to summary metrics; pass
+`level="run"` for individual runs. The combined equity/drawdown view keeps
+full-history drawdown peaks even when its date range starts later.
+
+All standalone views accept `BacktestIndex`; summary-only tables do not load
+bundles or detailed histories. Missing chart observations remain gaps and
+missing table metrics are Unavailable, never fabricated zeroes. Recorded
+per-statistic coverage is attached to table cells and explained in summary
+Markdown/MCP/HTML output. Old results without that metadata are not assigned an
+invented denominator. Portfolio allocation/exposure use recorded **cost**;
+contribution uses realized net gain, not invented market-value attribution.
 
 ### Dedicated dashboard demo
 
