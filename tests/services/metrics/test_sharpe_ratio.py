@@ -478,7 +478,9 @@ class TestGetRollingSharpeRatio(TestCase):
 
         self.assertEqual(
             [date for sharpe, date in result if math.isfinite(sharpe)],
-            [snapshot.created_at for snapshot in evening[30:]],
+            # Day 1 also has a return (morning baseline to evening), so
+            # the 30-return window is full on the evening of day 30.
+            [snapshot.created_at for snapshot in evening[29:]],
         )
 
     # ==========================================================
