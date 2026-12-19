@@ -865,6 +865,8 @@ backtest_utils import (
                         'percentage_winning_years',
                         'median_trade_return',
                         'median_trade_return_percentage',
+                        'current_median_trade_return',
+                        'current_median_trade_return_percentage',
                         'number_of_positive_trades',
                         'number_of_negative_trades',
                         'percentage_positive_trades',

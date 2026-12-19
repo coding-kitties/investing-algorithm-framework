@@ -42,6 +42,7 @@ from investing_algorithm_framework.services.metrics.trades import (
     get_average_trade_loss,
     get_current_average_trade_loss,
     get_median_trade_return,
+    get_current_median_trade_return,
     get_best_trade,
     get_worst_trade,
 )
@@ -817,6 +818,49 @@ class TestGetMedianTradeReturn(unittest.TestCase):
 
         # Should sort to [100, 200, 300], median = 200
         self.assertEqual(median, 200.0)
+
+    def test_open_trades_are_ignored(self):
+        trades = [
+            create_trade(net_gain_absolute=100, cost=1000),
+            create_trade(net_gain_absolute=300, cost=1000),
+            create_trade(status="OPEN", net_gain_absolute=-50, cost=1000),
+        ]
+
+        median, percentage = get_median_trade_return(trades)
+
+        self.assertEqual(median, 200.0)
+        self.assertAlmostEqual(percentage, 0.2)
+
+    def test_all_open_trades(self):
+        trades = [create_trade(status="OPEN", net_gain_absolute=100)]
+
+        self.assertEqual(get_median_trade_return(trades), (0.0, 0.0))
+
+
+class TestGetCurrentMedianTradeReturn(unittest.TestCase):
+
+    def test_mixed_trades(self):
+        trades = [
+            create_trade(net_gain_absolute=100, cost=1000),
+            create_trade(net_gain_absolute=300, cost=1000),
+            create_trade(status="OPEN", net_gain_absolute=-50, cost=1000),
+        ]
+
+        median, percentage = get_current_median_trade_return(trades)
+
+        self.assertEqual(median, 100.0)
+        self.assertAlmostEqual(percentage, 0.1)
+
+    def test_all_open_trades(self):
+        trades = [
+            create_trade(status="OPEN", net_gain_absolute=-50, cost=1000),
+            create_trade(status="OPEN", net_gain_absolute=150, cost=1000),
+        ]
+
+        median, percentage = get_current_median_trade_return(trades)
+
+        self.assertEqual(median, 50.0)
+        self.assertAlmostEqual(percentage, 0.05)
 
 
 class TestGetBestTrade(unittest.TestCase):

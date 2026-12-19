@@ -513,7 +513,8 @@ def get_median_trade_return(trades: List[Trade]) -> Tuple[float, float]:
     """
     Calculate the median return from a list of trades.
 
-    The median return is calculated as the median of all returns.
+    The median return is calculated as the median of the returns of
+    closed trades.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -523,18 +524,29 @@ def get_median_trade_return(trades: List[Trade]) -> Tuple[float, float]:
         percentage of the median return
     """
 
+    return get_current_median_trade_return(
+        [t for t in trades or [] if TradeStatus.CLOSED.equals(t.status)]
+    )
+
+
+def get_current_median_trade_return(
+    trades: List[Trade]
+) -> Tuple[float, float]:
+    """
+    Calculate the median return (absolute PnL) and median return
+    percentage (per trade) of closed and open trades.
+
+    Args:
+        trades (List[Trade]): List of trades.
+
+    Returns:
+        Tuple[float, float]: The median return
+        percentage of the median return
+    """
     if not trades:
         return 0.0, 0.0
 
-    sorted_returns = sorted(t.net_gain_absolute for t in trades)
-    n = len(sorted_returns)
-    mid = n // 2
-
-    if n % 2 == 0:
-        median_return = (sorted_returns[mid - 1] + sorted_returns[mid]) / 2
-    else:
-        median_return = sorted_returns[mid]
-
+    median_return = median(t.net_gain_absolute for t in trades)
     percentages = [t.net_gain_absolute / t.cost for t in trades if t.cost > 0]
     percentage = median(percentages) if percentages else 0.0
     return median_return, percentage
