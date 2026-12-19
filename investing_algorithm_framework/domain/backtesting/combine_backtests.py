@@ -961,8 +961,9 @@ def generate_backtest_summary_metrics(
         median_trade_return=median_trade_return,
         median_trade_return_percentage=median_trade_return_percentage,
         current_median_trade_return=current_median_trade_return,
-        current_median_trade_return_percentage=
-            current_median_trade_return_percentage,
+        current_median_trade_return_percentage=(
+            current_median_trade_return_percentage
+        ),
         average_trade_loss=average_trade_loss,
         average_trade_loss_percentage=average_trade_loss_percentage,
         average_trade_gain=average_trade_gain,
