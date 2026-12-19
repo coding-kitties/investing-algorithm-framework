@@ -715,6 +715,22 @@ def generate_backtest_summary_metrics(
         [b.average_trade_return_percentage for b in valid_metrics],
         [b.number_of_trades_closed for b in valid_metrics]
     )
+    median_trade_return = safe_weighted_mean(
+        [b.median_trade_return for b in valid_metrics],
+        [b.number_of_trades_closed for b in valid_metrics]
+    )
+    median_trade_return_percentage = safe_weighted_mean(
+        [b.median_trade_return_percentage for b in valid_metrics],
+        [b.number_of_trades_closed for b in valid_metrics]
+    )
+    current_median_trade_return = safe_weighted_mean(
+        [b.current_median_trade_return for b in valid_metrics],
+        [b.number_of_trades for b in valid_metrics]
+    )
+    current_median_trade_return_percentage = safe_weighted_mean(
+        [b.current_median_trade_return_percentage for b in valid_metrics],
+        [b.number_of_trades for b in valid_metrics]
+    )
 
     # === AVERAGE TRADE LOSS (weighted by losing trades) ===
     # Per-run win_rate is a fraction, and closed trades also include
@@ -942,6 +958,11 @@ def generate_backtest_summary_metrics(
         exposure_ratio=exposure_ratio,
         average_trade_return=average_trade_return,
         average_trade_return_percentage=average_trade_return_percentage,
+        median_trade_return=median_trade_return,
+        median_trade_return_percentage=median_trade_return_percentage,
+        current_median_trade_return=current_median_trade_return,
+        current_median_trade_return_percentage=
+            current_median_trade_return_percentage,
         average_trade_loss=average_trade_loss,
         average_trade_loss_percentage=average_trade_loss_percentage,
         average_trade_gain=average_trade_gain,

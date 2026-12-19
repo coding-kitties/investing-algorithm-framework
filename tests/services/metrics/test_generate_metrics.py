@@ -71,6 +71,14 @@ class TestGenerateMetrics(TestCase):
         self.assertEqual(metrics.current_median_trade_return, 10)
         self.assertAlmostEqual(
             metrics.current_median_trade_return_percentage, 0.1)
+        restored = BacktestMetrics.from_dict(metrics.to_dict())
+        summary = generate_backtest_summary_metrics([restored])
+        self.assertEqual(summary.median_trade_return, 20)
+        self.assertAlmostEqual(
+            summary.median_trade_return_percentage, 0.2)
+        self.assertEqual(summary.current_median_trade_return, 10)
+        self.assertAlmostEqual(
+            summary.current_median_trade_return_percentage, 0.1)
 
     def test_resampling_is_shared_and_does_not_mutate_cached_frame(self):
         from investing_algorithm_framework.services.metrics.inputs import (

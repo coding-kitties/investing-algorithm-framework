@@ -143,7 +143,7 @@ account-value reporting.
 | `current_average_trade_gain`, `current_average_trade_gain_percentage` | Recent average gain. |
 | `current_average_trade_loss`, `current_average_trade_loss_percentage` | Recent average loss. |
 | `current_average_trade_return`, `current_average_trade_return_percentage` | Recent average return. |
-| `current_median_trade_return`, `current_median_trade_return_percentage` | Median P&L across closed and open trades. |
+| `current_median_trade_return`, `current_median_trade_return_percentage` | Recent median P&L across closed and open trades. |
 | `current_average_trade_duration` | Recent average holding period. |
 | `win_rate`, `current_win_rate` | Overall and recent winner shares. |
 | `win_loss_ratio`, `current_win_loss_ratio` | Overall and recent average win/loss ratios. |

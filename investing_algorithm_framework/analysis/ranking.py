@@ -330,6 +330,14 @@ def combine_backtest_metrics(
                 [m.median_trade_return_percentage for m in backtest_metrics]
             )
         ),
+        current_median_trade_return=safe_mean(
+            [m.current_median_trade_return for m in backtest_metrics]),
+        current_median_trade_return_percentage=(
+            safe_mean([
+                m.current_median_trade_return_percentage
+                for m in backtest_metrics
+            ])
+        ),
         best_trade=max((
             m.best_trade for m in backtest_metrics if m.best_trade),
             key=lambda t: t.net_gain if t else float('-inf'),

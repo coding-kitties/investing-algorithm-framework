@@ -63,6 +63,14 @@ class BacktestSummaryMetrics:
         average_trade_return (float): Average return per trade.
         average_trade_return_percentage (float): Average return percentage
             per trade.
+        median_trade_return (float): Weighted median return across closed
+            trades.
+        median_trade_return_percentage (float): Weighted median return
+            percentage across closed trades.
+        current_median_trade_return (float): Weighted median return across
+            closed and open trades.
+        current_median_trade_return_percentage (float): Weighted median
+            return percentage across closed and open trades.
         average_trade_loss (float): Mean loss weighted by losing-trade counts.
         average_trade_loss_percentage (float): Average trade loss percentage.
         average_trade_gain (float): Average gain from winning trades.
@@ -122,6 +130,10 @@ class BacktestSummaryMetrics:
     average_loss_percentage: float = None
     average_trade_return: float = None
     average_trade_return_percentage: float = None
+    median_trade_return: float = None
+    median_trade_return_percentage: float = None
+    current_median_trade_return: float = None
+    current_median_trade_return_percentage: float = None
     average_trade_loss: float = None
     average_trade_loss_percentage: float = None
     average_trade_gain: float = None
@@ -215,6 +227,13 @@ class BacktestSummaryMetrics:
             "average_trade_return": self.average_trade_return,
             "average_trade_return_percentage":
                 self.average_trade_return_percentage,
+            "median_trade_return": self.median_trade_return,
+            "median_trade_return_percentage":
+                self.median_trade_return_percentage,
+            "current_median_trade_return":
+                self.current_median_trade_return,
+            "current_median_trade_return_percentage":
+                self.current_median_trade_return_percentage,
             "average_trade_loss": self.average_trade_loss,
             "average_trade_loss_percentage":
                 self.average_trade_loss_percentage,

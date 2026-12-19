@@ -120,9 +120,9 @@ class BacktestMetrics:
         average_trade_return (float): The average return from all trades.
         average_trade_return_percentage (float): The average return percentage
             from all trades.
-        median_trade_return (float): The median return from all trades.
+        median_trade_return (float): The median return from closed trades.
         median_trade_return_percentage (float): The median return percentage
-            from all trades.
+            from closed trades.
         current_median_trade_return (float): The median return from closed
             and open trades.
         current_median_trade_return_percentage (float): The median return
