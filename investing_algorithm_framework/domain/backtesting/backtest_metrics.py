@@ -96,6 +96,11 @@ class BacktestMetrics:
             values over the backtest period.
         max_drawdown (float): The maximum drawdown observed during
             the backtest.
+        max_drawdown_sign_convention (str): Declared sign convention of
+            ``max_drawdown``. ``None`` or ``"positive_magnitude"`` for
+            current metrics. Set ``"signed_legacy"`` on saved runs known
+            to store drawdowns as negative values, so that summaries can
+            convert them.
         max_drawdown_absolute (float): The maximum absolute drawdown
             observed during the backtest.
         max_daily_drawdown (float): The maximum daily drawdown
@@ -291,6 +296,7 @@ class BacktestMetrics:
     max_consecutive_wins: int = 0
     max_consecutive_losses: int = 0
     metadata: Dict[str, str] = field(default_factory=dict)
+    max_drawdown_sign_convention: str = None
 
     # ------------------------------------------------------------------
     # Derived active-range fields
@@ -389,6 +395,8 @@ class BacktestMetrics:
             "yearly_returns": series(self.yearly_returns),
             "drawdown_series": series(self.drawdown_series),
             "max_drawdown": self.max_drawdown,
+            "max_drawdown_sign_convention":
+                self.max_drawdown_sign_convention,
             "max_drawdown_absolute": self.max_drawdown_absolute,
             "max_daily_drawdown": self.max_daily_drawdown,
             "max_drawdown_duration": self.max_drawdown_duration,

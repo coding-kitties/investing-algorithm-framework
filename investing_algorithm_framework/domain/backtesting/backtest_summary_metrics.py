@@ -87,6 +87,10 @@ class BacktestSummaryMetrics:
         annual_volatility (float): Annualized volatility of returns.
         max_drawdown (float): Legacy alias for
             ``worst_window_max_drawdown`` as a nonnegative magnitude.
+        max_drawdown_migration (str): ``"signed_legacy"`` when at least one
+            run declared that convention and was converted, else ``None``.
+        max_drawdown_unavailable_reason (str): Why ``max_drawdown`` is
+            ``None``, naming the runs with an undeclared negative value.
         max_drawdown_duration (int): Duration of the maximum drawdown.
         trades_per_year (float): Average trades executed per year.
         win_rate (float): Winning/closed-trade fraction (0 to 1).
@@ -189,6 +193,8 @@ class BacktestSummaryMetrics:
     win_rate_stability: float = None
     sharpe_stability: float = None
     stability_score: float = None
+    max_drawdown_migration: str = None
+    max_drawdown_unavailable_reason: str = None
 
     def to_dict(self) -> dict:
         """
@@ -258,6 +264,9 @@ class BacktestSummaryMetrics:
                 self.duration_weighted_mean_window_annual_volatility,
             "max_drawdown": self.max_drawdown,
             "worst_window_max_drawdown": self.worst_window_max_drawdown,
+            "max_drawdown_migration": self.max_drawdown_migration,
+            "max_drawdown_unavailable_reason":
+                self.max_drawdown_unavailable_reason,
             "max_drawdown_duration": self.max_drawdown_duration,
             "portfolio_cagr": self.portfolio_cagr,
             "portfolio_sharpe_ratio": self.portfolio_sharpe_ratio,
