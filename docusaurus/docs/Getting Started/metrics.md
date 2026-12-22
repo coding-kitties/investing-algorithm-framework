@@ -194,9 +194,28 @@ legacy/unknown semantics and are labelled as legacy in default tables.
 | `duration_weighted_mean_window_sharpe_ratio`, `duration_weighted_mean_window_sortino_ratio`, `duration_weighted_mean_window_calmar_ratio` | Explicitly named descriptive means of per-window ratios. |
 | `cagr`, `sharpe_ratio`, `sortino_ratio`, `calmar_ratio`, `annual_volatility` | Compatibility aliases for the corresponding duration-weighted window means; they are not portfolio metrics. |
 | `worst_window_max_drawdown`, `max_drawdown` | Largest validated nonnegative per-window drawdown magnitude. The latter is a compatibility alias. |
+| `max_drawdown_migration` | `signed_legacy` when a run declared that sign convention and its drawdown was converted; otherwise `None`. |
+| `max_drawdown_unavailable_reason` | Names the windows whose negative `max_drawdown` has no declared sign convention. |
 | `portfolio_cagr`, `portfolio_sharpe_ratio`, `portfolio_sortino_ratio`, `portfolio_calmar_ratio`, `portfolio_annual_volatility`, `portfolio_max_drawdown`, `portfolio_var_95`, `portfolio_cvar_95` | Reserved for metrics computed from one explicitly defined portfolio path; `None` for independent-window summaries. |
 | `profit_factor` | Ratio recomputed from compatible pooled gross-profit and gross-loss totals. |
 | `max_drawdown_duration`, `var_95`, `cvar_95` | Legacy cross-window descriptive values. |
+
+Older saved runs may store `max_drawdown` as a negative number. A summary does
+not guess what such a value means: if no run in it has a positive drawdown,
+`max_drawdown` becomes `None` with a reason, and if some do, aggregation raises
+a `ValueError`. When you know the runs use the old signed convention, declare it
+and recompute:
+
+```python
+for run in backtest.get_all_backtest_runs():
+    if run.backtest_metrics is not None:
+        run.backtest_metrics.max_drawdown_sign_convention = "signed_legacy"
+
+backtest.regenerate_summaries()
+```
+
+The declaration is saved with each run, so reopening the backtest gives the same
+result. The per-run `max_drawdown` values are left as they were.
 
 ### Aggregate trades and exposure
 

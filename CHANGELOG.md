@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Window summaries no longer convert negative `max_drawdown` values unless the
+  run declares `max_drawdown_sign_convention="signed_legacy"`. Without it the
+  summary reports `None` and names the runs in
+  `max_drawdown_unavailable_reason`. Converted summaries record
+  `max_drawdown_migration`. (#643)
+
 ## [9.1.1] - 2026-12-03
 
 ### Fixed

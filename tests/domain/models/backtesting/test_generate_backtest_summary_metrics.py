@@ -36,6 +36,7 @@ def create_mock_backtest_metrics(
     annual_volatility=0.15,
     max_drawdown=0.10,
     max_drawdown_duration=30,
+    max_drawdown_sign_convention=None,
     trades_per_year=50,
     win_rate=0.6,
     current_win_rate=0.55,
@@ -72,6 +73,7 @@ def create_mock_backtest_metrics(
     metrics.annual_volatility = annual_volatility
     metrics.max_drawdown = max_drawdown
     metrics.max_drawdown_duration = max_drawdown_duration
+    metrics.max_drawdown_sign_convention = max_drawdown_sign_convention
     metrics.trades_per_year = trades_per_year
     metrics.win_rate = win_rate
     metrics.current_win_rate = current_win_rate
@@ -737,15 +739,86 @@ class TestGenerateBacktestSummaryMetricsCalculationValidity(unittest.TestCase):
         self.assertEqual(result.max_drawdown, 0.40)
         self.assertEqual(result.worst_window_max_drawdown, 0.40)
 
-    def test_consistently_signed_legacy_drawdowns_are_migrated(self):
+    def test_declared_signed_legacy_drawdowns_are_migrated(self):
         metrics = [
-            create_mock_backtest_metrics(max_drawdown=value)
-            for value in (-0.10, -0.40, -0.20)
+            create_mock_backtest_metrics(
+                max_drawdown=value,
+                max_drawdown_sign_convention="signed_legacy",
+            )
+            for value in (-0.10, -0.40, 0.0, -1.20)
         ]
 
         result = generate_backtest_summary_metrics(metrics)
 
-        self.assertEqual(result.worst_window_max_drawdown, 0.40)
+        self.assertEqual(result.worst_window_max_drawdown, 1.20)
+        self.assertEqual(result.max_drawdown, 1.20)
+        self.assertEqual(result.max_drawdown_migration, "signed_legacy")
+        self.assertIsNone(result.max_drawdown_unavailable_reason)
+
+    def test_undeclared_negative_drawdowns_are_unavailable(self):
+        metrics = [
+            create_mock_backtest_metrics(
+                max_drawdown=-0.10,
+                max_drawdown_sign_convention="signed_legacy",
+            ),
+            create_mock_backtest_metrics(max_drawdown=-0.40),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertIsNone(result.worst_window_max_drawdown)
+        self.assertIsNone(result.max_drawdown)
+        self.assertIsNone(result.max_drawdown_migration)
+        self.assertIn("window 1", result.max_drawdown_unavailable_reason)
+        self.assertNotIn("window 0", result.max_drawdown_unavailable_reason)
+
+    def test_declared_legacy_runs_combine_with_current_runs(self):
+        metrics = [
+            create_mock_backtest_metrics(max_drawdown=0.10),
+            create_mock_backtest_metrics(
+                max_drawdown=-0.20,
+                max_drawdown_sign_convention="signed_legacy",
+            ),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertEqual(result.max_drawdown, 0.20)
+        self.assertEqual(result.max_drawdown_migration, "signed_legacy")
+
+    def test_nonnegative_drawdowns_need_no_declaration(self):
+        for convention in (None, "positive_magnitude"):
+            with self.subTest(convention=convention):
+                result = generate_backtest_summary_metrics([
+                    create_mock_backtest_metrics(
+                        max_drawdown=value,
+                        max_drawdown_sign_convention=convention,
+                    )
+                    for value in (0.0, 0.40, 1.20)
+                ])
+
+                self.assertEqual(result.max_drawdown, 1.20)
+                self.assertIsNone(result.max_drawdown_migration)
+                self.assertIsNone(result.max_drawdown_unavailable_reason)
+
+    def test_drawdowns_contradicting_their_declaration_are_rejected(self):
+        cases = (
+            ("signed_legacy", 0.20),
+            ("positive_magnitude", -0.20),
+            ("percent", 0.20),
+        )
+        for convention, value in cases:
+            with self.subTest(convention=convention, value=value):
+                with self.assertRaisesRegex(
+                    ValueError, f"{convention}.*window 1"
+                ):
+                    generate_backtest_summary_metrics([
+                        create_mock_backtest_metrics(),
+                        create_mock_backtest_metrics(
+                            max_drawdown=value,
+                            max_drawdown_sign_convention=convention,
+                        ),
+                    ])
 
     def test_mixed_drawdown_sign_conventions_are_rejected(self):
         metrics = [
@@ -753,7 +826,9 @@ class TestGenerateBacktestSummaryMetricsCalculationValidity(unittest.TestCase):
             create_mock_backtest_metrics(max_drawdown=-0.20),
         ]
 
-        with self.assertRaisesRegex(ValueError, "mixed max_drawdown"):
+        with self.assertRaisesRegex(
+            ValueError, "mixed max_drawdown.*window 1"
+        ):
             generate_backtest_summary_metrics(metrics)
 
     def test_saved_three_window_example_uses_independent_window_semantics(self):

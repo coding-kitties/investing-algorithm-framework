@@ -1,6 +1,7 @@
 import logging
 import math
 import statistics
+from datetime import datetime
 from typing import List, Optional
 
 from .consistency import (
@@ -14,6 +15,10 @@ from .backtest_summary_metrics import (
 )
 
 logger = logging.getLogger("investing_algorithm_framework")
+
+# Accepted values of ``BacktestMetrics.max_drawdown_sign_convention``.
+DRAWDOWN_POSITIVE_MAGNITUDE = "positive_magnitude"
+DRAWDOWN_SIGNED_LEGACY = "signed_legacy"
 
 
 def safe_weighted_mean(values, weights):
@@ -51,6 +56,82 @@ def _trade_population_count(metrics, name):
     ):
         return count
     return None
+
+
+def _describe_windows(windows):
+    """Name windows by their position and, when known, their dates."""
+    names = []
+    for index, metrics in windows:
+        name = f"window {index}"
+        start = getattr(metrics, "backtest_start_date", None)
+        end = getattr(metrics, "backtest_end_date", None)
+        if isinstance(start, datetime) and isinstance(end, datetime):
+            name += f" ({start:%Y-%m-%d} to {end:%Y-%m-%d})"
+        names.append(name)
+    return ", ".join(names)
+
+
+def _worst_window_drawdown(valid_metrics):
+    """
+    Return the largest drawdown magnitude, converting signed values only
+    for runs that declare the legacy convention.
+
+    Returns:
+        tuple: ``(max_drawdown, migration, unavailable_reason)``.
+
+    Raises:
+        ValueError: If a value contradicts its declared convention, or if
+            undeclared negative values are mixed with positive ones.
+    """
+    magnitudes = []
+    undeclared = []
+    migration = None
+    has_positive_value = False
+
+    for index, metrics in enumerate(valid_metrics):
+        value = getattr(metrics, "max_drawdown", None)
+        if (
+            not isinstance(value, (int, float))
+            or isinstance(value, bool)
+            or not math.isfinite(value)
+        ):
+            continue
+
+        convention = getattr(metrics, "max_drawdown_sign_convention", None)
+        if (
+            convention not in (
+                None, DRAWDOWN_POSITIVE_MAGNITUDE, DRAWDOWN_SIGNED_LEGACY
+            )
+            or (convention == DRAWDOWN_SIGNED_LEGACY and value > 0)
+            or (convention == DRAWDOWN_POSITIVE_MAGNITUDE and value < 0)
+        ):
+            raise ValueError(
+                f"max_drawdown {value} does not match the declared sign "
+                f"convention {convention!r} in "
+                f"{_describe_windows([(index, metrics)])}."
+            )
+
+        has_positive_value = has_positive_value or value > 0
+        if value < 0:
+            if convention is None:
+                undeclared.append((index, metrics))
+                continue
+            migration = DRAWDOWN_SIGNED_LEGACY
+        magnitudes.append(abs(value))
+
+    if undeclared:
+        windows = _describe_windows(undeclared)
+        if has_positive_value:
+            raise ValueError(
+                "Cannot aggregate mixed max_drawdown sign conventions. "
+                f"Undeclared negative values in {windows}."
+            )
+        return None, None, (
+            f"Negative max_drawdown without a declared sign convention in "
+            f"{windows}."
+        )
+
+    return max(magnitudes, default=None), migration, None
 
 
 def _compound_percentage_returns(percentages):
@@ -403,6 +484,9 @@ def generate_backtest_summary_metrics(
     - Window ratios: descriptive weighted averages, not portfolio metrics
     - Trade-based metrics (win rate, avg trade return): weighted by trade count
     - Max drawdown: largest nonnegative magnitude across all periods
+      Negative values are converted only for runs that declare
+      ``max_drawdown_sign_convention="signed_legacy"``; otherwise the
+      statistic is unavailable
     - Counts (number of trades): summed
 
     Args:
@@ -629,25 +713,11 @@ def generate_backtest_summary_metrics(
         )
 
     # === MAX DRAWDOWN ===
-    # Current producers emit nonnegative magnitudes. Consistently negative
-    # values are accepted as the documented legacy convention and migrated.
-    # Mixed signs are ambiguous and must not be normalized silently.
-    drawdowns = [
-        value for value in (
-            getattr(b, "max_drawdown", None) for b in valid_metrics
-        )
-        if isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-    ]
-    has_positive_drawdown = any(value > 0 for value in drawdowns)
-    has_negative_drawdown = any(value < 0 for value in drawdowns)
-    if has_positive_drawdown and has_negative_drawdown:
-        raise ValueError(
-            "Cannot aggregate mixed max_drawdown sign conventions."
-        )
-    drawdown_magnitudes = [abs(value) for value in drawdowns]
-    max_drawdown = max(drawdown_magnitudes) if drawdown_magnitudes else None
+    (
+        max_drawdown,
+        max_drawdown_migration,
+        max_drawdown_unavailable_reason,
+    ) = _worst_window_drawdown(valid_metrics)
 
     max_drawdown_duration = max(
         (b.max_drawdown_duration for b in valid_metrics
@@ -944,6 +1014,8 @@ def generate_backtest_summary_metrics(
         duration_weighted_mean_window_annual_volatility=annual_volatility,
         max_drawdown=max_drawdown,
         worst_window_max_drawdown=max_drawdown,
+        max_drawdown_migration=max_drawdown_migration,
+        max_drawdown_unavailable_reason=max_drawdown_unavailable_reason,
         max_drawdown_duration=max_drawdown_duration,
         trades_per_year=trades_per_year,
         trades_per_month=trades_per_month,
