@@ -372,9 +372,10 @@ def get_current_average_trade_return(
 
 def get_average_trade_gain(trades: List[Trade]) -> Tuple[float, float]:
     """
-    Calculate the average gain from a list of trades.
+    Calculate the average gain from a list of closed trades.
 
     The average gain is calculated as the mean of all positive returns.
+    Open trades are ignored; see get_current_average_trade_gain.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -385,6 +386,7 @@ def get_average_trade_gain(trades: List[Trade]) -> Tuple[float, float]:
     if trades is None or len(trades) == 0:
         return 0.0, 0.0
 
+    trades = [t for t in trades if TradeStatus.CLOSED.equals(t.status)]
     gains = [t.net_gain_absolute for t in trades if t.net_gain_absolute > 0]
 
     if not gains:
