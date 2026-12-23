@@ -17,7 +17,7 @@ specific to AssetFeed sits in the script itself:
 * `parse_response` turns the API answer into `date` and `value` records and
   skips days without a value.
 * `add_availability` adds `available_at`, the end of the UTC day. A value is
-  only returned once its day is over, so today's value is never used.
+  only returned once its day is over.
 * `make_window_validator` rejects a request outside the history window
   with a clear error, before any data is read.
 
@@ -30,8 +30,8 @@ run a script from this folder:
 export ASSETFEED_API_KEY=<your key>      # PowerShell: $env:ASSETFEED_API_KEY="<your key>"
 cd examples/framework_features/asset_feed_data_source
 
-python asset_feed_sentiment_example.py --days 30
-python asset_feed_mentions_example.py --days 30
+python asset_feed_sentiment_example.py
+python asset_feed_mentions_example.py
 ```
 
 Without the key the script stops with an error that says what to set.
@@ -39,17 +39,20 @@ Without the key the script stops with an error that says what to set.
 ## Parameters
 
 The API call is `GET https://api.assetfeed.com/api/v2/get_chart_data`, with
-the key in the `X-Api-Token` header. All four query parameters are required:
+the key in the `X-Api-Token` header. The scripts send four query parameters:
 
 | Parameter | In the scripts | Meaning |
 | --- | --- | --- |
 | `class` | `crypto` | Asset class. |
 | `identifier` | `bitcoin` | The asset. |
 | `kind` | `index` or `mentions` | Which series to read. This is the only difference between the two scripts. |
-| `days` | `--days`, default 30 | Days of history, counting today: 3, 7, 14, 30, 90, 180 or 365, up to 365 days depending on your plan. |
+| `days` | `--days`, default 7 | Days of history to read. |
 
-`--start YYYY-MM-DD` is optional. It sets the first day to print and has to
-be inside the `days` window.
+`--start YYYY-MM-DD` is optional. It sets the first day to print.
+
+The data can arrive late: the newest value may be from the day before
+yesterday. The scripts print the dates that actually arrived and do not
+expect a value for today or yesterday.
 
 ## Notes
 

@@ -15,13 +15,14 @@ Required:
 
 Run:
     cd examples/framework_features/asset_feed_data_source
-    python asset_feed_sentiment_example.py --days 30
+    python asset_feed_sentiment_example.py
 
 Everything the example needs is in this file: reading the API answer
 (``parse_response``), the time a day becomes available (``add_availability``)
 and the history window check (``make_window_validator``).
 """
 import argparse
+import functools
 import json
 import math
 import os
@@ -49,6 +50,8 @@ ASSET_CLASS = "crypto"   # class: crypto, stock, etf, forex or commodity
 IDENTIFIER = "bitcoin"   # identifier: the asset slug or ticker
 KIND = "index"           # kind: "index" (here) or "mentions" (other example)
 DAYS_OPTIONS = (3, 7, 14, 30, 90, 180, 365)   # days: history to request
+DEFAULT_DAYS = 7
+DATA_DELAY_DAYS = 2      # the newest value can be two days old
 
 SOURCE_ID = "btc_sentiment"
 
@@ -63,7 +66,7 @@ def chart_url(days):
     return f"{API_URL}?{query}"
 
 
-def parse_response(text):
+def parse_response(text, no_value=None):
     """
     ``pre_process`` step. Turns the API answer
 
@@ -97,10 +100,15 @@ def parse_response(text):
 
     values = {}
 
+    if no_value is not None:
+        no_value.clear()
+
     for point in series:
         value = point.get("value")
 
         if value is None:
+            if no_value is not None:
+                no_value.add(point["date"])
             continue
 
         if isinstance(value, bool) or not isinstance(value, (int, float)) \
@@ -140,15 +148,25 @@ def add_availability(frame):
     )
 
 
+def earliest_date(days):
+    """
+    First date an answer for ``days`` can hold. The data can arrive late,
+    so the window may start up to DATA_DELAY_DAYS before ``days`` counted
+    back from today.
+    """
+    today = datetime.now(timezone.utc).date()
+    return today - timedelta(days=days - 1 + DATA_DELAY_DAYS)
+
+
 def make_window_validator(days):
     """
-    ``validate_window`` step. The API holds ``days`` days of history,
-    counting today. A request outside that window is rejected with a clear
-    error before any data is read.
+    ``validate_window`` step. A request for dates that an answer for
+    ``days`` cannot hold is rejected with a clear error before any data is
+    read.
     """
     def validate_window(start, end):
         today = datetime.now(timezone.utc).date()
-        earliest = today - timedelta(days=days - 1)
+        earliest = earliest_date(days)
 
         for bound in (start, end):
             if bound is not None and not earliest <= bound.date() <= today:
@@ -161,13 +179,13 @@ def make_window_validator(days):
     return validate_window
 
 
-def build_source(api_key, days):
+def build_source(api_key, days, no_value=None):
     return DataSource.from_json_url(
         identifier=SOURCE_ID,
         url=chart_url(days),
         headers={"X-Api-Token": api_key},
         cache=False,
-        pre_process=parse_response,
+        pre_process=functools.partial(parse_response, no_value=no_value),
         date_column="date",
         date_format="%Y-%m-%d",
         post_process=add_availability,
@@ -194,12 +212,12 @@ def parse_args(argv=None):
         description="Print the AssetFeed Sentiment Index of BTC."
     )
     parser.add_argument(
-        "--days", type=int, default=30, choices=DAYS_OPTIONS,
-        help="days of history to request (default: 30)",
+        "--days", type=int, default=DEFAULT_DAYS, choices=DAYS_OPTIONS,
+        help=f"days of history to request (default: {DEFAULT_DAYS})",
     )
     parser.add_argument(
         "--start", type=utc_date,
-        help="first day to show, YYYY-MM-DD (default: first day of history)",
+        help="first day to show, YYYY-MM-DD (default: all that arrived)",
     )
     return parser.parse_args(argv)
 
@@ -207,9 +225,9 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     now = datetime.now(timezone.utc)
-    start = args.start or (
-        now - timedelta(days=args.days - 1)
-    ).replace(hour=0, minute=0, second=0, microsecond=0)
+    start = args.start or datetime.combine(
+        earliest_date(args.days), datetime.min.time(), tzinfo=timezone.utc
+    )
 
     # Check the window first, so a wrong start date fails before a request.
     try:
@@ -225,28 +243,44 @@ def main(argv=None):
             "See https://assetfeed.com/market-data/api"
         )
 
-    source = build_source(api_key, args.days)
+    no_value = set()   # dates the API sent without a value
+    source = build_source(api_key, args.days, no_value)
     provider = JSONURLDataProvider().copy(source)
 
     try:
         frame = provider.get_data(start_date=start, end_date=now)
-        missing = provider.get_missing_data_dates(start, now)
+        # Days that are not in the answer yet are late, not missing. So
+        # gaps are only looked for between the values that arrived, and the
+        # days sent without a value are added to them.
+        gaps = []
+        if len(frame) > 1:
+            gaps = provider.get_missing_data_dates(
+                frame["date"][0], frame["date"][-1]
+            )
     except urllib.error.HTTPError as error:
         sys.exit(f"error: AssetFeed answered HTTP {error.code} {error.reason}")
     except OperationalException as error:
         sys.exit(f"error: {error}")
 
-    print(f"{IDENTIFIER} {KIND}, days={args.days}, from {start.date()}")
+    if frame.is_empty():
+        print(f"{IDENTIFIER} {KIND}: no values since {start.date()} yet.")
+        return
+
+    print(f"{IDENTIFIER} {KIND}, days={args.days}, {len(frame)} values "
+          f"from {frame['date'][0]:%Y-%m-%d} to {frame['date'][-1]:%Y-%m-%d}")
     print("date        value   available_at (UTC)")
 
     for row in frame.iter_rows(named=True):
         print(f"{row['date']:%Y-%m-%d}  {row['value']:>6}  "
               f"{row['available_at']:%Y-%m-%d %H:%M}")
 
+    missing = {day.date().isoformat() for day in gaps} | {
+        day for day in no_value
+        if start.date().isoformat() <= day < now.date().isoformat()
+    }
+
     if missing:
-        print("days without a value:", ", ".join(
-            day.date().isoformat() for day in missing
-        ))
+        print("days without a value:", ", ".join(sorted(missing)))
 
 
 if __name__ == "__main__":
