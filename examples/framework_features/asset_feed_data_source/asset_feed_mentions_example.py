@@ -23,6 +23,7 @@ and the history window check (``make_window_validator``).
 """
 import argparse
 import functools
+import http.client
 import json
 import math
 import os
@@ -112,13 +113,15 @@ def parse_response(text, no_value=None):
             continue
 
         if isinstance(value, bool) or not isinstance(value, (int, float)) \
-                or not math.isfinite(value):
+                or isinstance(value, float) \
+                and not math.isfinite(value):
             raise OperationalException(
                 f"AssetFeed mentions value {value!r} on {point.get('date')} "
                 "is not a number."
             )
 
-        if value < 0 or value != int(value):
+        # The column is a 64-bit integer.
+        if not 0 <= value < 2 ** 63 or value != int(value):
             raise OperationalException(
                 f"AssetFeed mentions value {value} on {point.get('date')} "
                 "is not a count of 0 or more."
@@ -259,6 +262,11 @@ def main(argv=None):
             )
     except urllib.error.HTTPError as error:
         sys.exit(f"error: AssetFeed answered HTTP {error.code} {error.reason}")
+    except (OSError, http.client.HTTPException) as error:
+        # No connection, a timeout or an answer that was cut off.
+        sys.exit(f"error: could not read the AssetFeed answer: {error!r}")
+    except UnicodeDecodeError:
+        sys.exit("error: AssetFeed did not answer with readable text.")
     except OperationalException as error:
         sys.exit(f"error: {error}")
 
