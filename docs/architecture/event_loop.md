@@ -450,7 +450,12 @@ semantics:
 | Method | Returns | Index semantics |
 |---|---|---|
 | `DataProviderService.get_data(data_source, date, start_date, end_date)` | Live data ending at `date`. The provider may stream from cache or hit the venue. | `date == now`. |
-| `DataProviderService.get_backtest_data(data_source, backtest_index_date, start_date, end_date)` | Historical slice up to and including the bar containing `backtest_index_date`. **No lookahead.** | `backtest_index_date == INDEX_DATETIME`. |
+| `DataProviderService.get_backtest_data(data_source, backtest_index_date, start_date, end_date)` | For OHLCV, only candles that have closed by `backtest_index_date`, using the source's timeframe. | `backtest_index_date == INDEX_DATETIME`. |
+
+OHLCV timestamps label candle opens. A 1-day candle stamped January 10
+at 00:00 UTC is first visible at January 11 at 00:00 UTC. The service
+applies this cutoff before selecting the trailing lookback. Bulk reads
+without an evaluation timestamp and execution price reads are unchanged.
 
 Strategies receive the same DataFrame shape in both modes — they
 must not assume the provider type or the time-of-day at which they

@@ -2,7 +2,7 @@ import logging
 import pandas as pd
 import polars as pl
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Tuple, Optional, Dict, Any
 
 from investing_algorithm_framework.domain import DataProvider, \
@@ -839,6 +839,8 @@ class DataProviderService:
         """
         Function to get backtest data from the data provider.
 
+        Timestamped OHLCV reads only include candles closed by that time.
+
         Args:
             data_source (DataSource): The data source specification that
                 matches a data provider.
@@ -857,12 +859,62 @@ class DataProviderService:
         _validate_provider_read(
             data_provider, backtest_index_date, start_date, end_date
         )
+        if backtest_index_date is not None and \
+                DataType.OHLCV.equals(data_source.data_type):
+            time_frame = data_source.time_frame or getattr(
+                data_provider, "time_frame", None
+            )
+            if time_frame is not None:
+                cutoff = backtest_index_date - timedelta(
+                    minutes=TimeFrame.from_value(time_frame).amount_of_minutes
+                )
+                if end_date is not None:
+                    cutoff = min(cutoff, end_date)
+                return self._get_closed_backtest_candles(
+                    data_provider, data_source, start_date, cutoff
+                )
+
         return data_provider.get_backtest_data(
             backtest_index_date=backtest_index_date,
             backtest_start_date=start_date,
             backtest_end_date=end_date,
             data_source=data_source
         )
+
+    @staticmethod
+    def _get_closed_backtest_candles(provider, source, start_date, cutoff):
+        data = getattr(provider, "data", None)
+        prepared = (
+            isinstance(data, pl.DataFrame) and "Datetime" in data.columns
+        )
+        if not prepared:
+            data = provider.get_backtest_data(
+                backtest_index_date=None,
+                backtest_start_date=start_date,
+                backtest_end_date=cutoff,
+                data_source=source,
+            )
+
+        if isinstance(data, pl.DataFrame):
+            dates = pl.col("Datetime")
+            visible = dates <= cutoff
+            if start_date is not None:
+                visible &= dates >= start_date
+            data = data.filter(visible)
+        elif isinstance(data, pd.DataFrame):
+            dates = data.get("Datetime", data.index)
+            visible = dates <= cutoff
+            if start_date is not None:
+                visible &= dates >= start_date
+            data = data.loc[visible]
+        else:
+            return data
+
+        if source.warmup_window:
+            data = data.tail(source.warmup_window)
+        if prepared and getattr(provider, "pandas", False):
+            return convert_polars_to_pandas(data)
+        return data
 
     def get_vectorized_backtest_data(
         self,

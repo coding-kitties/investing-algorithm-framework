@@ -1,9 +1,10 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import logging
 
 import pandas as pd
+import polars as pl
 
 from investing_algorithm_framework.domain import BacktestDateRange, \
     BacktestRun, BacktestWindow, Portfolio, TimeFrame, \
@@ -37,6 +38,24 @@ def _loop_values(series):
     if isinstance(series.dtype, pd.api.extensions.ExtensionDtype):
         return series.array
     return series.to_numpy(copy=False)
+
+
+def _at_candle_close(frame, timeframe, end_date):
+    """Return completed OHLCV with availability timestamps as row labels."""
+    duration = timedelta(
+        minutes=TimeFrame.from_value(timeframe).amount_of_minutes
+    )
+    if isinstance(frame, pl.DataFrame):
+        return frame.with_columns(
+            pl.col("Datetime") + duration
+        ).filter(pl.col("Datetime") <= end_date)
+    if isinstance(frame.index, pd.DatetimeIndex):
+        frame = frame.set_axis(frame.index + duration)
+        if "Datetime" in frame.columns:
+            frame = frame.assign(Datetime=frame["Datetime"] + duration)
+        return frame.loc[frame.index <= end_date]
+    frame = frame.assign(Datetime=frame["Datetime"] + duration)
+    return frame.loc[frame["Datetime"] <= end_date]
 
 
 class VectorBacktestService:
@@ -112,6 +131,13 @@ class VectorBacktestService:
             start_date=backtest_date_range.start_date,
             end_date=backtest_date_range.end_date
         )
+        for source in strategy.data_sources:
+            if DataType.OHLCV.equals(source.data_type):
+                identifier = source.get_identifier()
+                data[identifier] = _at_candle_close(
+                    data[identifier], source.time_frame,
+                    backtest_date_range.end_date,
+                )
 
         # Phase 2 (#502): inject pipeline outputs into ``data`` before
         # the strategy's vectorised signal generators are called. Each
@@ -231,6 +257,10 @@ class VectorBacktestService:
             }
 
         index = index.union(most_granular_ohlcv_data.index)
+        index = index.union(self._completed_execution_candles(
+            most_granular_ohlcv_data, most_granular_ohlcv_data_source.symbol,
+            backtest_date_range.end_date,
+        ).index)
         if "_confluence_decision_index" in data:
             index = index.union(data["_confluence_decision_index"])
         index = index.sort_values()
@@ -294,10 +324,14 @@ class VectorBacktestService:
                 end_date=backtest_date_range.end_date,
                 pandas=True
             )
-            granular_ohlcv_data_order_by_symbol[full_symbol] = df
+            completed = self._completed_execution_candles(
+                df, full_symbol, backtest_date_range.end_date,
+            )
+            granular_ohlcv_data_order_by_symbol[full_symbol] = completed
 
             # Align signals with most granular OHLCV data
-            close = df["Close"].reindex(index, method='ffill')
+            close = completed["Close"].reindex(index, method='ffill')
+            close = close.fillna(df["Open"].reindex(index, method='ffill'))
 
             # Use raw boolean signals directly instead of ffill
             # state machine (which discards subsequent buy signals
@@ -2337,6 +2371,11 @@ class VectorBacktestService:
                 entries.append((dt, val))
             recorded_values[key] = entries
         return recorded_values
+
+    def _completed_execution_candles(self, frame, symbol, end_date):
+        provider = self.data_provider_service.data_provider_index \
+            .get_ohlcv_data_provider(symbol)
+        return _at_candle_close(frame, provider.time_frame, end_date)
 
     @staticmethod
     def _inject_pipelines(

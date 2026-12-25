@@ -14,7 +14,7 @@ Without costs:  net_gain = (90 - 110) * amount = -20 * amount
 With slippage:  buy fills higher, sell fills lower → worse P&L
 With fees:      fee deducted from capital and proceeds → worse P&L
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import TestCase
 
@@ -194,7 +194,10 @@ def _run_backtest(
         universe=Universe(market="BITVAVO", trading_symbol="EUR"),
         backtest_windows=[
             BacktestWindow(train_range=BacktestDateRange(
-                start_date=START_DATE, end_date=END_DATE,
+                start_date=START_DATE,
+                end_date=(END_DATE + timedelta(hours=2)
+                          if engine == BacktestEngine.EVENT_DRIVEN
+                          else END_DATE),
             ))
         ],
         engines=[engine],
@@ -417,10 +420,10 @@ class TestTradingCostEventBacktest(TestCase):
     """The event engine resolves TradingCost like the vector engine."""
 
     def _assert_costs_applied(self, trade, fee_pct, slippage_pct):
-        # 20% of 10000 at the signal close of 110
-        amount = 2000.0 / 110.0
-        buy_fill = 110.0 * (1 + slippage_pct / 100)
-        sell_fill = 90.0 * (1 - slippage_pct / 100)
+        # The candles following the 110 and 90 signals both trade at 100.
+        amount = 2000.0 / 100.0
+        buy_fill = 100.0 * (1 + slippage_pct / 100)
+        sell_fill = 100.0 * (1 - slippage_pct / 100)
         buy_fee = amount * buy_fill * fee_pct / 100
         sell_fee = amount * sell_fill * fee_pct / 100
         buy, sell = sorted(trade.orders, key=lambda o: o.order_side)

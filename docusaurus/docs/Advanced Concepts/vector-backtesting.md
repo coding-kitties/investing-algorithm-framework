@@ -76,6 +76,27 @@ Use event-driven backtesting to validate realistic order execution, limit and
 stop orders, partial fills, and blotter behavior. See [Orders](../Getting%20Started/orders).
 :::
 
+## Data Availability
+
+Inside `generate_signal_series()`, OHLCV rows are timestamped at their
+candle close, including sources used only by indicators. Each source uses
+its own timeframe: a daily candle opening January 11 at 00:00 UTC is first
+available January 12 at 00:00 UTC, even in an hourly strategy. Do not add
+another candle-close offset to these inputs. Provider history and
+`app.get_backtest_data()` still return the original candle-open timestamps.
+
+For delayed data such as sentiment or economic releases, configure the HTTP
+source's `availability_column` with the publication timestamp. The vector
+batch preserves both observation and publication timestamps. When aligning
+it to decision times, use a backward as-of join on publication time, so each
+decision only uses rows published at or before that time. A cutoff at the
+end of the backtest does not protect decisions earlier in the batch. For
+revised data, use the versions actually available at each decision time.
+
+Vector strategies process whole series. Indicators must still use causal
+operations, such as trailing windows, and avoid centered windows, backward
+fills, or other calculations that read future rows.
+
 ## Storage Directory
 
 If `backtest_storage_directory` is omitted, the framework creates a unique,
