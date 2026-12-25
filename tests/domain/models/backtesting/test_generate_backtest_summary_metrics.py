@@ -8,8 +8,23 @@ Tests cover:
 - Aggregation logic verification for different metric types
 """
 
+import json
+import math
+import os
 import unittest
+from decimal import Decimal
+from glob import glob
+from types import SimpleNamespace
 from unittest.mock import MagicMock
+
+import numpy as np
+
+from investing_algorithm_framework.domain import (
+    BacktestIndexRow, BacktestMetrics,
+)
+from investing_algorithm_framework.domain.backtesting.backtest import (
+    _regenerate_summary,
+)
 
 from investing_algorithm_framework.domain.backtesting.combine_backtests import (
     safe_weighted_mean,
@@ -52,6 +67,13 @@ def create_mock_backtest_metrics(
     average_trade_gain=50.0,
     average_trade_gain_percentage=5.0,
     total_number_of_days=365,
+    var_95=0.02,
+    cvar_95=0.03,
+    average_trade_duration=24.0,
+    average_win_duration=20.0,
+    average_loss_duration=30.0,
+    max_consecutive_wins=3,
+    max_consecutive_losses=2,
 ):
     """Helper to create mock BacktestMetrics objects."""
     metrics = MagicMock()
@@ -93,6 +115,13 @@ def create_mock_backtest_metrics(
     metrics.average_trade_gain = average_trade_gain
     metrics.average_trade_gain_percentage = average_trade_gain_percentage
     metrics.total_number_of_days = total_number_of_days
+    metrics.var_95 = var_95
+    metrics.cvar_95 = cvar_95
+    metrics.average_trade_duration = average_trade_duration
+    metrics.average_win_duration = average_win_duration
+    metrics.average_loss_duration = average_loss_duration
+    metrics.max_consecutive_wins = max_consecutive_wins
+    metrics.max_consecutive_losses = max_consecutive_losses
     return metrics
 
 
@@ -806,6 +835,8 @@ class TestGenerateBacktestSummaryMetricsCalculationValidity(unittest.TestCase):
         self.assertEqual(result.window_count_expected, 3)
         self.assertTrue(result.complete)
         self.assertIsNone(result.portfolio_cagr)
+        # Every input is finite, so no statistic left a window out.
+        self.assertEqual(result.statistic_coverage, {})
 
     def test_missing_capital_makes_capital_weighted_return_unavailable(self):
         metrics1 = create_mock_backtest_metrics(
@@ -881,6 +912,612 @@ class TestGenerateBacktestSummaryMetricsCalculationValidity(unittest.TestCase):
         # From totals: 500 / 300 = 1.67
         expected_pf = 500 / 300
         self.assertAlmostEqual(result.profit_factor, expected_pf, places=3)
+
+
+def _coverage_entry(valid, missing_ids, reason):
+    return {
+        "valid_window_count": valid,
+        "missing_window_ids": missing_ids,
+        "reason": reason,
+    }
+
+
+class TestSafeWeightedMeanFiniteInputs(unittest.TestCase):
+    """safe_weighted_mean must not propagate NaN or infinity."""
+
+    def test_ignores_nonfinite_values(self):
+        # Usable pairs: (1.0, 1) and (3.0, 1); NaN and inf are dropped.
+        # (1 * 1 + 3 * 1) / (1 + 1) = 2.0
+        result = safe_weighted_mean(
+            [1.0, float("nan"), 3.0, float("inf")], [1, 1, 1, 1]
+        )
+        self.assertEqual(result, 2.0)
+
+    def test_ignores_nonfinite_weights(self):
+        # Usable pair: (4.0, 1); the inf and NaN weights are dropped.
+        result = safe_weighted_mean(
+            [2.0, 4.0, 6.0], [float("inf"), 1, float("nan")]
+        )
+        self.assertEqual(result, 4.0)
+
+    def test_ignores_bool_values(self):
+        # True and numpy.True_ are not statistic values.
+        self.assertEqual(
+            safe_weighted_mean([True, np.bool_(True), 2.0], [1, 1, 1]), 2.0
+        )
+
+    def test_decimal_values_keep_decimal_result(self):
+        # (1 * 1 + 3 * 3) / (1 + 3) = 10 / 4 = 2.5, a Decimal as on main.
+        result = safe_weighted_mean([Decimal(1), Decimal(3)], [1, 3])
+        self.assertIsInstance(result, Decimal)
+        self.assertEqual(result, Decimal("2.5"))
+
+
+class TestFiniteInputPolicyAndStatisticCoverage(unittest.TestCase):
+    """Issue #642: finite-input/denominator policy and coverage."""
+
+    def test_nan_window_cagr_is_unavailable_with_coverage(self):
+        # One window, expected one window. Its CAGR is NaN, so the
+        # duration-weighted CAGR has no valid input: None, not NaN.
+        metrics = create_mock_backtest_metrics(cagr=float("nan"))
+
+        result = generate_backtest_summary_metrics(
+            [metrics], expected_window_count=1
+        )
+
+        self.assertIsNone(result.duration_weighted_mean_window_cagr)
+        self.assertIsNone(result.cagr)
+        # Global completeness still describes evaluated windows only.
+        self.assertTrue(result.complete)
+        expected = _coverage_entry(0, [0], "nonfinite_value")
+        self.assertEqual(
+            result.statistic_coverage["duration_weighted_mean_window_cagr"],
+            expected,
+        )
+        self.assertEqual(result.statistic_coverage["cagr"], expected)
+        # Sharpe (1.5 over 365 days) is untouched and has no entry.
+        self.assertEqual(result.sharpe_ratio, 1.5)
+        self.assertNotIn("sharpe_ratio", result.statistic_coverage)
+
+    def test_infinite_duration_makes_duration_statistics_unavailable(self):
+        metrics = create_mock_backtest_metrics(
+            total_number_of_days=float("inf")
+        )
+
+        result = generate_backtest_summary_metrics([metrics])
+
+        self.assertIsNone(result.mean_window_duration_days)
+        self.assertIsNone(result.duration_weighted_mean_window_cagr)
+        self.assertIsNone(result.duration_weighted_mean_window_sharpe_ratio)
+        expected = _coverage_entry(0, [0], "invalid_duration")
+        for name in (
+            "mean_window_duration_days",
+            "duration_weighted_mean_window_cagr",
+            "duration_weighted_mean_window_sharpe_ratio",
+            "trades_per_year",
+        ):
+            self.assertEqual(result.statistic_coverage[name], expected)
+        # Totals and the paired return do not depend on duration:
+        # 100 / 1000 = 0.1.
+        self.assertEqual(result.total_net_gain, 100.0)
+        self.assertAlmostEqual(result.capital_weighted_window_return, 0.1)
+        self.assertNotIn("total_net_gain", result.statistic_coverage)
+
+    def test_zero_and_negative_durations_are_invalid(self):
+        # Only window 0 has a usable duration (100 days), so every
+        # duration-weighted mean is window 0's value.
+        metrics = [
+            create_mock_backtest_metrics(cagr=0.10, total_number_of_days=100),
+            create_mock_backtest_metrics(cagr=0.50, total_number_of_days=0),
+            create_mock_backtest_metrics(cagr=0.90, total_number_of_days=-30),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertAlmostEqual(result.cagr, 0.10)
+        self.assertEqual(result.mean_window_duration_days, 100)
+        expected = _coverage_entry(1, [1, 2], "invalid_duration")
+        self.assertEqual(result.statistic_coverage["cagr"], expected)
+        self.assertEqual(
+            result.statistic_coverage["mean_window_duration_days"], expected
+        )
+
+    def test_statistic_from_one_of_two_windows_names_missing_window(self):
+        # Window 0 Sharpe 1.5, window 1 Sharpe NaN, equal durations.
+        # The mean uses window 0 only: 1.5 * 365 / 365 = 1.5.
+        metrics = [
+            create_mock_backtest_metrics(sharpe_ratio=1.5),
+            create_mock_backtest_metrics(sharpe_ratio=float("nan")),
+        ]
+
+        result = generate_backtest_summary_metrics(
+            metrics, expected_window_count=2
+        )
+
+        self.assertEqual(result.sharpe_ratio, 1.5)
+        self.assertEqual(
+            result.statistic_coverage["sharpe_ratio"],
+            _coverage_entry(1, [1], "nonfinite_value"),
+        )
+        # Global counts stay accurate.
+        self.assertEqual(result.window_count_evaluated, 2)
+        self.assertEqual(result.window_count_expected, 2)
+        self.assertEqual(result.window_count_missing, 0)
+        self.assertTrue(result.complete)
+        # CAGR is 0.12 in both windows and keeps full coverage.
+        self.assertAlmostEqual(result.cagr, 0.12)
+        self.assertNotIn("cagr", result.statistic_coverage)
+
+    def test_regenerated_summary_ids_index_the_run_list(self):
+        # Run 0 has no metrics; run 1 has a NaN Sharpe. The id must
+        # point at run 1 in the backtest's own run list.
+        runs = [
+            SimpleNamespace(backtest_metrics=None),
+            SimpleNamespace(
+                backtest_metrics=create_mock_backtest_metrics(
+                    sharpe_ratio=float("nan")
+                )
+            ),
+        ]
+
+        result = _regenerate_summary(runs)
+
+        self.assertEqual(
+            result.statistic_coverage["sharpe_ratio"],
+            _coverage_entry(0, [1], "nonfinite_value"),
+        )
+
+    def test_mixed_reasons_are_joined(self):
+        metrics = [
+            create_mock_backtest_metrics(cagr=0.12),
+            create_mock_backtest_metrics(cagr=None),
+            create_mock_backtest_metrics(cagr=float("nan")),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertAlmostEqual(result.cagr, 0.12)
+        self.assertEqual(
+            result.statistic_coverage["cagr"],
+            _coverage_entry(1, [1, 2], "missing_value; nonfinite_value"),
+        )
+
+    def test_nan_total_is_excluded_not_propagated(self):
+        # Window 0 gains 100 on 1000 capital; window 1's gain is NaN.
+        metrics = [
+            create_mock_backtest_metrics(total_net_gain=100.0),
+            create_mock_backtest_metrics(total_net_gain=float("nan")),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        # Sum of finite totals: 100.
+        self.assertEqual(result.total_net_gain, 100.0)
+        self.assertEqual(
+            result.statistic_coverage["total_net_gain"],
+            _coverage_entry(1, [1], "nonfinite_value"),
+        )
+        # Paired return needs every window's P&L: unavailable.
+        self.assertIsNone(result.capital_weighted_window_return)
+        self.assertIsNotNone(
+            result.capital_weighted_return_unavailable_reason
+        )
+        self.assertEqual(
+            result.statistic_coverage["capital_weighted_window_return"],
+            _coverage_entry(1, [1], "nonfinite_value"),
+        )
+        # Duration-weighted average uses window 0 only: 100.
+        self.assertEqual(result.average_net_gain, 100.0)
+
+    def test_total_without_any_valid_window_is_unavailable_not_zero(self):
+        metrics = [
+            create_mock_backtest_metrics(total_growth=None),
+            create_mock_backtest_metrics(total_growth=None),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertIsNone(result.total_growth)
+        self.assertEqual(
+            result.statistic_coverage["total_growth"],
+            _coverage_entry(0, [0, 1], "missing_value"),
+        )
+
+    def test_loss_and_growth_percentages_do_not_depend_on_net_pnl(self):
+        # Capital 1000 each, loss 20 each, growth 120 each; window 1's
+        # net P&L is missing. Loss = (20 + 20) / 2000 = 0.02 and
+        # growth = (120 + 120) / 2000 = 0.12; only the return is
+        # unavailable.
+        metrics = [
+            create_mock_backtest_metrics(total_loss=20.0, total_growth=120.0),
+            create_mock_backtest_metrics(
+                total_loss=20.0, total_growth=120.0, total_net_gain=None
+            ),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertAlmostEqual(result.total_loss_percentage, 0.02)
+        self.assertAlmostEqual(result.total_growth_percentage, 0.12)
+        self.assertIsNone(result.capital_weighted_window_return)
+        self.assertNotIn("total_loss_percentage", result.statistic_coverage)
+
+    def test_partial_loss_total_does_not_divide_by_full_capital(self):
+        # Losses: 50 and missing; capital 1000 and 1000. Dividing the
+        # partial 50 by 2000 would understate the loss percentage, so
+        # the percentage is unavailable and names window 1.
+        metrics = [
+            create_mock_backtest_metrics(total_loss=50.0),
+            create_mock_backtest_metrics(total_loss=None),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertEqual(result.total_loss, 50.0)
+        self.assertIsNone(result.total_loss_percentage)
+        self.assertEqual(
+            result.statistic_coverage["total_loss_percentage"],
+            _coverage_entry(1, [1], "missing_value"),
+        )
+
+    def test_invalid_capital_is_recorded_for_paired_return(self):
+        metrics = [
+            create_mock_backtest_metrics(initial_unallocated=1000.0),
+            create_mock_backtest_metrics(initial_unallocated=0.0),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertIsNone(result.capital_weighted_window_return)
+        self.assertEqual(
+            result.statistic_coverage["total_net_gain_percentage"],
+            _coverage_entry(1, [1], "invalid_capital"),
+        )
+
+    def test_return_distribution_records_nonfinite_window_return(self):
+        # Window returns: 0.10 and +inf. Only 0.10 is usable, so the
+        # median, worst and best are all 0.10 and one window is profitable.
+        metrics = [
+            create_mock_backtest_metrics(total_net_gain_percentage=0.10),
+            create_mock_backtest_metrics(
+                total_net_gain_percentage=float("inf")
+            ),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertAlmostEqual(result.median_window_return, 0.10)
+        self.assertAlmostEqual(result.worst_window_return, 0.10)
+        self.assertAlmostEqual(result.best_window_return, 0.10)
+        self.assertEqual(result.number_of_profitable_windows, 1)
+        expected = _coverage_entry(1, [1], "nonfinite_value")
+        for name in (
+            "median_window_return",
+            "worst_window_return",
+            "best_window_return",
+            "number_of_profitable_windows",
+            "return_consistency",
+        ):
+            self.assertEqual(result.statistic_coverage[name], expected)
+
+    def test_zero_trade_window_neither_contributes_nor_is_missing(self):
+        # Closed trades 8, 0 and -2. Window 1 has no trades, so it has
+        # no win rate observation. Window 2's count is invalid. Only
+        # window 0 contributes: 0.6 * 8 / 8 = 0.6.
+        metrics = [
+            create_mock_backtest_metrics(
+                win_rate=0.6, number_of_trades_closed=8
+            ),
+            create_mock_backtest_metrics(
+                win_rate=0.0, number_of_trades_closed=0
+            ),
+            create_mock_backtest_metrics(
+                win_rate=0.9, number_of_trades_closed=-2
+            ),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertAlmostEqual(result.win_rate, 0.6)
+        self.assertEqual(
+            result.statistic_coverage["win_rate"],
+            _coverage_entry(1, [2], "invalid_trade_count"),
+        )
+
+    def test_negative_count_is_not_summed(self):
+        # Closed counts 5 and -2: the total is 5, not 3.
+        result = generate_backtest_summary_metrics([
+            create_mock_backtest_metrics(number_of_trades_closed=5),
+            create_mock_backtest_metrics(number_of_trades_closed=-2),
+        ])
+        self.assertEqual(result.number_of_trades_closed, 5)
+        self.assertEqual(
+            result.statistic_coverage["number_of_trades_closed"],
+            _coverage_entry(1, [1], "invalid_trade_count"),
+        )
+
+    def test_invalid_trade_counts_are_rejected_everywhere(self):
+        # Closed counts 8 and +inf, win rates 0.6 and 0.9. Window 1's
+        # count is invalid for the weighted win rate, the closed-trade
+        # total, the windows-with-trades count and the win-rate
+        # dispersion, which then has one observation and is unavailable.
+        metrics = [
+            create_mock_backtest_metrics(
+                win_rate=0.6, number_of_trades_closed=8
+            ),
+            create_mock_backtest_metrics(
+                win_rate=0.9, number_of_trades_closed=float("inf")
+            ),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        expected = _coverage_entry(1, [1], "invalid_trade_count")
+        self.assertAlmostEqual(result.win_rate, 0.6)
+        self.assertEqual(result.number_of_trades_closed, 8)
+        self.assertEqual(result.number_of_windows_with_trades, 1)
+        self.assertIsNone(result.win_rate_consistency)
+        self.assertIsNone(result.win_rate_stability)
+        for name in (
+            "win_rate",
+            "number_of_trades_closed",
+            "number_of_windows_with_trades",
+            "win_rate_consistency",
+        ):
+            self.assertEqual(result.statistic_coverage[name], expected)
+
+    def test_composite_profitable_ratio_uses_known_returns(self):
+        # Returns 0.1 and missing; win rates and Sharpe are equal, so
+        # their consistency components are 1. Return consistency needs
+        # two returns and is unavailable. The profitable-window ratio is
+        # 1 of 1 known returns, so the score is
+        # (0.25 * 1 + 0.20 * 1 + 0.20 * 1) / 0.65 = 1.0
+        # (main used 1 of 2 windows and gave 0.55 / 0.65).
+        metrics = [
+            create_mock_backtest_metrics(total_net_gain_percentage=0.1),
+            create_mock_backtest_metrics(total_net_gain_percentage=None),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertAlmostEqual(result.consistency_score, 1.0)
+        self.assertAlmostEqual(result.stability_score, 1.0)
+        self.assertEqual(
+            result.statistic_coverage["consistency_score"],
+            {"missing_window_ids": [1], "reason": "missing_value"},
+        )
+
+    def test_composite_without_known_returns_drops_profitable_ratio(self):
+        # No known return: the profitable-window component is left out
+        # instead of counting as 0, so (0.25 * 1 + 0.20 * 1) / 0.45 = 1.0.
+        metrics = [
+            create_mock_backtest_metrics(total_net_gain_percentage=None),
+            create_mock_backtest_metrics(total_net_gain_percentage=None),
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        self.assertAlmostEqual(result.consistency_score, 1.0)
+
+    def test_profit_factor_policy(self):
+        inf = math.inf
+        cases = [
+            # Gross (profit, loss, stored factor) per window, expected
+            # factor, expected coverage entry.
+            # Every window reports both, profit without loss: +inf.
+            ([(300, 0, inf), (0, 0, 0.0)], inf, None),
+            # Zero total loss falls back to the stored factor, as on
+            # main; a stored -inf is left out (main gave -inf).
+            ([(0, 0, -inf)], None,
+             _coverage_entry(0, [0], "nonfinite_value")),
+            # Windows with both totals: 120 / 20 = 6 (main used 120 / 30).
+            ([(120, 20, 6.0), (None, 10, 2.0)], 6.0,
+             _coverage_entry(1, [1], "missing_value")),
+            # Window 1's gross profit is unknown, so window 0's +inf
+            # cannot be combined (main gave 60 / 40 = 1.5).
+            ([(60, 0, inf), (None, 40, 2.0)], None,
+             _coverage_entry(0, [0], "nonfinite_value")),
+            # A stored Decimal sNaN is invalid, not an error.
+            ([(None, None, Decimal("sNaN"))], None,
+             _coverage_entry(0, [0], "nonfinite_value")),
+            # No gross totals: finite mean of stored factors, -inf left
+            # out, so 2.0 (main gave -inf).
+            ([(None, None, 2.0), (None, None, -inf)], 2.0,
+             _coverage_entry(1, [1], "nonfinite_value")),
+            # No gross totals, window 0 had no losses and window 1 did:
+            # the aggregate is unknown (main gave +inf).
+            ([(None, None, inf), (None, None, 2.0)], None,
+             _coverage_entry(0, [0], "nonfinite_value")),
+            # No gross totals and no losses in any window: +inf.
+            ([(None, None, inf), (None, None, inf)], inf, None),
+        ]
+        for windows, expected, entry in cases:
+            with self.subTest(windows=windows):
+                result = generate_backtest_summary_metrics([
+                    create_mock_backtest_metrics(
+                        gross_profit=profit, gross_loss=loss,
+                        profit_factor=stored,
+                    )
+                    for profit, loss, stored in windows
+                ])
+                self.assertEqual(result.profit_factor, expected)
+                self.assertEqual(
+                    result.statistic_coverage.get("profit_factor"), entry
+                )
+
+    def test_numpy_durations_are_normalised(self):
+        # float32 10 and float64 20 days: mean (10 + 20) / 2 = 15.
+        metrics = [
+            create_mock_backtest_metrics(
+                total_number_of_days=np.float32(10)
+            ),
+            create_mock_backtest_metrics(
+                total_number_of_days=np.float64(20)
+            ),
+        ]
+        result = generate_backtest_summary_metrics(metrics)
+        self.assertEqual(result.mean_window_duration_days, 15.0)
+
+        # int64 10 and 11 days: (10 + 11) / 2 = 10.5.
+        metrics = [
+            create_mock_backtest_metrics(total_number_of_days=np.int64(10)),
+            create_mock_backtest_metrics(total_number_of_days=np.int64(11)),
+        ]
+        result = generate_backtest_summary_metrics(metrics)
+        self.assertEqual(result.mean_window_duration_days, 10.5)
+
+    def test_numpy_scalars_are_written_as_numbers(self):
+        # VaR 0.125 in both windows; 5 closed trades each, total 10.
+        metrics = [
+            create_mock_backtest_metrics(
+                var_95=np.float32(0.125),
+                number_of_trades_closed=np.int64(5),
+            )
+            for _ in range(2)
+        ]
+
+        result = generate_backtest_summary_metrics(metrics)
+
+        data = json.loads(json.dumps(result.to_dict(), default=str))
+        self.assertEqual(data["var_95"], 0.125)
+        self.assertEqual(data["number_of_trades_closed"], 10)
+        flat = BacktestIndexRow(summary_metrics=result).to_flat_dict()
+        self.assertEqual(flat["summary.var_95"], 0.125)
+        self.assertEqual(flat["summary.number_of_trades_closed"], 10)
+
+    def test_numpy_longdouble_reaches_the_flat_row(self):
+        result = generate_backtest_summary_metrics([
+            create_mock_backtest_metrics(var_95=np.longdouble("0.125"))
+        ])
+        flat = BacktestIndexRow(summary_metrics=result).to_flat_dict()
+        self.assertEqual(flat["summary.var_95"], 0.125)
+
+    def test_no_valid_return_leaves_profitable_count_unavailable(self):
+        result = generate_backtest_summary_metrics([
+            create_mock_backtest_metrics(total_net_gain_percentage=None),
+            create_mock_backtest_metrics(total_net_gain_percentage=None),
+        ])
+        self.assertIsNone(result.number_of_profitable_windows)
+
+    def test_single_window_records_dispersion_diagnostics(self):
+        # Too few windows for dispersion, but the invalid inputs are
+        # still reported.
+        result = generate_backtest_summary_metrics([
+            create_mock_backtest_metrics(
+                total_net_gain_percentage=None, sharpe_ratio=math.nan
+            )
+        ])
+        self.assertEqual(
+            result.statistic_coverage["return_consistency"],
+            _coverage_entry(0, [0], "missing_value"),
+        )
+        self.assertEqual(
+            result.statistic_coverage["sharpe_stability"],
+            _coverage_entry(0, [0], "nonfinite_value"),
+        )
+
+    def test_nonfinite_inputs_produce_strict_json(self):
+        # Exercised cases only: NaN or infinite inputs, no legitimate
+        # +inf profit factor.
+        cases = [
+            [create_mock_backtest_metrics(cagr=float("nan"))],
+            [create_mock_backtest_metrics(total_number_of_days=float("inf"))],
+            [
+                create_mock_backtest_metrics(),
+                create_mock_backtest_metrics(
+                    total_net_gain=float("nan"),
+                    sharpe_ratio=float("-inf"),
+                    total_net_gain_percentage=float("nan"),
+                ),
+            ],
+        ]
+        for metrics in cases:
+            result = generate_backtest_summary_metrics(metrics)
+            # Raises ValueError if any NaN or infinity is emitted.
+            json.dumps(result.to_dict(), allow_nan=False)
+
+    def test_empty_input_has_empty_coverage(self):
+        result = generate_backtest_summary_metrics([])
+        self.assertEqual(result.statistic_coverage, {})
+
+
+_RESOURCES = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__))
+    ))),
+    "resources",
+)
+REFERENCE_FIXTURES = {
+    "0aa37205": "backtest_reports_for_testing/0aa37205",
+    "backtest_one": "test_data/backtests/backtest_one",
+    "backtest_two": "test_data/backtests/backtest_two",
+}
+REFERENCE_HAND_CASES = {
+    "fractional_capital": [
+        dict(total_net_gain=0.01, initial_unallocated=0.1),
+        dict(total_net_gain=0.02, initial_unallocated=0.2),
+        dict(total_net_gain=0.03, initial_unallocated=0.3),
+    ],
+    "large_integer_pnl": [
+        dict(total_net_gain=9007199254740993, initial_unallocated=3),
+    ],
+    "cancelling_loss_signs": [
+        dict(gross_profit=120, gross_loss=20, profit_factor=6),
+        dict(gross_profit=80, gross_loss=-20, profit_factor=4),
+    ],
+    "negative_gross_profit": [
+        dict(gross_profit=-60, gross_loss=0, profit_factor=-2),
+    ],
+    "unequal_windows": [
+        dict(
+            total_net_gain=100, initial_unallocated=1000, cagr=0.125,
+            sharpe_ratio=2.0, total_number_of_days=10, win_rate=0.6,
+            number_of_trades_closed=5,
+        ),
+        dict(
+            total_net_gain=40, initial_unallocated=400, cagr=0.25,
+            sharpe_ratio=0.5, total_number_of_days=30, win_rate=0.5,
+            number_of_trades_closed=2,
+        ),
+    ],
+}
+
+
+def reference_case_metrics(name):
+    if name in REFERENCE_FIXTURES:
+        pattern = os.path.join(
+            _RESOURCES, REFERENCE_FIXTURES[name], "runs", "*", "metrics.json"
+        )
+        return [BacktestMetrics.open(path) for path in sorted(glob(pattern))]
+    return [
+        create_mock_backtest_metrics(**kwargs)
+        for kwargs in REFERENCE_HAND_CASES[name]
+    ]
+
+
+class TestValidInputsMatchPreviousResults(unittest.TestCase):
+    """Valid inputs must give exactly the results from before the
+    finite-input policy (main at 9a738bbe), recorded in
+    ``resources/summary_metrics_reference.json``. A field may differ
+    only when it has a ``statistic_coverage`` entry."""
+
+    def test_valid_inputs_are_bit_identical(self):
+        with open(
+            os.path.join(_RESOURCES, "summary_metrics_reference.json")
+        ) as file:
+            reference = json.load(file)
+
+        for name, expected in reference.items():
+            metrics = reference_case_metrics(name)
+            self.assertTrue(metrics, name)
+            result = generate_backtest_summary_metrics(metrics).to_dict()
+            coverage = result["statistic_coverage"]
+            for field, value in expected.items():
+                if field in coverage:
+                    continue
+                with self.subTest(case=name, field=field):
+                    # repr compares type and every bit, and NaN to NaN.
+                    self.assertEqual(repr(result[field]), repr(value))
 
 
 if __name__ == "__main__":
