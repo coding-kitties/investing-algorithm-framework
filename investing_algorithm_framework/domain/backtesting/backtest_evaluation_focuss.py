@@ -51,6 +51,9 @@ class BacktestEvaluationFocus(Enum):
         - average_trade_return
         - average_trade_return_percentage
         - median_trade_return
+        - median_trade_return_percentage
+        - current_median_trade_return
+        - current_median_trade_return_percentage
         - number_of_trades
         - number_of_trades_closed
         - number_of_trades_opened

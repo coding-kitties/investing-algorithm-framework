@@ -182,9 +182,8 @@ from .infrastructure import AzureBlobStorageStateHandler, \
     CSVOHLCVDataProvider, CSVTickerDataProvider, CSVURLDataProvider, \
     JSONURLDataProvider, ParquetURLDataProvider, \
     CCXTOHLCVDataProvider, CCXTTickerDataProvider, \
-    PandasOHLCVDataProvider, OHLCVDataProviderBase, \
+    PandasOHLCVDataProvider, OHLCVDataProviderBase, HTTPDataProvider, \
     YahooOHLCVDataProvider, \
-    AlphaVantageOHLCVDataProvider, PolygonOHLCVDataProvider, \
     AWSS3StorageStateHandler
 from .create_app import create_app
 from .cli.index_command import build_index, rank_index, format_table, \
@@ -249,6 +248,7 @@ from .services import (
     get_cumulative_return,
     get_cumulative_return_series,
     get_current_average_trade_return,
+    get_current_median_trade_return,
     get_current_average_trade_gain,
     get_current_average_trade_duration,
     get_current_average_trade_loss,
@@ -404,13 +404,11 @@ __all__ = [
     'DataType',
     'CSVOHLCVDataProvider',
     'CSVTickerDataProvider',
-    'CSVURLDataProvider', 'JSONURLDataProvider',
+    'HTTPDataProvider', 'CSVURLDataProvider', 'JSONURLDataProvider',
     'ParquetURLDataProvider', "CCXTOHLCVDataProvider",
     "CCXTTickerDataProvider",
     "OHLCVDataProviderBase",
     "YahooOHLCVDataProvider",
-    "AlphaVantageOHLCVDataProvider",
-    "PolygonOHLCVDataProvider",
     "DataProvider",
     "get_annual_volatility",
     "get_sortino_ratio",
@@ -491,6 +489,7 @@ __all__ = [
     "get_current_average_trade_duration",
     "get_current_average_trade_gain",
     "get_current_average_trade_return",
+    "get_current_median_trade_return",
     "get_negative_trades",
     "get_positive_trades",
     "get_number_of_trades",

@@ -162,6 +162,7 @@ def _trading_activity_table(backtests, tags=None):
         " | Trades/yr | Trades/mo "
         "| Trades/wk | # Trades"
         " | Avg Return | Median Return "
+        "| Current Median | Current Median % "
         "| Avg Duration | Win Streak"
         " | Loss Streak | % Win Months |"
     )
@@ -171,7 +172,9 @@ def _trading_activity_table(backtests, tags=None):
         "|-----------|----------"
         "|-----------|----------"
         "|------------|---------------"
-        "|--------------|------------"
+        "|--------------|----------------"
+        "|-------------------|-------------------"
+        "|------------"
         "|-------------|--------------|"
     )
     rows = [header, sep]
@@ -184,11 +187,20 @@ def _trading_activity_table(backtests, tags=None):
         if not s:
             rows.append(
                 f"| {bt.algorithm_id} "
-                f"{tag_col}|" + " — |" * 12
+                f"{tag_col}|" + " — |" * 14
             )
             continue
         tpy = getattr(s, "trades_per_year", None)
         tpw = (tpy / 52) if tpy is not None else None
+        average_trade_percentage = _fmt_pct(getattr(
+            s, "average_trade_return_percentage", None
+        ))
+        median_trade_percentage = _fmt_pct(getattr(
+            s, "median_trade_return_percentage", None
+        ))
+        current_median_percentage = _fmt_pct(getattr(
+            s, "current_median_trade_return_percentage", None
+        ))
         rows.append(
             f"| {bt.algorithm_id} "
             f"{tag_col}"
@@ -198,8 +210,10 @@ def _trading_activity_table(backtests, tags=None):
             f"| {_fmt_dec(getattr(s, 'trades_per_month', None))} "
             f"| {_fmt_dec(tpw)} "
             f"| {getattr(s, 'number_of_trades', None) or 0} "
-            f"| {_fmt_pct(getattr(s, 'average_trade_return_percentage', None))} "  # noqa: E501
-            f"| {_fmt_pct(getattr(s, 'median_trade_return_percentage', None))} "  # noqa: E501
+            f"| {average_trade_percentage} "
+            f"| {median_trade_percentage} "
+            f"| {_fmt_dec(getattr(s, 'current_median_trade_return', None))} "
+            f"| {current_median_percentage} "
             f"| {_fmt_dec(getattr(s, 'average_trade_duration', None))} "
             f"| {getattr(s, 'max_consecutive_wins', None) or 0} "
             f"| {getattr(s, 'max_consecutive_losses', None) or 0} "

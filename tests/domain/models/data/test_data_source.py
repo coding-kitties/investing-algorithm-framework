@@ -385,7 +385,12 @@ class TestDataSource(TestCase):
             "refresh_interval",
             "headers",
             "pre_process",
-            "post_process"
+            "post_process",
+            "availability_column",
+            "max_history_days",
+            "expected_interval",
+            "missing_data_policy",
+            "validate_window",
         ]
 
         self.assertEqual(set(field_names), set(expected_fields))

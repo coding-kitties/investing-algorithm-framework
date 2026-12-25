@@ -5,6 +5,7 @@ from .json_url import JSONURLDataProvider
 from .parquet_url import ParquetURLDataProvider
 from .pandas import PandasOHLCVDataProvider
 from .ohlcv_base import OHLCVDataProviderBase
+from .http import HTTPDataProvider
 
 
 def _make_optional_provider_placeholder(name, package, extra):
@@ -33,24 +34,6 @@ except ImportError:
     )
     _yahoo_available = False
 
-try:
-    from .alpha_vantage import AlphaVantageOHLCVDataProvider
-    _alpha_vantage_available = True
-except ImportError:
-    AlphaVantageOHLCVDataProvider = _make_optional_provider_placeholder(
-        "AlphaVantageOHLCVDataProvider", "alpha_vantage", "alpha_vantage"
-    )
-    _alpha_vantage_available = False
-
-try:
-    from .polygon import PolygonOHLCVDataProvider
-    _polygon_available = True
-except ImportError:
-    PolygonOHLCVDataProvider = _make_optional_provider_placeholder(
-        "PolygonOHLCVDataProvider", "polygon-api-client", "polygon"
-    )
-    _polygon_available = False
-
 
 def get_default_data_providers():
     """
@@ -70,12 +53,6 @@ def get_default_data_providers():
     if _yahoo_available:
         providers.append(YahooOHLCVDataProvider())
 
-    if _alpha_vantage_available:
-        providers.append(AlphaVantageOHLCVDataProvider())
-
-    if _polygon_available:
-        providers.append(PolygonOHLCVDataProvider())
-
     return providers
 
 
@@ -93,16 +70,11 @@ def get_default_ohlcv_data_providers():
     if _yahoo_available:
         providers.append(YahooOHLCVDataProvider())
 
-    if _alpha_vantage_available:
-        providers.append(AlphaVantageOHLCVDataProvider())
-
-    if _polygon_available:
-        providers.append(PolygonOHLCVDataProvider())
-
     return providers
 
 
 __all__ = [
+    'HTTPDataProvider',
     'CSVOHLCVDataProvider',
     'CSVTickerDataProvider',
     'CSVURLDataProvider',
@@ -115,6 +87,4 @@ __all__ = [
     'OHLCVDataProviderBase',
     'PandasOHLCVDataProvider',
     'YahooOHLCVDataProvider',
-    'AlphaVantageOHLCVDataProvider',
-    'PolygonOHLCVDataProvider',
 ]

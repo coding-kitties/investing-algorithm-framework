@@ -27,10 +27,10 @@ DataSource("AAPL", market="YAHOO", time_frame="1d")
       │  └─────────────────┘ │
       └──────────┬──────────┘
                  │
-    ┌────────────┼────────────┐
-    ▼            ▼            ▼
-  CCXT        Yahoo       Polygon
-  ✗            ✓            ✗
+    ┌────────────┤
+    ▼            ▼
+  CCXT        Yahoo
+  ✗            ✓
                 │
                 ▼
          copy(data_source)
@@ -40,6 +40,20 @@ DataSource("AAPL", market="YAHOO", time_frame="1d")
        for AAPL / 1d / YAHOO
 ```
 
+### Optional Availability Hooks
+
+Set `validate_window=check_window` on a `DataSource` to enforce availability
+rules for any framework-managed `DataProvider`, including OHLCV, ticker, and
+custom providers. Provider authors can supply a default by passing
+`validate_window` to `DataProvider.__init__`; a hook on the source takes
+precedence. Providers should return a dedicated instance from `copy()`.
+
+The framework validates the warm-up-adjusted range after provider selection
+and before starting a backtest. It also checks dated reads. For direct calls
+to a custom provider outside the framework, call `validate_request_window()`
+before fetching or returning data if the provider implements its own reads.
+See the fixed-archive example below for the callback signature and exception.
+
 ## Built-in Data Providers
 
 The framework ships with these OHLCV data providers:
@@ -48,12 +62,214 @@ The framework ships with these OHLCV data providers:
 |----------|--------|-----------------|------------------|
 | `CCXTOHLCVDataProvider` | Any CCXT exchange (e.g. `BINANCE`, `BITVAVO`) | Depends on exchange | Crypto |
 | `YahooOHLCVDataProvider` | `YAHOO` | No | Stocks, ETFs, indices, forex, crypto |
-| `AlphaVantageOHLCVDataProvider` | `ALPHA_VANTAGE` | Yes | Stocks, forex, crypto |
-| `PolygonOHLCVDataProvider` | `POLYGON` | Yes | US stocks, options, forex, crypto |
 | `CSVOHLCVDataProvider` | N/A | No | Any (from local CSV files) |
 | `PandasOHLCVDataProvider` | N/A | No | Any (from pandas DataFrames) |
 
 All OHLCV providers return data as [Polars](https://pola.rs/) DataFrames with columns: `Datetime`, `Open`, `High`, `Low`, `Close`, `Volume`.
+
+## HTTP Data Sources (JSON, CSV, and Parquet)
+
+For tabular HTTP APIs, start with `DataSource.from_json_url()`,
+`DataSource.from_csv_url()`, or `DataSource.from_parquet_url()` rather than writing
+another HTTP client. Their built-in providers share `HTTPDataProvider`,
+which handles requests, authentication headers, caching, refresh intervals,
+and preprocessing/postprocessing. Provider selection still uses the format's
+provider identifier; the HTTP base itself is abstract.
+
+`HTTPDataProvider` is available from `investing_algorithm_framework`.
+The old import
+`investing_algorithm_framework.infrastructure.data_providers.base_url.BaseURLDataProvider`
+remains an alias for compatibility. The original factory names
+`from_json()`, `from_csv()`, and `from_parquet()` also remain aliases.
+
+### Publication Timing, History Limits, and Gaps
+
+The following settings are optional and shared by all three HTTP formats:
+
+| Setting | Meaning |
+|---------|---------|
+| `date_column` | Observation timestamp, such as the trading date a closing price describes. Required when temporal settings below are enabled. |
+| `availability_column` | Publication timestamp. May be created in `post_process`. Decision/end cutoffs use this column instead of the observation timestamp. |
+| `max_history_days` | Positive rolling history limit in UTC calendar days, **including today**. For example, 365 means today and the previous 364 days, not 365 guaranteed complete observations. |
+| `expected_interval` | Positive `timedelta` for gap detection. Expected timestamps align to the Unix epoch; daily timestamps align to midnight UTC. |
+| `missing_data_policy` | `"report"` (default) leaves gaps unfilled; call the provider's `get_missing_data_dates(start, end)` to inspect them. `"raise"` rejects requested ranges containing missing completed intervals. Requires `expected_interval`. |
+| `validate_window` | Optional callback for custom availability rules. It receives UTC request bounds and can reject a request before any data is read. |
+
+With temporal settings enabled:
+
+- Naive timestamps are interpreted as UTC. Invalid or missing configured
+  timestamp columns raise a `DataProviderValidationError` (an
+  `OperationalException`), rather than returning unfiltered data.
+- Start bounds are inclusive and apply to observations. End bounds are
+  inclusive and apply to publication timestamps (or observations when no
+  availability column is configured). Event-driven backtests also apply
+  the simulated decision-time cutoff; live reads apply the current time.
+- History limits are checked before fetching or reading cached data.
+  Backtest registration also validates the strategy's warm-up start, so an
+  unsupported range produces the history-limit error, not "No data provider
+  found". Validation errors propagate out of backtest preparation.
+- Gap detection checks observation timestamps, excludes intervals that have
+  not finished, and never fills or estimates values. Strict checks respect
+  the simulated decision time. They do not model an additional publication
+  delay for an absent observation.
+- Without these settings, existing HTTP sources retain their previous
+  behavior.
+
+### Example: Historical Stock Prices with a 90-Day Limit
+
+Suppose a stock API serves daily closing prices for the last **90 UTC
+calendar days**, including today. The endpoint below is illustrative:
+replace it and the API key with your own. A response might look like this:
+
+```json
+{
+  "symbol": "ACME",
+  "data": {
+    "bars": [
+      {"session": "2026-12-08", "close": "102.50", "published_at": "2026-12-08T21:05:00Z"},
+      {"session": "2026-12-09", "close": "103.20", "published_at": "2026-12-09T21:05:00Z"}
+    ]
+  }
+}
+```
+
+`pre_process` flattens the nested response into JSON records with stable
+column names. The JSON provider loads those records into Polars and parses
+`date`; `post_process` converts numeric strings and publication timestamps
+to typed columns.
+
+```python
+import json
+import os
+from datetime import datetime, timedelta, timezone
+
+import polars as pl
+from investing_algorithm_framework import DataSource, JSONURLDataProvider
+from investing_algorithm_framework.domain.exceptions import (
+    DataProviderValidationError,
+)
+
+
+def normalize_response(text):
+    bars = json.loads(text)["data"]["bars"]
+    return json.dumps([
+        {
+            "date": bar["session"],
+            "close": bar["close"],
+            "available_at": bar["published_at"],
+        }
+        for bar in bars
+    ])
+
+
+def normalize_types(frame):
+    return frame.with_columns(
+        pl.col("close").cast(pl.Float64),
+        pl.col("available_at").str.to_datetime(time_zone="UTC"),
+    )
+
+
+stock_history = DataSource.from_json_url(
+    identifier="acme_daily_close",
+    url="https://market-data.example.com/v1/stocks/ACME/bars?days=90",
+    headers={"Authorization": f"Bearer {os.environ['STOCK_DATA_API_KEY']}"},
+    cache=True,
+    refresh_interval="1h",
+    pre_process=normalize_response,
+    date_column="date",
+    date_format="%Y-%m-%d",
+    post_process=normalize_types,
+    availability_column="available_at",
+    max_history_days=90,
+    expected_interval=timedelta(days=1),
+    missing_data_policy="report",
+)
+```
+
+The normalized Polars DataFrame looks like this:
+
+| `date` (`Datetime`, UTC) | `close` (`Float64`) | `available_at` (`Datetime`, UTC) |
+| --- | ---: | --- |
+| 2026-12-08 00:00 | 102.50 | 2026-12-08 21:05 |
+| 2026-12-09 00:00 | 103.20 | 2026-12-09 21:05 |
+
+Add `stock_history` to a strategy's `data_sources` to select the built-in
+JSON provider automatically. This is a custom closing-price series, not
+an OHLCV execution feed. To try the provider directly:
+
+```python
+provider = JSONURLDataProvider().copy(stock_history)
+today = datetime.now(timezone.utc).replace(
+    hour=0, minute=0, second=0, microsecond=0,
+)
+start = today - timedelta(days=7)
+
+# Reject an unsupported date range before fetching.
+try:
+    provider.prepare_backtest_data(today - timedelta(days=120), today)
+except DataProviderValidationError as exc:
+    print(exc)  # HTTP data history covers the last 90 days (...).
+
+provider.prepare_backtest_data(start, today)
+
+# At the simulated decision time, only already-published prices appear.
+print(provider.get_backtest_data(
+    backtest_start_date=start,
+    backtest_index_date=today - timedelta(hours=12),
+))
+
+# Full-range reads retain available_at for joins against decision times.
+print(provider.get_backtest_data(
+    backtest_start_date=start,
+    backtest_end_date=today,
+))
+
+# Reports missing completed UTC days without filling them.
+print(provider.get_missing_data_dates(start, today))
+```
+
+- **Fetch and cache:** `headers` authenticates the GET request. The URL's
+  `days` parameter requests the history; `max_history_days` enforces the
+  advertised limit independently. `cache` and `refresh_interval` control
+  reuse and hourly refresh for live reads. Backtests reuse the snapshot
+  loaded during preparation.
+- **Publication timing:** The Dec 9 close is hidden at noon UTC on Dec 9
+  and visible from 21:05 UTC. Vectorized strategies must join on
+  `available_at`, not `date`, to avoid seeing later publications early.
+- **Missing observations:** This daily cadence checks calendar days, not
+  exchange sessions. Weekends and holidays can appear in the report.
+  Use `"raise"` only when all completed intervals in the requested range
+  are expected to contain observations. Out-of-window requests raise
+  regardless of the missing-data policy.
+
+#### Custom availability rules
+
+For a fixed archive or a source with symbol-specific limits, pass
+`validate_window=validate_archive_window` to `DataSource.from_json_url()`,
+`from_csv_url()`, or `from_parquet_url()`. For example:
+
+```python
+def validate_archive_window(start_date, end_date):
+    first = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    last = datetime(2026, 12, 31, 23, 59, 59, 999999, tzinfo=timezone.utc)
+    for bound in (start_date, end_date):
+        if bound is not None and not first <= bound <= last:
+            raise DataProviderValidationError(
+                f"Requested {bound.isoformat()}; archive only covers 2026 UTC."
+            )
+```
+
+The callback receives two UTC-aware `datetime` values for a range, or the
+same value twice for a single decision time. A missing bound is `None`.
+Requests with no dates skip the callback. If both a range and a decision
+time are supplied, they are checked separately. Backtest registration
+checks the range including warm-up before the run starts. Dated reads also
+validate before using the network or cache, so keep the callback lightweight.
+
+Use the callback instead of `max_history_days` for an archive without a
+rolling limit, or alongside it for an additional constraint. It validates
+the request, not the returned rows; it does not change normalization or
+slicing.
 
 ## Creating a Custom OHLCV Data Provider
 
@@ -210,7 +426,7 @@ Called during `has_data()` to validate whether the provider supports the request
 def _storage_file_suffix(self) -> str:
 ```
 
-Returns the suffix used for cached CSV file names. Defaults to `market_name.lower()`. Override if you need a different naming convention (e.g. `"alpha_vantage"` instead of `"alpha_vantage"`).
+Returns the suffix used for cached CSV file names. Defaults to `market_name.lower()`. Override if you need a different naming convention.
 
 ### Inherited Methods (no override needed)
 

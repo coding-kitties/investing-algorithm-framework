@@ -46,11 +46,9 @@ def _regenerate_summary(
     """
     if not runs:
         return None
-    per_run_metrics = [
-        br.backtest_metrics for br in runs
-        if br.backtest_metrics is not None
-    ]
-    if not per_run_metrics:
+    # Keep runs without metrics so coverage ids index ``runs``.
+    per_run_metrics = [br.backtest_metrics for br in runs]
+    if all(metrics is None for metrics in per_run_metrics):
         return None
     return generate_backtest_summary_metrics(per_run_metrics)
 

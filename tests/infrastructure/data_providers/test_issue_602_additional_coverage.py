@@ -50,8 +50,8 @@ def _make_data(rows: int = 400) -> pl.DataFrame:
 
 
 class _SyntheticOHLCVProvider(OHLCVDataProviderBase):
-    """A non-CCXT OHLCV provider (same base class as Yahoo/Polygon/
-    AlphaVantage) that serves in-memory synthetic data instead of
+    """A non-CCXT OHLCV provider (same base class as Yahoo)
+    that serves in-memory synthetic data instead of
     calling a real API -- reproduces the issue's provider category
     without a network dependency."""
 

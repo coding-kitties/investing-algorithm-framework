@@ -158,6 +158,95 @@ class Test(TestCase):
         self.assertIsNotNone(rehydrated.high_water_mark_datetime)
         self.assertIsNotNone(rehydrated.low_water_mark_datetime)
 
+    def test_open_short_trade_unrealized_pnl(self):
+        short_winning = Trade(
+            id=1,
+            orders=[],
+            target_symbol="BTC",
+            trading_symbol="EUR",
+            amount=2.0,
+            available_amount=2.0,
+            filled_amount=2.0,
+            remaining=0.0,
+            open_price=100.0,
+            opened_at=datetime(2024, 1, 1),
+            closed_at=None,
+            status="OPEN",
+            cost=200.0,
+            last_reported_price=80.0,
+            is_short=True,
+        )
+        self.assertAlmostEqual(short_winning.net_gain_absolute, 40.0)
+        self.assertAlmostEqual(short_winning.net_gain_percentage, 20.0)
+        self.assertAlmostEqual(short_winning.change, 40.0)
+        self.assertAlmostEqual(short_winning.percentage_change, 20.0)
+
+        short_losing = Trade(
+            id=2,
+            orders=[],
+            target_symbol="BTC",
+            trading_symbol="EUR",
+            amount=2.0,
+            available_amount=2.0,
+            filled_amount=2.0,
+            remaining=0.0,
+            open_price=100.0,
+            opened_at=datetime(2024, 1, 1),
+            closed_at=None,
+            status="OPEN",
+            cost=200.0,
+            last_reported_price=125.0,
+            is_short=True,
+        )
+        self.assertAlmostEqual(short_losing.net_gain_absolute, -50.0)
+        self.assertAlmostEqual(short_losing.net_gain_percentage, -25.0)
+        self.assertAlmostEqual(short_losing.change, -50.0)
+        self.assertAlmostEqual(short_losing.percentage_change, -25.0)
+
+        short_partial = Trade(
+            id=3,
+            orders=[],
+            target_symbol="BTC",
+            trading_symbol="EUR",
+            amount=2.0,
+            available_amount=1.0,
+            filled_amount=2.0,
+            remaining=0.0,
+            open_price=100.0,
+            opened_at=datetime(2024, 1, 1),
+            closed_at=None,
+            status="OPEN",
+            cost=200.0,
+            net_gain=20.0,
+            last_reported_price=70.0,
+            is_short=True,
+        )
+        self.assertAlmostEqual(short_partial.net_gain_absolute, 50.0)
+        self.assertAlmostEqual(short_partial.net_gain_percentage, 25.0)
+        self.assertAlmostEqual(short_partial.percentage_change, 50.0)
+
+        long_trade = Trade(
+            id=4,
+            orders=[],
+            target_symbol="BTC",
+            trading_symbol="EUR",
+            amount=2.0,
+            available_amount=2.0,
+            filled_amount=2.0,
+            remaining=0.0,
+            open_price=100.0,
+            opened_at=datetime(2024, 1, 1),
+            closed_at=None,
+            status="OPEN",
+            cost=200.0,
+            last_reported_price=80.0,
+            is_short=False,
+        )
+        self.assertAlmostEqual(long_trade.net_gain_absolute, -40.0)
+        self.assertAlmostEqual(long_trade.net_gain_percentage, -20.0)
+        self.assertAlmostEqual(long_trade.change, -40.0)
+        self.assertAlmostEqual(long_trade.percentage_change, -20.0)
+
     # def test_stop_loss_manual_with_dataframe(self):
     #     """
     #     Test for checking if stoplos function works on trade. The test uses

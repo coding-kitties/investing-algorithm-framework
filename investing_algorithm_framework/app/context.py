@@ -2991,7 +2991,7 @@ class Context:
         # dict and the on-disk cache filename stay in lockstep — see
         # ``url_cache_key`` for rationale.
         from investing_algorithm_framework.infrastructure \
-            .data_providers.base_url import url_cache_key
+            .data_providers.http import url_cache_key
         return url_cache_key(url, headers)
 
     def fetch_csv(

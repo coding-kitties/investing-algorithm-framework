@@ -253,8 +253,9 @@ class Trade(BaseModel):
             amount = self.amount - self.remaining
 
         cost = amount * self.open_price
-        gain = (amount * self.last_reported_price) - cost
-        return gain
+        if getattr(self, "is_short", False):
+            return cost - (amount * self.last_reported_price)
+        return (amount * self.last_reported_price) - cost
 
     @property
     def net_gain_absolute(self):
@@ -265,10 +266,12 @@ class Trade(BaseModel):
             gain = 0
 
             if self.last_reported_price is not None:
-                gain = (
-                    self.available_amount *
-                    (self.last_reported_price - self.open_price)
+                price_diff = (
+                    self.open_price - self.last_reported_price
+                    if getattr(self, "is_short", False)
+                    else self.last_reported_price - self.open_price
                 )
+                gain = self.available_amount * price_diff
 
             gain += self.net_gain
             return gain
@@ -285,10 +288,12 @@ class Trade(BaseModel):
             gain = 0
 
             if self.last_reported_price is not None:
-                gain = (
-                    self.available_amount *
-                    (self.last_reported_price - self.open_price)
+                price_diff = (
+                    self.open_price - self.last_reported_price
+                    if getattr(self, "is_short", False)
+                    else self.last_reported_price - self.open_price
                 )
+                gain = self.available_amount * price_diff
 
             gain += self.net_gain
 
@@ -309,7 +314,10 @@ class Trade(BaseModel):
             return 0
 
         cost = self.available_amount * self.open_price
-        gain = (self.available_amount * self.last_reported_price) - cost
+        if getattr(self, "is_short", False):
+            gain = cost - (self.available_amount * self.last_reported_price)
+        else:
+            gain = (self.available_amount * self.last_reported_price) - cost
         gain += self.net_gain
 
         if cost != 0:
