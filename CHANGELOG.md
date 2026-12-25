@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Profit factor, gross profit and loss, and best and worst trade now use
+  only realized P&L from closed trades. Open positions no longer affect
+  these metrics.
 - Event backtest strategy reads return only completed OHLCV candles for
   each source's timeframe and no longer select a future cached window. (#666)
 - Vector strategy OHLCV inputs are timestamped at candle close, and vector

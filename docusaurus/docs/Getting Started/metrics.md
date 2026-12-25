@@ -89,14 +89,14 @@ below cover all current fields and derived identity properties.
 | `total_net_gain`, `total_net_gain_percentage` | Net change in portfolio value. |
 | `total_growth`, `total_growth_percentage` | Legacy aliases for total net gain. |
 | `total_loss`, `total_loss_percentage` | Gross loss magnitude and its share of starting capital. |
-| `gross_profit`, `gross_loss` | Sum of winning and losing trade P&L. |
+| `gross_profit`, `gross_loss` | Sum of realized gains and loss magnitudes from closed trades, respectively. |
 | `cumulative_return`, `cagr` | Total compounded return and annualized growth. |
 | `annual_volatility` | Annualized variability of periodic returns. |
 | `sharpe_ratio` | Excess return relative to total volatility. |
 | `sortino_ratio` | Excess return relative to downside volatility. |
 | `calmar_ratio` | CAGR relative to maximum drawdown. |
 | `omega_ratio` | Probability-weighted gains relative to losses. |
-| `profit_factor` | Gross profit divided by gross loss magnitude. |
+| `profit_factor` | Gross profit divided by gross loss magnitude, using only closed trades. |
 | `ulcer_index` | Depth and duration of percentage drawdowns. |
 | `var_95`, `cvar_95` | Value at Risk and average loss beyond VaR at 95% confidence. |
 
@@ -128,7 +128,7 @@ account-value reporting.
 | `number_of_winning_long_trades`, `number_of_losing_long_trades`, `long_win_rate` | Long-side outcomes. |
 | `number_of_short_trades`, `number_of_short_trades_closed` | Short trades opened and closed. |
 | `number_of_winning_short_trades`, `number_of_losing_short_trades`, `short_win_rate` | Short-side outcomes. |
-| `best_trade`, `worst_trade` | Full trade objects for the strongest and weakest outcomes. |
+| `best_trade`, `worst_trade` | Closed trades with the highest and lowest realized net gain. |
 
 ### Trade returns, timing, and streaks
 
