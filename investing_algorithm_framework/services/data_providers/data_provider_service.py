@@ -16,6 +16,16 @@ logger = logging.getLogger("investing_algorithm_framework")
 
 
 def _copy_provider(provider: DataProvider, source: DataSource) -> DataProvider:
+    """
+    Copy a data provider and apply the source's validator if available.
+
+    Args:
+        provider (DataProvider): The data provider to copy.
+        source (DataSource): The data source containing the validation window.
+
+    Returns:
+        DataProvider: The copied provider with its window validator set.
+    """
     copied = provider.copy(source)
     if isinstance(copied, DataProvider):
         if source.validate_window is not None:
@@ -28,6 +38,17 @@ def _copy_provider(provider: DataProvider, source: DataSource) -> DataProvider:
 
 
 def _validate_backtest_window(provider, source, date_range):
+    """
+    Validate the backtest window for a given provider and data source.
+
+    Args:
+        provider (DataProvider): The data provider to validate.
+        source (DataSource): The data source containing the validation window.
+        date_range (BacktestDateRange): The date range for the backtest.
+
+    Returns:
+        None
+    """
     validate = getattr(provider, "validate_date_range", None)
     if validate is not None:
         validate(
@@ -39,6 +60,18 @@ def _validate_backtest_window(provider, source, date_range):
 def _validate_provider_read(
     provider, date=None, start_date=None, end_date=None,
 ):
+    """
+    Validate the read window for a given provider.
+
+    Args:
+        provider (DataProvider): The data provider to validate.
+        date (datetime, optional): The specific date to validate.
+        start_date (datetime, optional): Start of the range to validate.
+        end_date (datetime, optional): The end date of the range to validate.
+
+    Returns:
+        None
+    """
     if isinstance(provider, DataProvider) \
             and not provider.validates_read_windows:
         provider.validate_request_window(date, start_date, end_date)
@@ -56,6 +89,12 @@ class DataProviderIndex:
         data_providers (List[DataProvider]): List of data providers
         data_providers_lookup (dict): Dictionary to store the lookup
             for order executors based on market.
+        ohlcv_data_providers_no_market (dict): OHLCV providers indexed without
+            a market key.
+        ohlcv_data_providers_with_timeframe (dict): OHLCV providers indexed
+            by symbol, market, and timeframe.
+        ticker_data_providers (dict): Lookup for ticker data providers.
+        ohlcv_data_providers (dict): Dictionary to store OHLCV data providers.
     """
     def __init__(self, data_providers=None):
         # Mutable default avoided: a `[]` default would be created once
