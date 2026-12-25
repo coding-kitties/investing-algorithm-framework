@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtest charts and tables</title>
+<style>
+body { margin: 0; font: 15px system-ui, sans-serif; color: #172554; background: #f1f5f9; }
+header, main { padding: 20px; }
+h1 { margin: 0 0 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-top: 20px; }
+label { display: grid; gap: 6px; }
+select, button { font: inherit; max-width: 90vw; padding: 8px; }
+select[multiple] { min-width: 230px; }
+iframe { border: 0; width: 100%; height: 730px; background: white; }
+#status { padding: 12px 0; }
+.note { max-width: 1000px; color: #475569; }
+</style>
+</head>
+<body>
+<header>
+<h1>Backtest charts and tables</h1>
+<p class="note">Offline Finterion 1.8 gallery. Default data is illustrative and not a backtest of a trading strategy.
+Select strategies to filter related views. Legend visibility only hides a line; it does not change this selection.
+Position allocation and exposure use recorded cost; contribution is realized net gain.</p>
+<div class="controls">
+<label>Strategies (multi-select)<select id="strategies" multiple size="3"></select></label>
+<button id="all" type="button">Select all</button>
+<label>Chart or table<select id="view"></select></label>
+<label>Single-run drill-down<select id="run"></select></label>
+<label><span>Trading and run tables</span><span><input id="detail" type="checkbox"> Only the drill-down run</span></label>
+<label>Table sort column<select id="sort"><option value="">Original order</option></select></label>
+<label><span>Table sort direction</span><span><input id="descending" type="checkbox"> Descending</span></label>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+</header>
+<main><iframe id="renderer" title="Selected backtest chart or table" sandbox="allow-scripts" allow="fullscreen" allowfullscreen></iframe></main>
+<script>
+"use strict";
+const data = /*__GALLERY_DATA__*/ null;
+const strategies = document.getElementById("strategies");
+const view = document.getElementById("view");
+const run = document.getElementById("run");
+const detail = document.getElementById("detail");
+const sort = document.getElementById("sort");
+const descending = document.getElementById("descending");
+const frame = document.getElementById("renderer");
+const status = document.getElementById("status");
+for (const name of data.strategies) strategies.add(new Option(name, name, true, true));
+for (const name of new Set(data.views.map(entry => entry.name))) view.add(new Option(name, name));
+const selected = () => new Set(Array.from(strategies.selectedOptions, option => option.value));
+function updateRuns() {
+  const previous = run.value;
+  run.replaceChildren();
+  for (const item of data.runs) if (selected().has(item.strategy)) run.add(new Option(item.label, item.label));
+  if (Array.from(run.options).some(option => option.value === previous)) run.value = previous;
+}
+function filterSpec(entry) {
+  const spec = structuredClone(entry.spec);
+  const keep = entry.owners.map(owner => selected().has(owner) || owner === "__benchmark__");
+  if (entry.mode === "table") {
+    const strategyColumn = spec.columns.indexOf("Strategy");
+    const windowColumn = spec.columns.indexOf("Window");
+    let sourceRows = [];
+    spec.rows.forEach((row, index) => {
+      if ((selected().has(row[strategyColumn]) || row[strategyColumn] === "Benchmark") &&
+          (!detail.checked || windowColumn < 0 || row[windowColumn] === run.value)) sourceRows.push(index);
+    });
+    const column = spec.columns.indexOf(sort.value);
+    if (column >= 0) {
+      const missing = value => value === null || value === "Unavailable";
+      sourceRows = sourceRows.sort((left, right) => {
+        const a = spec.rows[left][column], b = spec.rows[right][column];
+        if (missing(a) || missing(b)) return Number(missing(a)) - Number(missing(b));
+        const compare = typeof a === "number" && typeof b === "number" ? a - b :
+          String(a).localeCompare(String(b), undefined, {numeric: true});
+        return descending.checked ? -compare : compare;
+      });
+    }
+    spec.rows = sourceRows.map(index => spec.rows[index]);
+    spec.annotations = (spec.annotations || []).filter(note => sourceRows.includes(note.row))
+      .map(note => ({...note, row: sourceRows.indexOf(note.row)}));
+  } else if (entry.mode === "lines") {
+    for (const panel of spec.panels) {
+      const curves = [panel.indicator, ...(panel.overlays || [])].filter((curve, index) => keep[index]);
+      const original = panel.indicator;
+      panel.indicator = {...original, ...curves[0]};
+      panel.overlays = curves.slice(1).map(curve => {
+        const result = {...curve};
+        delete result.yRange;
+        return result;
+      });
+      let minimum = Infinity, maximum = -Infinity;
+      for (const curve of curves) for (const value of spec.data.columns[curve.values.column]) {
+        if (value !== null && Number.isFinite(value)) {
+          minimum = Math.min(minimum, value);
+          maximum = Math.max(maximum, value);
+        }
+      }
+      if (Number.isFinite(minimum)) {
+        const pad = Math.max(maximum - minimum, Math.abs(minimum), Math.abs(maximum), 1) * .02;
+        panel.indicator.yRange = [minimum - pad, maximum + pad];
+      }
+    }
+  } else if (entry.mode === "panels") {
+    spec.panels = spec.panels.filter((panel, index) => keep[index]);
+  } else if (entry.mode === "categories") {
+    const panel = spec.panels[0];
+    panel.categories = panel.categories.filter((value, index) => keep[index]);
+    panel.values = panel.values.filter((value, index) => keep[index]);
+  } else if (entry.mode === "correlation") {
+    const panel = spec.panels[0];
+    panel.rows = panel.rows.filter((value, index) => keep[index]);
+    panel.cols = panel.cols.filter((value, index) => keep[index]);
+    panel.values = panel.values.filter((value, index) => keep[index])
+      .map(row => row.filter((value, index) => keep[index]));
+  }
+  return spec;
+}
+function render() {
+  frame.hidden = true;
+  if (!selected().size) {
+    status.textContent = "Select at least one strategy.";
+    frame.removeAttribute("srcdoc");
+    return;
+  }
+  const entries = data.views.filter(entry => entry.name === view.value);
+  const entry = entries.find(entry => entry.mode !== "single" || entry.run === run.value);
+  if (!entry || entry.error) {
+    status.textContent = "Unavailable: " + (entry ? entry.error : "no matching run");
+    frame.removeAttribute("srcdoc");
+    return;
+  }
+  const columns = entry.mode === "table" ? entry.spec.columns : [];
+  if (sort.dataset.view !== view.value) {
+    sort.replaceChildren(new Option("Original order", ""));
+    for (const column of columns) sort.add(new Option(column, column));
+    sort.dataset.view = view.value;
+  }
+  sort.disabled = entry.mode !== "table";
+  descending.disabled = entry.mode !== "table";
+  const placeholder = "/*__FINTERION_SPEC_JSON__*/ null";
+  if (!data.renderer.includes(placeholder)) throw new Error("Offline renderer has no spec placeholder.");
+  const spec = filterSpec(entry);
+  const literal = JSON.stringify(JSON.stringify(spec)).replaceAll("<", "\\u003c");
+  frame.srcdoc = data.renderer.replace(placeholder, "JSON.parse(" + literal + ")");
+  frame.hidden = false;
+  status.textContent = selected().size + " selected strategies. " +
+    (entry.mode === "single" ? "Detail: " + run.value : "Shared strategy selection applied.");
+}
+strategies.addEventListener("change", () => { updateRuns(); render(); });
+document.getElementById("all").addEventListener("click", () => {
+  for (const option of strategies.options) option.selected = true;
+  updateRuns(); render();
+});
+for (const control of [view, run, detail, sort, descending]) control.addEventListener("change", render);
+updateRuns();
+render();
+</script>
+</body>
+</html>
