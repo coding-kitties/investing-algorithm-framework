@@ -2,7 +2,7 @@ import logging
 import pandas as pd
 import polars as pl
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Tuple, Optional, Dict, Any
 
 from investing_algorithm_framework.domain import DataProvider, \
@@ -16,6 +16,16 @@ logger = logging.getLogger("investing_algorithm_framework")
 
 
 def _copy_provider(provider: DataProvider, source: DataSource) -> DataProvider:
+    """
+    Copy a data provider and apply the source's validator if available.
+
+    Args:
+        provider (DataProvider): The data provider to copy.
+        source (DataSource): The data source containing the validation window.
+
+    Returns:
+        DataProvider: The copied provider with its window validator set.
+    """
     copied = provider.copy(source)
     if isinstance(copied, DataProvider):
         if source.validate_window is not None:
@@ -28,6 +38,17 @@ def _copy_provider(provider: DataProvider, source: DataSource) -> DataProvider:
 
 
 def _validate_backtest_window(provider, source, date_range):
+    """
+    Validate the backtest window for a given provider and data source.
+
+    Args:
+        provider (DataProvider): The data provider to validate.
+        source (DataSource): The data source containing the validation window.
+        date_range (BacktestDateRange): The date range for the backtest.
+
+    Returns:
+        None
+    """
     validate = getattr(provider, "validate_date_range", None)
     if validate is not None:
         validate(
@@ -39,6 +60,18 @@ def _validate_backtest_window(provider, source, date_range):
 def _validate_provider_read(
     provider, date=None, start_date=None, end_date=None,
 ):
+    """
+    Validate the read window for a given provider.
+
+    Args:
+        provider (DataProvider): The data provider to validate.
+        date (datetime, optional): The specific date to validate.
+        start_date (datetime, optional): Start of the range to validate.
+        end_date (datetime, optional): The end date of the range to validate.
+
+    Returns:
+        None
+    """
     if isinstance(provider, DataProvider) \
             and not provider.validates_read_windows:
         provider.validate_request_window(date, start_date, end_date)
@@ -56,6 +89,12 @@ class DataProviderIndex:
         data_providers (List[DataProvider]): List of data providers
         data_providers_lookup (dict): Dictionary to store the lookup
             for order executors based on market.
+        ohlcv_data_providers_no_market (dict): OHLCV providers indexed without
+            a market key.
+        ohlcv_data_providers_with_timeframe (dict): OHLCV providers indexed
+            by symbol, market, and timeframe.
+        ticker_data_providers (dict): Lookup for ticker data providers.
+        ohlcv_data_providers (dict): Dictionary to store OHLCV data providers.
     """
     def __init__(self, data_providers=None):
         # Mutable default avoided: a `[]` default would be created once
@@ -839,6 +878,8 @@ class DataProviderService:
         """
         Function to get backtest data from the data provider.
 
+        Timestamped OHLCV reads only include candles closed by that time.
+
         Args:
             data_source (DataSource): The data source specification that
                 matches a data provider.
@@ -857,12 +898,62 @@ class DataProviderService:
         _validate_provider_read(
             data_provider, backtest_index_date, start_date, end_date
         )
+        if backtest_index_date is not None and \
+                DataType.OHLCV.equals(data_source.data_type):
+            time_frame = data_source.time_frame or getattr(
+                data_provider, "time_frame", None
+            )
+            if time_frame is not None:
+                cutoff = backtest_index_date - timedelta(
+                    minutes=TimeFrame.from_value(time_frame).amount_of_minutes
+                )
+                if end_date is not None:
+                    cutoff = min(cutoff, end_date)
+                return self._get_closed_backtest_candles(
+                    data_provider, data_source, start_date, cutoff
+                )
+
         return data_provider.get_backtest_data(
             backtest_index_date=backtest_index_date,
             backtest_start_date=start_date,
             backtest_end_date=end_date,
             data_source=data_source
         )
+
+    @staticmethod
+    def _get_closed_backtest_candles(provider, source, start_date, cutoff):
+        data = getattr(provider, "data", None)
+        prepared = (
+            isinstance(data, pl.DataFrame) and "Datetime" in data.columns
+        )
+        if not prepared:
+            data = provider.get_backtest_data(
+                backtest_index_date=None,
+                backtest_start_date=start_date,
+                backtest_end_date=cutoff,
+                data_source=source,
+            )
+
+        if isinstance(data, pl.DataFrame):
+            dates = pl.col("Datetime")
+            visible = dates <= cutoff
+            if start_date is not None:
+                visible &= dates >= start_date
+            data = data.filter(visible)
+        elif isinstance(data, pd.DataFrame):
+            dates = data.get("Datetime", data.index)
+            visible = dates <= cutoff
+            if start_date is not None:
+                visible &= dates >= start_date
+            data = data.loc[visible]
+        else:
+            return data
+
+        if source.warmup_window:
+            data = data.tail(source.warmup_window)
+        if prepared and getattr(provider, "pandas", False):
+            return convert_polars_to_pandas(data)
+        return data
 
     def get_vectorized_backtest_data(
         self,

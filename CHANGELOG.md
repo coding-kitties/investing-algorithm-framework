@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Profit factor, gross profit and loss, and best and worst trade now use
+  only realized P&L from closed trades. Open positions no longer affect
+  these metrics.
+- Event backtest strategy reads return only completed OHLCV candles for
+  each source's timeframe and no longer select a future cached window. (#666)
+- Vector strategy OHLCV inputs are timestamped at candle close, and vector
+  execution no longer uses the closing price of a candle still in progress.
+- Event backtests apply the fees and slippage configured through
+  `add_market(...)`, `TradingCost` and `ExecutionConfig`. The blotter that is
+  created by default filled every order at zero cost and hid them. A blotter
+  set with `app.set_blotter(...)` still uses its own models.
+
 ## [9.1.1] - 2026-12-03
 
 ### Fixed
