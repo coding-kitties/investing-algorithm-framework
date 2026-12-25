@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Event backtests apply the fees and slippage configured through
+  `add_market(...)`, `TradingCost` and `ExecutionConfig`. The blotter that is
+  created by default filled every order at zero cost and hid them. A blotter
+  set with `app.set_blotter(...)` still uses its own models.
+
 ## [9.1.0] - 2026-11-28
 
 ### Added

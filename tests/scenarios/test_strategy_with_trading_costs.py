@@ -1,6 +1,6 @@
 """
 Tests for TradingCost — verifies fees and slippage are correctly
-applied in the vector backtest engine.
+applied in the vector and event backtest engines.
 
 Uses the same compact CSV as the scaling rule tests
 (OHLCV_BTC-EUR_BITVAVO_2h_SCALING_FAST.csv).
@@ -26,6 +26,7 @@ from investing_algorithm_framework import (
     RESOURCE_DIRECTORY, CSVOHLCVDataProvider, TradingCost,
     Schedule, SignalSide, signal_series_from_column,
     Study, Universe, BacktestWindow, BacktestEngine, ExecutionConfig,
+    Signal, SimulationBlotter, PercentageCommission, PercentageSlippage,
 )
 
 
@@ -132,16 +133,36 @@ class SlippageOnlyStrategy(TradingStrategy):
         )
 
 
+# ── Same signals for the event engine ──────────────────────────────
+class EventStrategy(TradingStrategy):
+    schedule = Schedule.every(2, TimeUnit.HOUR)
+    symbols = ["BTC"]
+    data_sources = [_make_data_source()]
+    position_sizes = [
+        PositionSize(symbol="BTC", percentage_of_portfolio=20.0),
+    ]
+
+    def generate_signals(self, context, data):
+        close = data["BTC_EUR_OHLCV"]["Close"].iloc[-1]
+        if close == 110:
+            yield Signal(symbol="BTC", side=SignalSide.OPEN_LONG)
+        elif close == 90:
+            yield Signal(symbol="BTC", side=SignalSide.CLOSE_LONG)
+
+
 def _run_backtest(
-    strategy_class, fee_pct=0.0, slippage_pct=0.0, trading_costs=None
+    strategy_class, fee_pct=0.0, slippage_pct=0.0, trading_costs=None,
+    engine=BacktestEngine.VECTOR, blotter=None, app=None,
 ):
-    """Run a vector backtest and return the single closed trade.
+    """Run a backtest and return the single closed trade.
 
     ``trading_costs`` (per-symbol overrides) are configured on the
     Study's ``execution_config`` — the backtest-side replacement for
     the removed per-strategy ``trading_costs`` attribute.
     """
-    app = create_app()
+    app = app or create_app()
+    if blotter is not None:
+        app.set_blotter(blotter)
     app.add_market(
         market="BITVAVO",
         trading_symbol="EUR",
@@ -176,7 +197,7 @@ def _run_backtest(
                 start_date=START_DATE, end_date=END_DATE,
             ))
         ],
-        engines=[BacktestEngine.VECTOR],
+        engines=[engine],
         execution_config=execution_config,
     )
     backtests = app.run_backtest(study=study)
@@ -390,3 +411,74 @@ class TestTradingCostVectorBacktest(TestCase):
         tc = TradingCost(fee_percentage=0.5, fee_fixed=1.0)
         # 0.5% of 1000 + 1.0 = 6.0
         self.assertAlmostEqual(tc.get_fee(1000), 6.0)
+
+
+class TestTradingCostEventBacktest(TestCase):
+    """The event engine resolves TradingCost like the vector engine."""
+
+    def _assert_costs_applied(self, trade, fee_pct, slippage_pct):
+        # 20% of 10000 at the signal close of 110
+        amount = 2000.0 / 110.0
+        buy_fill = 110.0 * (1 + slippage_pct / 100)
+        sell_fill = 90.0 * (1 - slippage_pct / 100)
+        buy_fee = amount * buy_fill * fee_pct / 100
+        sell_fee = amount * sell_fill * fee_pct / 100
+        buy, sell = sorted(trade.orders, key=lambda o: o.order_side)
+        self.assertAlmostEqual(trade.open_price, buy_fill, places=4)
+        self.assertAlmostEqual(buy.price, buy_fill, places=4)
+        self.assertAlmostEqual(sell.price, sell_fill, places=4)
+        self.assertAlmostEqual(buy.order_fee, buy_fee, places=4)
+        self.assertAlmostEqual(sell.order_fee, sell_fee, places=4)
+        self.assertAlmostEqual(
+            trade.net_gain,
+            amount * (sell_fill - buy_fill) - buy_fee - sell_fee,
+            places=4,
+        )
+
+    def test_baseline_no_costs(self):
+        trade = _run_backtest(
+            EventStrategy, engine=BacktestEngine.EVENT_DRIVEN,
+        )
+        self._assert_costs_applied(trade, fee_pct=0, slippage_pct=0)
+
+    def test_execution_config_trading_costs(self):
+        app = create_app()
+        trade = _run_backtest(
+            EventStrategy, fee_pct=5.0, slippage_pct=5.0,
+            trading_costs=[TradingCost(
+                symbol="BTC", fee_percentage=0.1, slippage_percentage=0.5,
+            )],
+            engine=BacktestEngine.EVENT_DRIVEN, app=app,
+        )
+        # Symbol-level values are used, not the market-level 5%
+        self._assert_costs_applied(trade, fee_pct=0.1, slippage_pct=0.5)
+        # The audit trail of the default blotter shows the same fills
+        fills = {
+            t.order_side: t for t in app.get_blotter().get_transactions()
+        }
+        self.assertEqual({"BUY", "SELL"}, set(fills))
+        for order in trade.orders:
+            fill = fills[order.order_side]
+            self.assertAlmostEqual(fill.price, order.price, places=4)
+            self.assertAlmostEqual(
+                fill.commission, order.order_fee, places=4
+            )
+
+    def test_market_level_defaults(self):
+        trade = _run_backtest(
+            EventStrategy, fee_pct=0.5, slippage_pct=0.2,
+            engine=BacktestEngine.EVENT_DRIVEN,
+        )
+        self._assert_costs_applied(trade, fee_pct=0.5, slippage_pct=0.2)
+
+    def test_custom_blotter_overrides_trading_costs(self):
+        """A blotter set by the user keeps its own models."""
+        trade = _run_backtest(
+            EventStrategy, fee_pct=5.0, slippage_pct=5.0,
+            engine=BacktestEngine.EVENT_DRIVEN,
+            blotter=SimulationBlotter(
+                slippage_model=PercentageSlippage(0.01),
+                commission_model=PercentageCommission(0.002),
+            ),
+        )
+        self._assert_costs_applied(trade, fee_pct=0.2, slippage_pct=1.0)

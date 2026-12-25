@@ -3144,9 +3144,11 @@ class App:
             order_executor_lookup.reset()
 
             # Auto-set SimulationBlotter for backtesting if no
-            # custom blotter has been configured
+            # custom blotter has been configured. It has no cost models
+            # of its own, so fills keep using the configured TradingCost.
             if self._blotter is None:
                 self._blotter = SimulationBlotter()
+                self._blotter.uses_trading_costs = True
         else:
             portfolio_configuration_service = self.container \
                 .portfolio_configuration_service()
