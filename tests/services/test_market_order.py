@@ -364,6 +364,27 @@ class TestMarketOrderFill(TestBase):
         first_candle_open = self.ohlcv_df.head(1)["Open"][0]
         self.assertEqual(filled_order.price, first_candle_open)
 
+    def test_market_order_fills_on_candle_with_order_time(self):
+        """The strategy only sees completed candles, so the candle stamped
+        with the order time is the next one and its open is the fill."""
+        self.app.container.configuration_service().add_value(
+            INDEX_DATETIME, self.ohlcv_df["Datetime"][0],
+        )
+        order = self._create_pending_market_buy_order("BTC", 39000, 0.1)
+        order_service = self.app.container.order_service()
+
+        self._create_evaluator().evaluate(
+            open_trades=[],
+            open_orders=order_service.get_all(
+                {"status": OrderStatus.OPEN.value}
+            ),
+            ohlcv_data={"BTC/EUR": self.ohlcv_df.head(2)},
+        )
+
+        filled_order = order_service.get(order.id)
+        self.assertEqual(OrderStatus.CLOSED.value, filled_order.status)
+        self.assertEqual(self.ohlcv_df["Open"][0], filled_order.price)
+
     def test_market_buy_order_fills_with_slippage(self):
         """Market buy order fill price includes slippage from
         TradingCost."""
