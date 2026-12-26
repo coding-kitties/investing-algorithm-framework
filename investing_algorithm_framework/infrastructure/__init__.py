@@ -16,7 +16,7 @@ from .data_providers import CSVOHLCVDataProvider, \
     get_default_ohlcv_data_providers, CCXTOHLCVDataProvider, \
     CCXTTickerDataProvider, PandasOHLCVDataProvider, \
     OHLCVDataProviderBase, HTTPDataProvider, \
-    YahooOHLCVDataProvider
+    SoSoValueOHLCVDataProvider, YahooOHLCVDataProvider
 from .order_executors import CCXTOrderExecutor, PaperTradingOrderExecutor
 from .portfolio_providers import CCXTPortfolioProvider, \
     PaperTradingPortfolioProvider
@@ -65,5 +65,6 @@ __all__ = [
     "JSONURLDataProvider",
     "ParquetURLDataProvider",
     "YahooOHLCVDataProvider",
+    "SoSoValueOHLCVDataProvider",
     "BacktestService",
 ]
