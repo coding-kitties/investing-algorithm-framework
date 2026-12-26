@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- OHLCV-derived backtest quotes use the opening price at a candle boundary
+  instead of the unfinished candle's closing price.
 - Profit factor, gross profit and loss, and best and worst trade now use
   only realized P&L from closed trades. Open positions no longer affect
   these metrics.

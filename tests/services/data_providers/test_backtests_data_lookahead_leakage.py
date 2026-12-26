@@ -82,6 +82,33 @@ class TestBacktestCompletedOHLCVCandles(TestCase):
     def test_read_before_the_first_candle_closes_returns_empty_history(self):
         self._assert_candle_dates([], backtest_index_date=self.days[0])
 
+    def test_backtest_quote_only_knows_the_open_of_an_unfinished_bar(self):
+        day = self.days[9]
+        self.frame.loc[day] = [347, 390, 320, 380, 500]
+        for pandas in (True, False):
+            source = DataSource(
+                symbol="BTC/EUR", market="BITVAVO", data_type="ohlcv",
+                time_frame="1d", warmup_window=5, pandas=pandas,
+            )
+            service = DataProviderService()
+            service.backtest_mode = True
+            provider = PandasOHLCVDataProvider(
+                self.frame, "BTC/EUR", "1d", "BITVAVO",
+                warmup_window=5, pandas=pandas,
+            )
+            index = service.data_provider_index
+            selected = index.register_data_source_and_backtest_data_provider(
+                source, provider,
+            )
+            selected.prepare_backtest_data(day, self.days[14])
+            for date in (day, day + pd.Timedelta(hours=12)):
+                with self.subTest(pandas=pandas, date=date):
+                    quote = service.get_ticker_data("BTC/EUR", "BITVAVO", date)
+                    self.assertEqual(quote["datetime"], day)
+                    for field in ("bid", "ask", "open", "high", "low", "close"):
+                        self.assertEqual(quote[field], 347)
+                    self.assertEqual(quote["volume"], 0)
+
     def test_bulk_read_keeps_the_inclusive_date_range(self):
         days = self.days
         self._assert_candle_dates(

@@ -326,8 +326,12 @@ def vector_case(strategy, date_range, backend):
         ]
     inputs = {source.identifier: frames[source.symbol]
               for source in strategy.data_sources}
+    sources = {source.symbol: source for source in strategy.data_sources}
     provider = SimpleNamespace(
-        get_vectorized_backtest_data=lambda **kwargs: inputs,
+        data_provider_index=SimpleNamespace(
+            get_ohlcv_data_provider=sources.__getitem__,
+        ),
+        get_vectorized_backtest_data=lambda **kwargs: inputs.copy(),
         get_ohlcv_data=lambda symbol, **kwargs: frames[symbol].loc[
             date_range.start_date:date_range.end_date
         ],

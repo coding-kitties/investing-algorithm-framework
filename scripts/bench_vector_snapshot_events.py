@@ -114,15 +114,20 @@ def workload(bars, symbol_count):
             "Open": prices, "High": prices, "Low": prices,
             "Close": prices, "Volume": 1000.0,
         }, index=index)
+    strategy = CyclingStrategy(symbols)
+    sources = {source.symbol: source for source in strategy.data_sources}
     provider = SimpleNamespace(
-        get_vectorized_backtest_data=lambda **kwargs: frames,
+        data_provider_index=SimpleNamespace(
+            get_ohlcv_data_provider=sources.__getitem__,
+        ),
+        get_vectorized_backtest_data=lambda **kwargs: frames.copy(),
         get_ohlcv_data=lambda symbol, **kwargs: frames[symbol],
     )
     return vector_module.VectorBacktestService(provider), {
-        "strategy": CyclingStrategy(symbols),
+        "strategy": strategy,
         "backtest_date_range": BacktestDateRange(
             start_date=index[0].to_pydatetime(),
-            end_date=index[-1].to_pydatetime(),
+            end_date=(index[-1] + pd.Timedelta(hours=1)).to_pydatetime(),
         ),
         "portfolio_configuration": PortfolioConfiguration(
             market="BITVAVO", trading_symbol="EUR", initial_balance=10000,

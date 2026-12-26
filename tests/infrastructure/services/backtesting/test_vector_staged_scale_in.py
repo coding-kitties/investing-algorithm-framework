@@ -104,9 +104,12 @@ class TestVectorStagedScaleIn(TestCase):
         )
         arguments["execution_backend"] = backend
         arguments["dynamic_position_sizing"] = dynamic
+        # Stage offsets and deposits refer to completed hourly bars.
         index = frames[f"{symbols[0]}/EUR"].index
+        self.bar_closes = index + pd.Timedelta(hours=1)
         schedule = [
-            (index[i].to_pydatetime(), amount) for i, amount in deposits
+            (self.bar_closes[i].to_pydatetime(), amount)
+            for i, amount in deposits
         ]
         with patch.object(
             service, "_resolve_deposit_schedule", return_value=schedule,
@@ -114,9 +117,8 @@ class TestVectorStagedScaleIn(TestCase):
             return service.run(**arguments)
 
     def fills(self, run, symbol="ASSET0"):
-        start = pd.Timestamp("2025-01-01", tz="UTC")
         return [
-            int((pd.Timestamp(trade.opened_at) - start).total_seconds() / 3600)
+            self.bar_closes.get_loc(trade.opened_at)
             for trade in run.trades if trade.target_symbol == symbol
         ]
 

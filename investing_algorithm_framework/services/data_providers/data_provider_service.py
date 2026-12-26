@@ -738,18 +738,28 @@ class DataProviderService:
                         data.index.name = "Datetime"
                         data = data.reset_index()
                         data = pl.from_pandas(data)
-                    entry = data[-1]
+                    data = data.filter(pl.col("Datetime") <= date)
+                    if data.is_empty():
+                        raise OperationalException(
+                            f"No OHLCV quote for {symbol} at {date}"
+                        )
+                    entry = data.row(-1, named=True)
+                    duration = timedelta(minutes=TimeFrame.from_value(
+                        ohlcv_data_provider.time_frame
+                    ).amount_of_minutes)
+                    closed = entry["Datetime"] + duration <= date
+                    price = entry["Close"] if closed else entry["Open"]
                     return {
                         "symbol": symbol,
                         "market": market,
-                        "datetime": entry["Datetime"][0],
-                        "open": entry["Open"][0],
-                        "high": entry["High"][0],
-                        "low": entry["Low"][0],
-                        "close": entry["Close"][0],
-                        "volume": entry["Close"][0],
-                        "ask": entry["Close"][0],
-                        "bid": entry["Close"][0],
+                        "datetime": entry["Datetime"],
+                        "open": entry["Open"],
+                        "high": entry["High"] if closed else price,
+                        "low": entry["Low"] if closed else price,
+                        "close": price,
+                        "volume": entry.get("Volume") if closed else 0,
+                        "ask": price,
+                        "bid": price,
                     }
                 else:
                     data = ohlcv_data_provider.get_data(
