@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An optional SoSoValue provider loads finalized daily US stock and ETF
+  candles for backtesting. Register it explicitly to use split-adjusted bars.
+
 ### Fixed
 
 - Profit factor, gross profit and loss, and best and worst trade now use

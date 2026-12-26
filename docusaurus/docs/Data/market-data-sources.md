@@ -104,6 +104,7 @@ The framework ships with built-in data providers for multiple markets. Set the `
 |----------|-------------------|-----|
 | **Crypto trading** (live) | CCXT exchanges (`BINANCE`, `BITVAVO`, etc.) | Direct exchange connection, supports order execution |
 | **US stocks / ETFs** (research & backtesting) | `YAHOO` | Free, no API key, broad coverage |
+| **Split-adjusted US daily bars** | `SOSOVALUE` | Register the provider and set an API key |
 | **Local / offline data** | CSV or Pandas provider | Full control, no network dependency |
 
 ---
@@ -132,6 +133,43 @@ DataSource(
 **Symbol format:** Standard ticker symbols — `AAPL`, `MSFT`, `GOOGL`, `BTC-USD`, `EURUSD=X`
 
 > ⚠️ Yahoo Finance is great for research and backtesting but is not recommended for production live trading due to rate limits and data delays.
+
+---
+
+### SoSoValue — US stock and ETF daily bars
+
+Use [SoSoValue Develop](https://sosovalue.com/developer) for US daily
+backtests that adjust for share splits and retain cash dividend gaps.
+Set `SOSO_API_KEY` in your process environment before downloading data.
+Keep the key out of source files and strategy parameters.
+
+Register the provider on your existing app, then use the data source
+in your strategy. Other markets keep their default providers.
+
+```python
+from investing_algorithm_framework import DataSource, SoSoValueOHLCVDataProvider
+
+app.add_data_provider(SoSoValueOHLCVDataProvider(), priority=1)
+aapl = DataSource(
+    identifier="aapl_daily",
+    market="SOSOVALUE",
+    symbol="AAPL",
+    data_type="OHLCV",
+    time_frame="1d",
+)
+```
+
+Use a US symbol such as `AAPL` or `SPY.US` and dates within your plan.
+The [daily candles API](https://sosovalue.com/developer/docs/reference/v3-candles)
+includes both date bounds. Each page costs one request. The provider uses
+the official close, skips provisional bars and leaves missing days unfilled.
+A coverage or adjustment warning stops the download.
+
+The UTC midnight timestamp labels the exchange trading date. The closing
+price becomes available only after the session. For an open-price signal,
+use the previous completed session. Follow the
+[attribution guidelines](https://sosovalue.com/developer/legal/attribution)
+when displaying data.
 
 ---
 
