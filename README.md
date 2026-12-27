@@ -41,14 +41,17 @@ trading workflow. Define a strategy once, explore it with vector backtests,
 validate it in an event-driven simulation, inspect the results in an interactive
 dashboard, and run the same strategy in paper or live trading.
 
-> **v9.1 is now available.**
+> **v9.2.0**
+>
+> **Breaking change:** A 20% maximum drawdown is now `-0.20`, not `0.20`.
+> Review your risk filters and [upgrade notes](CHANGELOG.md#920---2026-12-27)
+> before upgrading.
 >
 > ```bash
-> pip install investing-algorithm-framework==9.1.1
+> pip install investing-algorithm-framework==9.2.0
 > ```
 >
-> See the [v9.1 changelog](CHANGELOG.md#910---2026-11-28)
-> and [v9.0 migration notes](docusaurus/blog/2026-08-02-v9.0-release.md).
+> See also the [v9.0 migration notes](docusaurus/blog/2026-08-02-v9.0-release.md).
 > This README targets **v9 and later**;
 > its APIs and examples may not work with earlier versions.
 

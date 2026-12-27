@@ -7,24 +7,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [9.2.0] - 2026-12-27
+
+### Breaking changes
+
+- **Drawdown losses are now negative.** A fall from EUR 100 to EUR 80
+  produces `max_drawdown = -0.20` and `max_drawdown_absolute = -20`.
+  Daily and time-weighted drawdowns follow the same sign convention.
+  No loss is zero, and durations remain nonnegative. (#676)
+
+  To allow at most a 20% loss, update your filters before upgrading:
+
+  ```python
+  # Before: metrics.max_drawdown <= 0.20
+  metrics.max_drawdown >= -0.20
+  ```
+
+  The old filter would now accept an 80% loss. Maximize signed drawdown
+  when optimizing: closer to zero is better. Calmar and recovery ratios
+  still divide by the loss magnitude.
+- New summaries use aggregation semantics version 1. Recalculate older runs
+  before combining them with new ones. Start a new optimizer search instead
+  of resuming an old checkpoint. If using Rust metrics, rebuild the native
+  extension from this release for the `signed-drawdown-v1` kernel.
+- Built-in Polygon and Alpha Vantage providers and their installation
+  extras were removed. Switch data sources or register a custom provider.
+  (#665)
+
 ### Added
 
+- HTTP sources for JSON, CSV and Parquet support publication timestamps,
+  history limits and missing-observation checks. Use `validate_window` to
+  reject unsupported date ranges before fetching data. (#665)
+- Multi-window summaries report per-statistic input coverage. (#661)
 - Standalone Rust-backed in-memory repositories for trades, positions,
   portfolios, position snapshots, and portfolio snapshots. Existing app and
   backtest storage defaults are unchanged.
 
 ### Changed
 
-- **Breaking:** New backtest summaries use aggregation semantics version 1.
-  Percentage and currency drawdowns are signed losses (zero or negative),
-  including daily and time-weighted drawdowns. Durations remain nonnegative.
-  Recompute historical results before comparison and start a new optimizer
-  search rather than resuming a checkpoint from the previous convention.
 - Python event backtests read open and created orders directly from resident
   storage for status-only list queries, bypassing the SQLite history index.
 
 ### Fixed
 
+- A total loss now counts as a full time-weighted drawdown, including when
+  equity stays at zero. (#672)
+- Deposits at backtest start no longer inflate returns. (#663)
+- Corrected median trade returns and excluded open trades from realized
+  average gains. (#658, #667, #673)
 - Restored framework imports on Python 3.10 and 3.11 after the in-memory
   order repository was added.
 - OHLCV-derived backtest quotes use the opening price at a candle boundary
