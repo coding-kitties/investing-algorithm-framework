@@ -42,6 +42,7 @@ from investing_algorithm_framework.services.metrics.trades import (
     get_average_trade_loss,
     get_current_average_trade_loss,
     get_median_trade_return,
+    get_current_median_trade_return,
     get_best_trade,
     get_worst_trade,
 )
@@ -767,6 +768,21 @@ class TestGetMedianTradeReturn(unittest.TestCase):
 
         # Median of [100, 200, 300] = 200
         self.assertEqual(median, 200.0)
+        self.assertAlmostEqual(percentage, 0.2)
+
+    def test_unequal_trade_costs(self):
+        """Test percentage median when trade sizes differ."""
+        trades = [
+            create_trade(net_gain_absolute=100, cost=1000),
+            create_trade(net_gain_absolute=200, cost=100),
+            create_trade(net_gain_absolute=300, cost=10000),
+        ]
+
+        median, percentage = get_median_trade_return(trades)
+
+        # Per-trade returns are 10%, 200%, and 3%, whose median is 10%.
+        self.assertEqual(median, 200.0)
+        self.assertAlmostEqual(percentage, 0.1)
 
     def test_even_number_of_trades(self):
         """Test median with even number of trades."""
@@ -803,9 +819,67 @@ class TestGetMedianTradeReturn(unittest.TestCase):
         # Should sort to [100, 200, 300], median = 200
         self.assertEqual(median, 200.0)
 
+    def test_open_trades_are_ignored(self):
+        trades = [
+            create_trade(net_gain_absolute=100, cost=1000),
+            create_trade(net_gain_absolute=300, cost=1000),
+            create_trade(status="OPEN", net_gain_absolute=-50, cost=1000),
+        ]
+
+        median, percentage = get_median_trade_return(trades)
+
+        self.assertEqual(median, 200.0)
+        self.assertAlmostEqual(percentage, 0.2)
+
+    def test_all_open_trades(self):
+        trades = [create_trade(status="OPEN", net_gain_absolute=100)]
+
+        self.assertEqual(get_median_trade_return(trades), (0.0, 0.0))
+
+
+class TestGetCurrentMedianTradeReturn(unittest.TestCase):
+
+    def test_mixed_trades(self):
+        trades = [
+            create_trade(net_gain_absolute=100, cost=1000),
+            create_trade(net_gain_absolute=300, cost=1000),
+            create_trade(status="OPEN", net_gain_absolute=-50, cost=1000),
+        ]
+
+        median, percentage = get_current_median_trade_return(trades)
+
+        self.assertEqual(median, 100.0)
+        self.assertAlmostEqual(percentage, 0.1)
+
+    def test_all_open_trades(self):
+        trades = [
+            create_trade(status="OPEN", net_gain_absolute=-50, cost=1000),
+            create_trade(status="OPEN", net_gain_absolute=150, cost=1000),
+        ]
+
+        median, percentage = get_current_median_trade_return(trades)
+
+        self.assertEqual(median, 50.0)
+        self.assertAlmostEqual(percentage, 0.05)
+
 
 class TestGetBestTrade(unittest.TestCase):
     """Tests for get_best_trade function."""
+
+    def test_trade_extrema_ignore_open_trades(self):
+        winner = create_trade(net_gain=100)
+        loser = create_trade(net_gain=-50)
+        open_winner = create_trade(
+            status="OPEN", net_gain=200, net_gain_absolute=900,
+        )
+        open_loser = create_trade(
+            status="OPEN", net_gain=-200, net_gain_absolute=-400,
+        )
+        trades = [open_winner, loser, winner, open_loser]
+        self.assertIs(get_best_trade(trades), winner)
+        self.assertIs(get_worst_trade(trades), loser)
+        self.assertIsNone(get_best_trade([open_winner]))
+        self.assertIsNone(get_worst_trade([open_loser]))
 
     def test_empty_trades(self):
         """Test with empty trade list."""
@@ -814,7 +888,7 @@ class TestGetBestTrade(unittest.TestCase):
 
     def test_single_trade(self):
         """Test with single trade."""
-        trade = create_trade(net_gain_absolute=100)
+        trade = create_trade(net_gain=100)
         trades = [trade]
 
         result = get_best_trade(trades)
@@ -823,9 +897,9 @@ class TestGetBestTrade(unittest.TestCase):
 
     def test_multiple_trades(self):
         """Test finding best trade from multiple."""
-        trade1 = create_trade(net_gain_absolute=100)
-        trade2 = create_trade(net_gain_absolute=500)  # Best
-        trade3 = create_trade(net_gain_absolute=200)
+        trade1 = create_trade(net_gain=100)
+        trade2 = create_trade(net_gain=500)  # Best
+        trade3 = create_trade(net_gain=200)
 
         trades = [trade1, trade2, trade3]
 
@@ -835,9 +909,9 @@ class TestGetBestTrade(unittest.TestCase):
 
     def test_with_negative_trades(self):
         """Test finding best trade when all are negative."""
-        trade1 = create_trade(net_gain_absolute=-100)
-        trade2 = create_trade(net_gain_absolute=-50)  # Best (least negative)
-        trade3 = create_trade(net_gain_absolute=-200)
+        trade1 = create_trade(net_gain=-100)
+        trade2 = create_trade(net_gain=-50)  # Best (least negative)
+        trade3 = create_trade(net_gain=-200)
 
         trades = [trade1, trade2, trade3]
 

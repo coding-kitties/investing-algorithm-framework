@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   explanations in Markdown, MCP metrics and HTML strategy summaries.
 - Root-level `equity_chart`, `equity_drawdown_chart`, `drawdown_chart` and
   `backtest_table` imports, including linked equity/drawdown panels.
+- Standalone Rust-backed in-memory repositories for trades, positions,
+  portfolios, position snapshots, and portfolio snapshots. Existing app and
+  backtest storage defaults are unchanged.
 
 ### Changed
 
@@ -35,6 +38,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   retaining existing `create_*` imports.
 - Pin `finterion-charts` to 1.8.0; local-source validation and the gallery do
   not require downloading a newer release.
+- **Breaking:** New backtest summaries use aggregation semantics version 1.
+  Percentage and currency drawdowns are signed losses (zero or negative),
+  including daily and time-weighted drawdowns. Durations remain nonnegative.
+  Recompute historical results before comparison and start a new optimizer
+  search rather than resuming a checkpoint from the previous convention.
+- Python event backtests read open and created orders directly from resident
+  storage for status-only list queries, bypassing the SQLite history index.
+
+### Fixed
+
+- Restored framework imports on Python 3.10 and 3.11 after the in-memory
+  order repository was added.
+- OHLCV-derived backtest quotes use the opening price at a candle boundary
+  instead of the unfinished candle's closing price.
+- SQLite portfolio snapshot queries now use the correct inclusive lower
+  timestamp bound (`created_at_gte`).
+- Profit factor, gross profit and loss, and best and worst trade now use
+  only realized P&L from closed trades. Open positions no longer affect
+  these metrics.
+- Event backtest strategy reads return only completed OHLCV candles for
+  each source's timeframe and no longer select a future cached window. (#666)
+- Vector strategy OHLCV inputs are timestamped at candle close, and vector
+  execution no longer uses the closing price of a candle still in progress.
+- Event backtests apply the fees and slippage configured through
+  `add_market(...)`, `TradingCost` and `ExecutionConfig`. The blotter that is
+  created by default filled every order at zero cost and hid them. A blotter
+  set with `app.set_blotter(...)` still uses its own models.
+
+## [9.1.1] - 2026-12-03
+
+### Fixed
+
+- Corrected unrealized P&L for open shorts and made the HTML trades table
+  show consistent net gain amounts and percentages for partially closed
+  trades. (#655)
+- Preserved rolling Sharpe values for non-midnight snapshots and labeled
+  each computed value with the day's last snapshot. (#656)
 
 ## [9.1.0] - 2026-11-28
 

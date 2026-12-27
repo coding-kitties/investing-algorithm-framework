@@ -45,6 +45,7 @@ from .trades import get_average_trade_duration, get_average_trade_size, \
     get_worst_trade, get_best_trade, get_average_trade_gain, \
     get_average_trade_loss, get_median_trade_return, \
     get_current_average_trade_gain, get_current_average_trade_return, \
+    get_current_median_trade_return, \
     get_current_average_trade_duration, get_current_average_trade_loss, \
     get_average_win_duration, get_average_loss_duration, \
     get_max_consecutive_wins, get_max_consecutive_losses
@@ -123,9 +124,7 @@ def _recalculate_one(args):
         create_backtest_metrics(run, rfr, metrics)
         for run in backtest.get_all_backtest_runs()
     ]
-    summary = generate_backtest_summary_metrics(
-        [m for m in run_metrics if m is not None]
-    )
+    summary = generate_backtest_summary_metrics(run_metrics)
     # Drop the local Backtest reference and force a collection so the
     # worker's RSS can shrink between tasks. Without this the heap can
     # grow unboundedly when one worker handles many large backtests.
@@ -663,6 +662,9 @@ def create_backtest_metrics(
             "max_mfe",
             "mfe_mae_ratio",
             "median_trade_return",
+            "median_trade_return_percentage",
+            "current_median_trade_return",
+            "current_median_trade_return_percentage",
             "number_of_trades",
             "number_of_trades_closed",
             "number_of_trades_opened",
@@ -889,6 +891,8 @@ def create_backtest_metrics(
     safe_set("percentage_negative_trades", get_negative_trades, backtest_run.trades, index=1)
     safe_set("median_trade_return", get_median_trade_return, backtest_run.trades, index=0)
     safe_set("median_trade_return_percentage", get_median_trade_return, backtest_run.trades, index=1)
+    safe_set("current_median_trade_return", get_current_median_trade_return, backtest_run.trades, index=0)
+    safe_set("current_median_trade_return_percentage", get_current_median_trade_return, backtest_run.trades, index=1)
     safe_set("number_of_trades", get_number_of_trades, backtest_run.trades)
     safe_set("number_of_trades_closed", get_number_of_closed_trades, backtest_run.trades)
     safe_set("number_of_trades_opened", get_number_of_open_trades, backtest_run.trades)

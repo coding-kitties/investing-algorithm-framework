@@ -349,13 +349,13 @@ class TestShowTradeInsights(unittest.TestCase):
 class TestBacktestTableHeadings(unittest.TestCase):
     def test_summary_defaults_use_explicit_window_metric_labels(self):
         summary = BacktestSummaryMetrics(
-            aggregation_semantics_version=2,
+            aggregation_semantics_version=1,
             aggregation_mode="independent_windows",
             capital_weighted_window_return=0.1259,
             median_window_return=0.20,
             worst_window_return=-0.10,
             best_window_return=0.30,
-            worst_window_max_drawdown=0.40,
+            worst_window_max_drawdown=-0.40,
             duration_weighted_mean_window_cagr=3.95,
             portfolio_cagr=None,
             number_of_profitable_windows=2,

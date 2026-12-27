@@ -188,8 +188,8 @@ class TestCombine(TestCase):
         self.assertAlmostEqual(summary.win_rate, (0.7 * 10 + 0.3 * 20) / 30, places=2)
 
         # Extreme metrics
-        # Drawdowns use positive magnitudes, so the largest value is worst.
-        self.assertEqual(summary.max_drawdown, 0.2)
+        # Older positive magnitudes are summarized as signed losses.
+        self.assertEqual(summary.max_drawdown, -0.2)
         self.assertEqual(summary.max_drawdown_duration, 30)  # longest
 
     def test_add_from_storage(self):

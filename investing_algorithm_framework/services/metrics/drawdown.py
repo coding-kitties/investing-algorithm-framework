@@ -66,34 +66,21 @@ def get_max_drawdown(snapshots: List[PortfolioSnapshot]) -> float:
     Max Drawdown is the maximum observed loss from a peak to a
     trough before a new peak is achieved.
 
-    It is expressed here as a positive fraction, matching
+    It is expressed here as a nonpositive fraction, matching
     :func:`get_twr_max_drawdown`.
 
     Args:
         snapshots (List[PortfolioSnapshot]): List of portfolio snapshots
 
     Returns:
-        float: The maximum drawdown as a positive fraction
-            (e.g., ``0.125`` for a 12.5% peak-to-trough decline).
+        float: The maximum drawdown as a signed fraction
+            (e.g., ``-0.125`` for a 12.5% peak-to-trough decline).
     """
-    equity_curve = get_equity_curve(snapshots)
+    return _max_drawdown(get_equity_curve(snapshots))
 
-    if not equity_curve:
-        return 0.0
 
-    peak = equity_curve[0][0]
-
-    # Handle zero or negative starting value
-    if peak <= 0:
-        # Find first positive value as the peak
-        for equity, _ in equity_curve:
-            if equity > 0:
-                peak = equity
-                break
-        else:
-            # No positive values found
-            return 0.0
-
+def _max_drawdown(equity_curve):
+    peak = 0
     max_drawdown_pct = 0.0
 
     for equity, _ in equity_curve:
@@ -106,7 +93,7 @@ def get_max_drawdown(snapshots: List[PortfolioSnapshot]) -> float:
         drawdown_pct = (equity - peak) / peak
         max_drawdown_pct = min(max_drawdown_pct, drawdown_pct)
 
-    return abs(max_drawdown_pct)
+    return max_drawdown_pct
 
 
 def get_max_daily_drawdown(snapshots: List[PortfolioSnapshot]) -> float:
@@ -120,8 +107,8 @@ def get_max_daily_drawdown(snapshots: List[PortfolioSnapshot]) -> float:
         snapshots (List[PortfolioSnapshot]): List of portfolio snapshots
 
     Returns:
-        float: The maximum single-day drawdown as a positive percentage
-            (e.g., 0.05 for a 5% single-day decline).
+        float: The worst daily return or zero if there was no loss
+            (e.g., -0.05 for a 5% single-day decline).
     """
     # Create DataFrame from snapshots
     data = [(s.created_at, s.total_value) for s in snapshots]
@@ -136,21 +123,16 @@ def get_max_daily_drawdown(snapshots: List[PortfolioSnapshot]) -> float:
     if daily_df.empty:
         return 0.0
 
-    # Filter out non-positive values
-    positive_values = daily_df[daily_df['total_value'] > 0]['total_value']
-
-    if positive_values.empty or len(positive_values) < 2:
-        return 0.0
-
-    # Compute day-over-day returns; the worst single-day decline
-    # is the most negative return (ignore positive returns)
-    daily_returns = positive_values.pct_change().dropna()
+    # Only the denominator must be positive: a fall to zero is a total loss.
+    values = daily_df['total_value']
+    previous = values.shift()
+    daily_returns = values / previous.where(previous > 0) - 1
     negative_returns = daily_returns[daily_returns < 0]
 
     if negative_returns.empty:
         return 0.0
 
-    return abs(negative_returns.min())
+    return negative_returns.min()
 
 
 def get_max_drawdown_duration(snapshots: List[PortfolioSnapshot]) -> int:
@@ -207,7 +189,7 @@ def get_max_drawdown_absolute(snapshots: List[PortfolioSnapshot]) -> float:
         snapshots (List[PortfolioSnapshot]): List of portfolio snapshots
 
     Returns:
-        float: The maximum absolute drawdown as a positive number.
+        float: The worst signed change from a peak in currency units.
     """
     equity_curve = get_equity_curve(snapshots)
     if not equity_curve:
@@ -220,10 +202,9 @@ def get_max_drawdown_absolute(snapshots: List[PortfolioSnapshot]) -> float:
         if equity > peak:
             peak = equity
 
-        drawdown = peak - equity  # Drop from peak
-        max_drawdown = max(max_drawdown, drawdown)
+        max_drawdown = min(max_drawdown, equity - peak)
 
-    return abs(max_drawdown)  # Return as positive number (e.g., €10,000)
+    return max_drawdown
 
 
 # ---------------------------------------------------------------------------
@@ -257,10 +238,7 @@ def get_twr_drawdown_series(
     max_value = None
 
     for value, timestamp in equity_curve:
-        if value <= 0:
-            drawdown_series.append((0.0, timestamp))
-            continue
-        if max_value is None or max_value <= 0:
+        if max_value is None:
             max_value = value
         max_value = max(max_value, value)
         drawdown = (value - max_value) / max_value
@@ -270,34 +248,10 @@ def get_twr_drawdown_series(
 
 
 def get_twr_max_drawdown(snapshots: List[PortfolioSnapshot]) -> float:
-    """Maximum drawdown of the TWR-growth curve, returned as a positive
-    fraction (e.g. ``0.18`` for an 18% peak-to-trough decline in alpha).
+    """Maximum drawdown of the TWR-growth curve, returned as a signed
+    fraction (e.g. ``-0.18`` for an 18% peak-to-trough decline in alpha).
     """
-    equity_curve = get_twr_equity_curve(snapshots)
-    if not equity_curve:
-        return 0.0
-
-    peak = equity_curve[0][0]
-    if peak <= 0:
-        for equity, _ in equity_curve:
-            if equity > 0:
-                peak = equity
-                break
-        else:
-            return 0.0
-
-    max_drawdown_pct = 0.0
-    for equity, _ in equity_curve:
-        if equity <= 0:
-            continue
-        if equity > peak:
-            peak = equity
-        if peak <= 0:
-            continue
-        drawdown_pct = (equity - peak) / peak
-        max_drawdown_pct = min(max_drawdown_pct, drawdown_pct)
-
-    return abs(max_drawdown_pct)
+    return _max_drawdown(get_twr_equity_curve(snapshots))
 
 
 def get_twr_max_drawdown_duration(

@@ -35,7 +35,7 @@ class OHLCVDataProviderBase(DataProvider):
 
     Subclasses only need to implement:
 
-    - `market_name` (class attribute) — e.g. "YAHOO", "ALPHA_VANTAGE"
+    - `market_name` (class attribute) — e.g. "YAHOO"
     - `timeframe_map` (class attribute) — maps framework TimeFrame
       strings to provider-specific values
     - `_download_ohlcv()` — the actual API call

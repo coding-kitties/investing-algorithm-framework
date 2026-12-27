@@ -1652,8 +1652,10 @@ class App:
         """
         if run_configuration is None:
             run_configuration = BacktestRunConfiguration()
+
         from investing_algorithm_framework.infrastructure.services \
             .backtesting.vector_resources import require_hard_memory_limit
+
         require_hard_memory_limit(run_configuration.hard_memory_limit_mb)
         show_progress = run_configuration.show_progress
         continue_on_error = run_configuration.continue_on_error
@@ -1683,6 +1685,7 @@ class App:
                 algorithms is not None,
             ) if v
         )
+
         if _modes_given > 1:
             raise OperationalException(
                 "Provide only one of strategy=, strategies=, algorithm= "
@@ -1695,6 +1698,7 @@ class App:
                     "capture_run_reports is not supported with optimization. "
                     "Capture a bounded event backtest of a selected strategy."
                 )
+
             from investing_algorithm_framework.infrastructure.services \
                 .backtesting.optimization import OptimizationCoordinator
             from investing_algorithm_framework.services.data_providers \
@@ -1706,17 +1710,20 @@ class App:
             candidate_algorithms = (
                 [algorithm] if algorithm is not None else algorithms
             )
+
             if (
                 _modes_given == 0 and optimization.strategy_factory is None
                 and self._strategies
             ):
                 candidate_strategies = list(self._strategies)
+
             data_provider_service = self.container.data_provider_service()
             existing_context = (
                 data_provider_service.prepared_market_data_context
             )
             owns_context = existing_context is None
             context = existing_context
+
             if context is None:
                 cache_budget_mb = (
                     memory_budget_mb / 2
@@ -1756,6 +1763,7 @@ class App:
                         stats.preparation_seconds,
                         stats.rolling_cache_builds,
                     )
+
                     if show_progress:
                         print(
                             "Prepared market data: "
@@ -1850,6 +1858,7 @@ class App:
                 strats.append(strategy)
             if strategies:
                 strats.extend(s for s in strategies if s is not strategy)
+
             if not strats:
                 if self._strategies:
                     strats = list(self._strategies)
@@ -1977,11 +1986,13 @@ class App:
             backtest_storage_directory = (
                 Path(self.resource_directory_path) / "backtests" / run_name
             )
+
         backtest_storage_directory = Path(
             backtest_storage_directory
         ).resolve()
         backtest_storage_directory.mkdir(parents=True, exist_ok=True)
         logger.info("Backtest results: %s", backtest_storage_directory)
+
         if show_progress:
             print(
                 f"Backtest results: {backtest_storage_directory}", flush=True,
@@ -2072,7 +2083,7 @@ class App:
             # what's on disk, and the subsequent merge-on-save could
             # introduce a spurious extra "default" study slot.
         else:
-            # ── Event-driven engine ───────────────────────────────────
+            # Event-driven engine
             first_date_range = backtest_date_ranges[0]
 
             initial_capital = study.initial_capital
@@ -3144,9 +3155,11 @@ class App:
             order_executor_lookup.reset()
 
             # Auto-set SimulationBlotter for backtesting if no
-            # custom blotter has been configured
+            # custom blotter has been configured. It has no cost models
+            # of its own, so fills keep using the configured TradingCost.
             if self._blotter is None:
                 self._blotter = SimulationBlotter()
+                self._blotter.uses_trading_costs = True
         else:
             portfolio_configuration_service = self.container \
                 .portfolio_configuration_service()

@@ -41,7 +41,7 @@ from .trades import get_negative_trades, get_positive_trades, \
     get_average_trade_loss, get_current_average_trade_loss, \
     get_current_average_trade_duration, get_current_average_trade_gain, \
     get_current_average_trade_return, get_number_of_open_trades, \
-    get_average_trade_duration
+    get_average_trade_duration, get_current_median_trade_return
 from .mean_daily_return import get_mean_daily_return, get_mean_yearly_return
 from .standard_deviation import get_daily_returns_std
 from .consistency import get_cv_consistency, get_normalized_stability, \
@@ -121,6 +121,7 @@ __all__ = [
     "get_current_average_trade_duration",
     "get_current_average_trade_gain",
     "get_current_average_trade_return",
+    "get_current_median_trade_return",
     "get_number_of_open_trades",
     "get_average_trade_duration",
     "create_backtest_metrics_for_backtest",

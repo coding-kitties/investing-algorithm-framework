@@ -20,11 +20,11 @@ class TestBacktestMonteCarloTest(unittest.TestCase):
         result = BacktestMonteCarloTest(
             real_metrics=SimpleNamespace(
                 sharpe_ratio=2.0,
-                max_drawdown=0.10,
+                max_drawdown=-0.10,
             ),
             permutated_metrics=[
-                SimpleNamespace(sharpe_ratio=1.0, max_drawdown=0.20),
-                SimpleNamespace(sharpe_ratio=2.5, max_drawdown=0.30),
+                SimpleNamespace(sharpe_ratio=1.0, max_drawdown=-0.20),
+                SimpleNamespace(sharpe_ratio=2.5, max_drawdown=-0.30),
             ],
             backtest_window=self.backtest_window,
         )

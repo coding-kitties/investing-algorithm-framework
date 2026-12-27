@@ -130,7 +130,11 @@ impl EventBroker {
             amount: allocation.amount,
             amount_pending: allocation.pending,
             open_price: lot.price,
-            close_price: (executed > 0.0).then(|| allocation.close_value / executed),
+            close_price: if executed > 0.0 {
+                Some(allocation.close_value / executed)
+            } else {
+                None
+            },
             buy_fee: allocation.entry_fee,
             sell_fee: allocation.exit_fee,
             net_gain_contribution: gross_gain - allocation.entry_fee - allocation.exit_fee,
@@ -322,7 +326,11 @@ impl EventBroker {
             available_amount: lot.remaining - lot.reserved,
             pending_amount: lot.reserved,
             open_price: lot.price,
-            close_price: (closed_amount > 0.0).then(|| close_value / closed_amount),
+            close_price: if closed_amount > 0.0 {
+                Some(close_value / closed_amount)
+            } else {
+                None
+            },
             net_gain,
             total_fees,
             status: if lot.remaining == 0.0 {

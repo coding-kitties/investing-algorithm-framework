@@ -26,28 +26,16 @@ pip install investing-algorithm-framework
 
 This installs the core framework with [CCXT](https://github.com/ccxt/ccxt) support.
 
-### Optional Data Provider Extras
+### Optional Data Provider Extra
 
-The framework supports additional data providers that can be installed as optional extras:
+The Yahoo Finance data provider can be installed as an optional extra:
 
 ```bash
 # Yahoo Finance (stocks, ETFs, indices — free, no API key)
 pip install investing-algorithm-framework[yahoo]
 
-# Alpha Vantage (stocks, forex, crypto — free API key required)
-pip install investing-algorithm-framework[alpha_vantage]
-
-# Polygon.io (US stocks, options, forex, crypto — API key required)
-pip install investing-algorithm-framework[polygon]
-
-# Install all optional data providers at once
+# Install all optional integrations at once
 pip install investing-algorithm-framework[all]
-```
-
-You can combine multiple extras:
-
-```bash
-pip install investing-algorithm-framework[yahoo,polygon]
 ```
 
 ## Deployment

@@ -1,3 +1,4 @@
+from statistics import median
 from typing import List, Tuple
 
 from investing_algorithm_framework.domain import Trade, TradeStatus, \
@@ -19,16 +20,18 @@ def summarize_trade_history(trades, requested):
         side['total'] += 1
         gain = trade.net_gain_absolute
         if gain > 0:
-            gross_profit += gain
             counts['current_winning'] += 1
-        elif gain < 0:
-            gross_loss += abs(gain)
         if 'average_trade_size' in requested:
             total_size += trade.amount * trade.open_price
         if TradeStatus.OPEN.equals(trade.status):
             counts['open'] += 1
         if not TradeStatus.CLOSED.equals(trade.status):
             continue
+        realized_gain = trade.net_gain
+        if realized_gain > 0:
+            gross_profit += realized_gain
+        elif realized_gain < 0:
+            gross_loss -= realized_gain
         counts['closed'] += 1
         side['closed'] += 1
         counts['winning'] += int(trade.net_gain > 0)
@@ -371,9 +374,10 @@ def get_current_average_trade_return(
 
 def get_average_trade_gain(trades: List[Trade]) -> Tuple[float, float]:
     """
-    Calculate the average gain from a list of trades.
+    Calculate the average gain from a list of closed trades.
 
     The average gain is calculated as the mean of all positive returns.
+    Open trades are ignored; see get_current_average_trade_gain.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -384,6 +388,7 @@ def get_average_trade_gain(trades: List[Trade]) -> Tuple[float, float]:
     if trades is None or len(trades) == 0:
         return 0.0, 0.0
 
+    trades = [t for t in trades if TradeStatus.CLOSED.equals(t.status)]
     gains = [t.net_gain_absolute for t in trades if t.net_gain_absolute > 0]
 
     if not gains:
@@ -512,7 +517,8 @@ def get_median_trade_return(trades: List[Trade]) -> Tuple[float, float]:
     """
     Calculate the median return from a list of trades.
 
-    The median return is calculated as the median of all returns.
+    The median return is calculated as the median of the returns of
+    closed trades.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -522,26 +528,37 @@ def get_median_trade_return(trades: List[Trade]) -> Tuple[float, float]:
         percentage of the median return
     """
 
+    return get_current_median_trade_return(
+        [t for t in trades or [] if TradeStatus.CLOSED.equals(t.status)]
+    )
+
+
+def get_current_median_trade_return(
+    trades: List[Trade]
+) -> Tuple[float, float]:
+    """
+    Calculate the median return (absolute PnL) and median return
+    percentage (per trade) of closed and open trades.
+
+    Args:
+        trades (List[Trade]): List of trades.
+
+    Returns:
+        Tuple[float, float]: The median return
+        percentage of the median return
+    """
     if not trades:
         return 0.0, 0.0
 
-    sorted_returns = sorted(t.net_gain_absolute for t in trades)
-    n = len(sorted_returns)
-    mid = n // 2
-
-    if n % 2 == 0:
-        median_return = (sorted_returns[mid - 1] + sorted_returns[mid]) / 2
-    else:
-        median_return = sorted_returns[mid]
-
-    cost = sum(t.cost for t in trades)
-    percentage = (median_return / cost) if cost > 0 else 0.0
+    median_return = median(t.net_gain_absolute for t in trades)
+    percentages = [t.net_gain_absolute / t.cost for t in trades if t.cost > 0]
+    percentage = median(percentages) if percentages else 0.0
     return median_return, percentage
 
 
 def get_best_trade(trades: List[Trade]) -> Trade:
     """
-    Get the trade with the highest net gain.
+    Get the closed trade with the highest realized net gain.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -550,15 +567,13 @@ def get_best_trade(trades: List[Trade]) -> Trade:
         Trade: The trade with the highest net gain.
     """
 
-    if not trades:
-        return None
-
-    return max(trades, key=lambda t: t.net_gain_absolute)
+    closed = (t for t in trades or [] if TradeStatus.CLOSED.equals(t.status))
+    return max(closed, key=lambda t: t.net_gain, default=None)
 
 
 def get_worst_trade(trades: List[Trade]) -> Trade:
     """
-    Get the trade with the lowest net gain (worst trade).
+    Get the closed trade with the lowest realized net gain.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -567,10 +582,8 @@ def get_worst_trade(trades: List[Trade]) -> Trade:
         Trade: The trade with the lowest net gain.
     """
 
-    if not trades:
-        return None
-
-    return min(trades, key=lambda t: t.net_gain)
+    closed = (t for t in trades or [] if TradeStatus.CLOSED.equals(t.status))
+    return min(closed, key=lambda t: t.net_gain, default=None)
 
 
 def get_average_win_duration(trades: List[Trade]) -> float:

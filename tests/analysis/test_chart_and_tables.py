@@ -812,7 +812,7 @@ class TestChartsAndTables(TestCase):
         aggregate = {
             "algorithm_id": "alpha", "study_name": "demo", "engine_type": "vector",
             "universe_key": None, "summary.duration_weighted_mean_window_cagr": .12,
-            "summary.worst_window_max_drawdown": .08, "summary.window_count_evaluated": 3,
+            "summary.worst_window_max_drawdown": -.08, "summary.window_count_evaluated": 3,
         }
         universe = {
             **aggregate, "universe_key": "btc", "summary.duration_weighted_mean_window_cagr": .2,
@@ -826,7 +826,7 @@ class TestChartsAndTables(TestCase):
         self.assertEqual(len(summary["rows"]), 1)
         row = dict(zip(summary["columns"], summary["rows"][0]))
         self.assertEqual(row["CAGR %"], 12.)
-        self.assertEqual(row["Max DD %"], 8.)
+        self.assertEqual(row["Max DD %"], -8.)
         diagnostic = backtest_table(index, metrics=["window_count_evaluated"]).to_dict()
         self.assertEqual(diagnostic["rows"], [
             ["alpha", "demo", "vector", None, 3], ["alpha", "demo", "vector", "btc", 3],
@@ -854,7 +854,7 @@ class TestChartsAndTables(TestCase):
         )
         rows = table.sort_by("Net Gain %").to_dict()["rows"]
         self.assertEqual(rows[0][0], "Bitcoin")
-        self.assertEqual(rows[0][-4:-2], [11.23, 10.0])
+        self.assertEqual(rows[0][-4:-2], [11.23, -10.0])
         self.assertEqual(rows[0][-1], "Unavailable")
         self.assertEqual(rows[1][-2], 1.23)
 

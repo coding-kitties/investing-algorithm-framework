@@ -20,12 +20,17 @@ from investing_algorithm_framework.services.metrics.profit_factor import (
     get_cumulative_profit_factor_series,
     get_rolling_profit_factor_series,
 )
+from investing_algorithm_framework.services.metrics.trades import (
+    summarize_trade_history,
+)
 
 
 class MockTrade:
     """Mock Trade class for testing."""
 
     def __init__(self, net_gain: float, closed_at: datetime = None):
+        self.status = "CLOSED"
+        self.is_short = False
         self.net_gain = net_gain
         self.net_gain_absolute = net_gain
         self.closed_at = closed_at or datetime.now(timezone.utc)
@@ -33,6 +38,31 @@ class MockTrade:
 
 class TestGetProfitFactor(TestCase):
     """Tests for get_profit_factor function."""
+
+    def test_open_trades_do_not_change_realized_profit_factor(self):
+        winner = MockTrade(100)
+        loser = MockTrade(-50)
+        open_winner = MockTrade(20)
+        open_winner.net_gain_absolute = 900
+        open_loser = MockTrade(-10)
+        open_loser.net_gain_absolute = -400
+        for trade in (open_winner, open_loser):
+            trade.status = "OPEN"
+            trade.closed_at = None
+        trades = [winner, open_winner, loser, open_loser]
+
+        self.assertEqual(get_gross_profit(trades), 100)
+        self.assertEqual(get_gross_loss(trades), 50)
+        self.assertEqual(get_profit_factor(trades), 2)
+        for series in (get_cumulative_profit_factor_series,
+                       get_rolling_profit_factor_series):
+            self.assertEqual(series(trades), [
+                (winner.closed_at, float("inf")), (loser.closed_at, 2),
+            ])
+        metrics = summarize_trade_history(trades, set())
+        self.assertEqual(metrics["gross_profit"], 100)
+        self.assertEqual(metrics["gross_loss"], 50)
+        self.assertEqual(metrics["profit_factor"], 2)
 
     # ==========================================================
     # Basic Functionality Tests

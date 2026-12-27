@@ -2,14 +2,79 @@ import logging
 import pandas as pd
 import polars as pl
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Tuple, Optional, Dict, Any
 
 from investing_algorithm_framework.domain import DataProvider, \
     OperationalException, ImproperlyConfigured, DataSource, DataType, \
     BacktestDateRange, tqdm, convert_polars_to_pandas, TimeFrame
+from investing_algorithm_framework.domain.exceptions import (
+    DataProviderValidationError,
+)
 
 logger = logging.getLogger("investing_algorithm_framework")
+
+
+def _copy_provider(provider: DataProvider, source: DataSource) -> DataProvider:
+    """
+    Copy a data provider and apply the source's validator if available.
+
+    Args:
+        provider (DataProvider): The data provider to copy.
+        source (DataSource): The data source containing the validation window.
+
+    Returns:
+        DataProvider: The copied provider with its window validator set.
+    """
+    copied = provider.copy(source)
+    if isinstance(copied, DataProvider):
+        if source.validate_window is not None:
+            copied.window_validator = source.validate_window
+        elif copied.window_validator is None:
+            copied.window_validator = getattr(
+                provider, "window_validator", None
+            )
+    return copied
+
+
+def _validate_backtest_window(provider, source, date_range):
+    """
+    Validate the backtest window for a given provider and data source.
+
+    Args:
+        provider (DataProvider): The data provider to validate.
+        source (DataSource): The data source containing the validation window.
+        date_range (BacktestDateRange): The date range for the backtest.
+
+    Returns:
+        None
+    """
+    validate = getattr(provider, "validate_date_range", None)
+    if validate is not None:
+        validate(
+            source.create_start_date_data(date_range.start_date),
+            date_range.end_date,
+        )
+
+
+def _validate_provider_read(
+    provider, date=None, start_date=None, end_date=None,
+):
+    """
+    Validate the read window for a given provider.
+
+    Args:
+        provider (DataProvider): The data provider to validate.
+        date (datetime, optional): The specific date to validate.
+        start_date (datetime, optional): Start of the range to validate.
+        end_date (datetime, optional): The end date of the range to validate.
+
+    Returns:
+        None
+    """
+    if isinstance(provider, DataProvider) \
+            and not provider.validates_read_windows:
+        provider.validate_request_window(date, start_date, end_date)
 
 
 class DataProviderIndex:
@@ -24,6 +89,12 @@ class DataProviderIndex:
         data_providers (List[DataProvider]): List of data providers
         data_providers_lookup (dict): Dictionary to store the lookup
             for order executors based on market.
+        ohlcv_data_providers_no_market (dict): OHLCV providers indexed without
+            a market key.
+        ohlcv_data_providers_with_timeframe (dict): OHLCV providers indexed
+            by symbol, market, and timeframe.
+        ticker_data_providers (dict): Lookup for ticker data providers.
+        ohlcv_data_providers (dict): Dictionary to store OHLCV data providers.
     """
     def __init__(self, data_providers=None):
         # Mutable default avoided: a `[]` default would be created once
@@ -82,7 +153,7 @@ class DataProviderIndex:
             )
         # Sort by priority and pick the best one
         best_provider = sorted(matches, key=lambda x: x.priority)[0]
-        best_provider = best_provider.copy(data_source)
+        best_provider = _copy_provider(best_provider, data_source)
         # Copy the data provider and set the attributes
         self.data_providers_lookup[data_source] = best_provider
 
@@ -140,7 +211,8 @@ class DataProviderIndex:
         return best_provider
 
     def register_data_source_and_backtest_data_provider(
-        self, data_source: DataSource, data_provider: DataProvider
+        self, data_source: DataSource, data_provider: DataProvider,
+        backtest_date_range: BacktestDateRange | None = None,
     ):
         """
         Register a data source and its corresponding data provider
@@ -156,7 +228,11 @@ class DataProviderIndex:
         Returns:
             DataProvider: The registered data provider.
         """
-        data_provider = data_provider.copy(data_source)
+        data_provider = _copy_provider(data_provider, data_source)
+        if backtest_date_range is not None:
+            _validate_backtest_window(
+                data_provider, data_source, backtest_date_range
+            )
         self.data_providers_lookup[data_source] = data_provider
         symbol = data_source.symbol
         market = data_source.market
@@ -255,7 +331,10 @@ class DataProviderIndex:
 
         # Sort by priority and pick the best one (lowest priority first)
         best_provider = sorted(matches, key=lambda x: x.priority)[0]
-        best_provider = best_provider.copy(data_source)
+        best_provider = _copy_provider(best_provider, data_source)
+        _validate_backtest_window(
+            best_provider, data_source, backtest_date_range
+        )
         self.data_providers_lookup[data_source] = best_provider
 
         symbol = data_source.symbol
@@ -617,6 +696,7 @@ class DataProviderService:
         if self.configuration_service is not None:
             data_provider.config = self.configuration_service.get_config()
 
+        _validate_provider_read(data_provider, date, start_date, end_date)
         return data_provider.get_data(
             date=date,
             start_date=start_date,
@@ -647,6 +727,7 @@ class DataProviderService:
                     f"on date: {date}"
                 )
             else:
+                _validate_provider_read(ohlcv_data_provider, date)
                 if self.backtest_mode:
                     data = ohlcv_data_provider.get_backtest_data(
                         backtest_index_date=date,
@@ -657,18 +738,28 @@ class DataProviderService:
                         data.index.name = "Datetime"
                         data = data.reset_index()
                         data = pl.from_pandas(data)
-                    entry = data[-1]
+                    data = data.filter(pl.col("Datetime") <= date)
+                    if data.is_empty():
+                        raise OperationalException(
+                            f"No OHLCV quote for {symbol} at {date}"
+                        )
+                    entry = data.row(-1, named=True)
+                    duration = timedelta(minutes=TimeFrame.from_value(
+                        ohlcv_data_provider.time_frame
+                    ).amount_of_minutes)
+                    closed = entry["Datetime"] + duration <= date
+                    price = entry["Close"] if closed else entry["Open"]
                     return {
                         "symbol": symbol,
                         "market": market,
-                        "datetime": entry["Datetime"][0],
-                        "open": entry["Open"][0],
-                        "high": entry["High"][0],
-                        "low": entry["Low"][0],
-                        "close": entry["Close"][0],
-                        "volume": entry["Close"][0],
-                        "ask": entry["Close"][0],
-                        "bid": entry["Close"][0],
+                        "datetime": entry["Datetime"],
+                        "open": entry["Open"],
+                        "high": entry["High"] if closed else price,
+                        "low": entry["Low"] if closed else price,
+                        "close": price,
+                        "volume": entry.get("Volume") if closed else 0,
+                        "ask": price,
+                        "bid": price,
                     }
                 else:
                     data = ohlcv_data_provider.get_data(
@@ -696,6 +787,7 @@ class DataProviderService:
                     }
         else:
 
+            _validate_provider_read(data_provider, date)
             if self.backtest_mode:
                 return data_provider.get_backtest_data(
                     backtest_index_date=date,
@@ -754,6 +846,7 @@ class DataProviderService:
                     f"No OHLCV data provider found for symbol: {symbol}"
                 )
 
+        _validate_provider_read(data_provider, date, start_date, end_date)
         if self.backtest_mode:
             data = data_provider.get_backtest_data(
                 backtest_index_date=date,
@@ -795,6 +888,8 @@ class DataProviderService:
         """
         Function to get backtest data from the data provider.
 
+        Timestamped OHLCV reads only include candles closed by that time.
+
         Args:
             data_source (DataSource): The data source specification that
                 matches a data provider.
@@ -810,12 +905,65 @@ class DataProviderService:
         if data_provider is None:
             self._throw_no_data_provider_exception(data_source.to_dict())
 
+        _validate_provider_read(
+            data_provider, backtest_index_date, start_date, end_date
+        )
+        if backtest_index_date is not None and \
+                DataType.OHLCV.equals(data_source.data_type):
+            time_frame = data_source.time_frame or getattr(
+                data_provider, "time_frame", None
+            )
+            if time_frame is not None:
+                cutoff = backtest_index_date - timedelta(
+                    minutes=TimeFrame.from_value(time_frame).amount_of_minutes
+                )
+                if end_date is not None:
+                    cutoff = min(cutoff, end_date)
+                return self._get_closed_backtest_candles(
+                    data_provider, data_source, start_date, cutoff
+                )
+
         return data_provider.get_backtest_data(
             backtest_index_date=backtest_index_date,
             backtest_start_date=start_date,
             backtest_end_date=end_date,
             data_source=data_source
         )
+
+    @staticmethod
+    def _get_closed_backtest_candles(provider, source, start_date, cutoff):
+        data = getattr(provider, "data", None)
+        prepared = (
+            isinstance(data, pl.DataFrame) and "Datetime" in data.columns
+        )
+        if not prepared:
+            data = provider.get_backtest_data(
+                backtest_index_date=None,
+                backtest_start_date=start_date,
+                backtest_end_date=cutoff,
+                data_source=source,
+            )
+
+        if isinstance(data, pl.DataFrame):
+            dates = pl.col("Datetime")
+            visible = dates <= cutoff
+            if start_date is not None:
+                visible &= dates >= start_date
+            data = data.filter(visible)
+        elif isinstance(data, pd.DataFrame):
+            dates = data.get("Datetime", data.index)
+            visible = dates <= cutoff
+            if start_date is not None:
+                visible &= dates >= start_date
+            data = data.loc[visible]
+        else:
+            return data
+
+        if source.warmup_window:
+            data = data.tail(source.warmup_window)
+        if prepared and getattr(provider, "pandas", False):
+            return convert_polars_to_pandas(data)
+        return data
 
     def get_vectorized_backtest_data(
         self,
@@ -885,7 +1033,7 @@ class DataProviderService:
         Returns:
             DataProvider: The registered data provider.
         """
-        data_provider = data_provider.copy(data_source)
+        data_provider = _copy_provider(data_provider, data_source)
         self.data_provider_index.data_providers_lookup[data_source] = \
             data_provider
         return data_provider
@@ -975,6 +1123,7 @@ class DataProviderService:
                     .register_data_source_and_backtest_data_provider(
                         data_source,
                         cached_provider,
+                        backtest_date_range,
                     )
                 cache_plan[data_source] = (cache_key, True)
             else:
@@ -1044,12 +1193,19 @@ class DataProviderService:
                 colour="green"
             ):
                 try:
+                    _validate_provider_read(
+                        data_provider,
+                        start_date=backtest_date_range.start_date,
+                        end_date=backtest_date_range.end_date,
+                    )
                     data_provider.prepare_backtest_data(
                         backtest_start_date=backtest_date_range.start_date,
                         backtest_end_date=backtest_date_range.end_date,
                         fill_missing_data=fill_missing_data,
                         show_progress=show_progress,
                     )
+                except DataProviderValidationError:
+                    raise
                 except Exception as e:
                     logger.error(
                         f"Error preparing backtest data for {data_source}: {e}"
@@ -1059,12 +1215,19 @@ class DataProviderService:
                     in self.data_provider_index.get_all():
 
                 try:
+                    _validate_provider_read(
+                        data_provider,
+                        start_date=backtest_date_range.start_date,
+                        end_date=backtest_date_range.end_date,
+                    )
                     data_provider.prepare_backtest_data(
                         backtest_start_date=backtest_date_range.start_date,
                         backtest_end_date=backtest_date_range.end_date,
                         fill_missing_data=fill_missing_data,
                         show_progress=show_progress,
                     )
+                except DataProviderValidationError:
+                    raise
                 except Exception as e:
                     logger.error(
                         f"Error preparing backtest data for {data_source}: {e}"

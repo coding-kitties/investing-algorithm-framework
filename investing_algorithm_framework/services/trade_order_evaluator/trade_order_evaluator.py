@@ -2,7 +2,8 @@ from abc import ABC, abstractmethod
 from typing import List, Dict
 import polars as pl
 from investing_algorithm_framework.domain import Trade, Order, \
-    INDEX_DATETIME, OrderSide, OrderStatus, OrderType, TradingCost
+    INDEX_DATETIME, OrderSide, OrderStatus, OrderType, TradingCost, \
+    Transaction
 
 
 class TradeOrderEvaluator(ABC):
@@ -357,8 +358,9 @@ class TradeOrderEvaluator(ABC):
         is_market_order=False
     ):
         """
-        Apply a fill to an order, using blotter methods when available
-        or falling back to TradingCost.
+        Apply a fill to an order, using the models of a configured
+        blotter, or TradingCost when there is none or it is the default
+        one created by the app.
 
         Supports partial fills when the blotter's fill model limits
         the fillable amount (e.g. VolumeBasedFill).
@@ -369,7 +371,12 @@ class TradeOrderEvaluator(ABC):
             else order.amount
         )
 
-        if self._blotter is not None:
+        use_trading_costs = (
+            self._blotter is None
+            or self._blotter.uses_trading_costs is True
+        )
+
+        if not use_trading_costs:
             fill_price = self._blotter.get_fill_price(
                 base_price, order_side, remaining, volume
             )
@@ -407,6 +414,18 @@ class TradeOrderEvaluator(ABC):
             fee_rate = (
                 tc.fee_percentage / 100 if tc.fee_percentage else None
             )
+
+            if self._blotter is not None and fill_amount > 0:
+                self._blotter.record_transaction(Transaction(
+                    order_id=order.id,
+                    symbol=order.symbol,
+                    order_side=order_side,
+                    price=fill_price,
+                    amount=fill_amount,
+                    cost=fill_price * fill_amount,
+                    commission=fee,
+                    slippage=abs(slippage),
+                ))
 
         if fill_amount <= 0:
             return

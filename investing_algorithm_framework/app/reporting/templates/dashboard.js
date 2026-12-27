@@ -20,7 +20,7 @@ const COMP_COLS = [
   ['Sharpe','sharpe_ratio','ratio','max'],
   ['Sortino','sortino_ratio','ratio','max'],
   ['Calmar','calmar_ratio','ratio','max'],
-  ['Max DD','max_drawdown','pct_abs','min'],
+  ['Max DD','max_drawdown','drawdown','min'],
   ['Volatility','annual_volatility','pct_abs','min'],
   ['Recovery','recovery_factor','ratio','max'],
   ['Net Gain %','total_net_gain_percentage','pct','max'],
@@ -203,6 +203,7 @@ function fmtVal(v, kind) {
   if (v == null) return '—';
   if (kind === 'pct') return (v*100 >= 0 ? '+' : '') + (v*100).toFixed(1) + '%';
   if (kind === 'pct_abs') return (Math.abs(v)*100).toFixed(1) + '%';
+  if (kind === 'drawdown') return Number.isFinite(v) ? (-Math.abs(v)*100).toFixed(1) + '%' : '—';
   if (kind === 'ratio') return v.toFixed(2);
   if (kind === 'int') return String(Math.round(v));
   if (kind === 'days') return v.toFixed(1) + 'd';
@@ -1239,7 +1240,7 @@ function drawMetricComparison() {
   drawHorizontalBars('c-cmp-sharpe', vis.map(i => { const s=STRATEGIES[i]; const m=getViewMetrics(i); return { name:s.name, value:m.sharpe_ratio||0, color:s.color, formatted:(m.sharpe_ratio||0).toFixed(2), isChallenger:_chal(i) }; }), METRIC_ZONES.sharpe);
   drawHorizontalBars('c-cmp-sortino', vis.map(i => { const s=STRATEGIES[i]; const m=getViewMetrics(i); return { name:s.name, value:m.sortino_ratio||0, color:s.color, formatted:(m.sortino_ratio||0).toFixed(2), isChallenger:_chal(i) }; }), METRIC_ZONES.sortino);
   drawHorizontalBars('c-cmp-calmar', vis.map(i => { const s=STRATEGIES[i]; const m=getViewMetrics(i); return { name:s.name, value:m.calmar_ratio||0, color:s.color, formatted:(m.calmar_ratio||0).toFixed(2), isChallenger:_chal(i) }; }), METRIC_ZONES.calmar);
-  drawHorizontalBars('c-cmp-dd', vis.map(i => { const s=STRATEGIES[i]; const m=getViewMetrics(i); return { name:s.name, value:Math.abs(m.max_drawdown||0)*100, color:s.color, formatted:(Math.abs(m.max_drawdown||0)*100).toFixed(1)+'%', isChallenger:_chal(i) }; }), METRIC_ZONES.dd);
+  drawHorizontalBars('c-cmp-dd', vis.map(i => { const s=STRATEGIES[i]; const m=getViewMetrics(i); return { name:s.name, value:Math.abs(m.max_drawdown||0)*100, color:s.color, formatted:fmtVal(m.max_drawdown,'drawdown'), isChallenger:_chal(i) }; }), METRIC_ZONES.dd);
   drawHorizontalBars('c-cmp-wr', vis.map(i => { const s=STRATEGIES[i]; const m=getViewMetrics(i); return { name:s.name, value:(m.win_rate||0)*100, color:s.color, formatted:((m.win_rate||0)*100).toFixed(1)+'%', isChallenger:_chal(i) }; }), METRIC_ZONES.wr);
   drawHorizontalBars('c-cmp-pf', vis.map(i => { const s=STRATEGIES[i]; const m=getViewMetrics(i); return { name:s.name, value:m.profit_factor||0, color:s.color, formatted:(m.profit_factor||0).toFixed(2), isChallenger:_chal(i) }; }), METRIC_ZONES.pf);
 }
@@ -1689,7 +1690,7 @@ function rebuildOverviewKPIs() {
     if ((m.sortino_ratio||0) > sumBest.sortino.v) sumBest.sortino = {v:m.sortino_ratio, n:s.name};
     if ((m.calmar_ratio||0) > sumBest.calmar.v) sumBest.calmar = {v:m.calmar_ratio, n:s.name};
     if ((m.win_rate||0) > sumBest.wr.v) sumBest.wr = {v:m.win_rate, n:s.name};
-    if (Math.abs(m.max_drawdown||1) < sumBest.dd.v) sumBest.dd = {v:Math.abs(m.max_drawdown||1), n:s.name};
+    if (m.max_drawdown != null && Math.abs(m.max_drawdown) < sumBest.dd.v) sumBest.dd = {v:Math.abs(m.max_drawdown), n:s.name};
     if (Math.abs(m.annual_volatility||1) < sumBest.vol.v) sumBest.vol = {v:Math.abs(m.annual_volatility||1), n:s.name};
     var rf = m.recovery_factor;
     if (rf == null && m.total_net_gain_percentage != null && m.max_drawdown != null && Math.abs(m.max_drawdown) > 0) rf = m.total_net_gain_percentage / Math.abs(m.max_drawdown);
@@ -1707,7 +1708,7 @@ function rebuildOverviewKPIs() {
       if ((m.sortino_ratio||0) > winBest.sortino.v) winBest.sortino = {v:m.sortino_ratio, n:s.name};
       if ((m.calmar_ratio||0) > winBest.calmar.v) winBest.calmar = {v:m.calmar_ratio, n:s.name};
       if ((m.win_rate||0) > winBest.wr.v) winBest.wr = {v:m.win_rate, n:s.name};
-      if (Math.abs(m.max_drawdown||1) < winBest.dd.v) winBest.dd = {v:Math.abs(m.max_drawdown||1), n:s.name};
+      if (m.max_drawdown != null && Math.abs(m.max_drawdown) < winBest.dd.v) winBest.dd = {v:Math.abs(m.max_drawdown), n:s.name};
       if (Math.abs(m.annual_volatility||1) < winBest.vol.v) winBest.vol = {v:Math.abs(m.annual_volatility||1), n:s.name};
       var rf = m.recovery_factor;
       if (rf == null && m.total_net_gain_percentage != null && m.max_drawdown != null && Math.abs(m.max_drawdown) > 0) rf = m.total_net_gain_percentage / Math.abs(m.max_drawdown);
@@ -1742,6 +1743,7 @@ function rebuildOverviewKPIs() {
     var absDiff = Math.abs(diff);
     var diffStr;
     if (fmt === 'pct') diffStr = (diff>0?'+':'') + (diff*1).toFixed(1) + '%';
+    else if (fmt === 'drawdown') diffStr = (better?'+':'\u2212') + (absDiff*100).toFixed(1) + ' pp';
     else if (fmt === 'pct_abs') diffStr = (better?'\u2212':'+') + (absDiff*1).toFixed(1) + '%';
     else diffStr = (diff>0?'+':'') + diff.toFixed(2);
     return '<div class="kpi-chal">\u2691 ' + fmtVal(chalVal, fmt) + ' <span style="color:'+color+'">' + arrow + ' ' + diffStr + '</span></div>';
@@ -1763,7 +1765,7 @@ function rebuildOverviewKPIs() {
     { label:'Best Sortino',  sumKey:'sortino',  sumColor:'var(--accent)', fmt:'ratio',   hib:true },
     { label:'Best Calmar',   sumKey:'calmar',   sumColor:'var(--accent)', fmt:'ratio',   hib:true },
     { label:'Best Win Rate', sumKey:'wr',       sumColor:'var(--green)',  fmt:'pct_abs', hib:true },
-    { label:'Lowest Max DD', sumKey:'dd',       sumColor:'var(--amber)',  fmt:'pct_abs', hib:false },
+    { label:'Best Max DD', sumKey:'dd', sumColor:'var(--amber)', fmt:'drawdown', hib:false },
     { label:'Lowest Vol.',   sumKey:'vol',      sumColor:'var(--amber)',  fmt:'pct_abs', hib:false },
     { label:'Best Recovery',  sumKey:'recovery', sumColor:'var(--accent)', fmt:'ratio',   hib:true },
   ];
@@ -1948,8 +1950,7 @@ function rebuildRankingTable() {
       var colorStyle = _metricColor(key, v, direction);
       var star = isBest ? ' ★' : '';
       var txt;
-      if (key==='max_drawdown' && v!=null) txt = (Math.abs(v)*100).toFixed(1)+'%';
-      else if (key==='average_trade_duration' && v!=null) txt = fmtDuration(v);
+      if (key==='average_trade_duration' && v!=null) txt = fmtDuration(v);
       else txt = fmtVal(v,ftype);
       if (colorStyle) {
         html += '<td onclick="showPage(\'strat-'+i+'\')"><span style="'+colorStyle+';font-weight:600">'+txt+star+'</span></td>';
@@ -2055,7 +2056,7 @@ function updateStratSummary(stratIdx) {
       + kpiCard('CAGR', fmtVal(m.cagr,'pct'), 'var(--green)')
       + kpiCard('Sharpe', fmtVal(m.sharpe_ratio,'ratio'), 'var(--accent)')
       + kpiCard('Sortino', fmtVal(m.sortino_ratio,'ratio'), 'var(--accent)')
-      + kpiCard('Max DD', fmtVal(m.max_drawdown,'pct_abs'), 'var(--red)')
+      + kpiCard('Max DD', fmtVal(m.max_drawdown,'drawdown'), 'var(--red)')
       + kpiCard('Profit Factor', fmtVal(m.profit_factor,'ratio'), 'var(--green)')
       + kpiCard('Win Rate', fmtVal(m.win_rate,'pct_abs'))
       + '</div><div class="kpi-row">'
@@ -2079,7 +2080,7 @@ function updateStratSummary(stratIdx) {
       + kpiCard('CAGR', fmtVal(sm.cagr,'pct'), 'var(--green)', 'Run: ' + fmtVal(m.cagr,'pct'))
       + kpiCard('Sharpe', fmtVal(sm.sharpe_ratio,'ratio'), 'var(--accent)', 'Run: ' + fmtVal(m.sharpe_ratio,'ratio'))
       + kpiCard('Sortino', fmtVal(sm.sortino_ratio,'ratio'), 'var(--accent)', 'Run: ' + fmtVal(m.sortino_ratio,'ratio'))
-      + kpiCard('Max DD', fmtVal(sm.max_drawdown,'pct_abs'), 'var(--red)', 'Run: ' + fmtVal(m.max_drawdown,'pct_abs'))
+      + kpiCard('Max DD', fmtVal(sm.max_drawdown,'drawdown'), 'var(--red)', 'Run: ' + fmtVal(m.max_drawdown,'drawdown'))
       + kpiCard('Profit Factor', fmtVal(sm.profit_factor,'ratio'), 'var(--green)', 'Run: ' + fmtVal(m.profit_factor,'ratio'))
       + kpiCard('Win Rate', fmtVal(sm.win_rate,'pct_abs'), null, 'Run: ' + fmtVal(m.win_rate,'pct_abs'))
       + '</div><div class="kpi-row">'
@@ -2878,8 +2879,7 @@ function rebuildStrategyModal() {
       var v = getModalMetricVal(m, key);
       var isBest = bestVals[key] === i;
       var cls = isBest && total > 1 ? ' class="best-cell"' : '';
-      if (key === 'max_drawdown' && v != null) html += '<td' + cls + '>' + (Math.abs(v) * 100).toFixed(1) + '%</td>';
-      else html += '<td' + cls + '>' + fmtVal(v, ftype) + '</td>';
+      html += '<td' + cls + '>' + fmtVal(v, ftype) + '</td>';
     });
     html += '</tr>';
   });
@@ -3356,8 +3356,7 @@ function buildCompareKeyMetrics(indices) {
       var v = key === 'cagr' ? s.summary.cagr : m[key];
       var isBest = bestVals[key] === i;
       var cls = isBest && indices.length > 1 ? ' class="best-cell"' : '';
-      if (key === 'max_drawdown' && v != null) html += '<td'+cls+'>'+(Math.abs(v)*100).toFixed(1)+'%</td>';
-      else html += '<td'+cls+'>' + fmtVal(v, ftype) + '</td>';
+      html += '<td'+cls+'>' + fmtVal(v, ftype) + '</td>';
     });
     html += '</tr>';
   });
@@ -4637,7 +4636,7 @@ function drawCompareMetricBars() {
   drawHorizontalBars('c-compare-sharpe', indices.map(i => { const m=getViewMetrics(i); return { name:STRATEGIES[i].name, value:m.sharpe_ratio||0, color:STRATEGIES[i].color, formatted:(m.sharpe_ratio||0).toFixed(2), isChallenger:_chal(i) }; }), METRIC_ZONES.sharpe);
   drawHorizontalBars('c-compare-sortino', indices.map(i => { const m=getViewMetrics(i); return { name:STRATEGIES[i].name, value:m.sortino_ratio||0, color:STRATEGIES[i].color, formatted:(m.sortino_ratio||0).toFixed(2), isChallenger:_chal(i) }; }), METRIC_ZONES.sortino);
   drawHorizontalBars('c-compare-calmar', indices.map(i => { const m=getViewMetrics(i); return { name:STRATEGIES[i].name, value:m.calmar_ratio||0, color:STRATEGIES[i].color, formatted:(m.calmar_ratio||0).toFixed(2), isChallenger:_chal(i) }; }), METRIC_ZONES.calmar);
-  drawHorizontalBars('c-compare-dd', indices.map(i => { const m=getViewMetrics(i); return { name:STRATEGIES[i].name, value:Math.abs(m.max_drawdown||0)*100, color:STRATEGIES[i].color, formatted:(Math.abs(m.max_drawdown||0)*100).toFixed(1)+'%', isChallenger:_chal(i) }; }), METRIC_ZONES.dd);
+  drawHorizontalBars('c-compare-dd', indices.map(i => { const m=getViewMetrics(i); return { name:STRATEGIES[i].name, value:Math.abs(m.max_drawdown||0)*100, color:STRATEGIES[i].color, formatted:fmtVal(m.max_drawdown,'drawdown'), isChallenger:_chal(i) }; }), METRIC_ZONES.dd);
   drawHorizontalBars('c-compare-wr', indices.map(i => { const m=getViewMetrics(i); return { name:STRATEGIES[i].name, value:(m.win_rate||0)*100, color:STRATEGIES[i].color, formatted:((m.win_rate||0)*100).toFixed(1)+'%', isChallenger:_chal(i) }; }), METRIC_ZONES.wr);
   drawHorizontalBars('c-compare-pf', indices.map(i => { const m=getViewMetrics(i); return { name:STRATEGIES[i].name, value:m.profit_factor||0, color:STRATEGIES[i].color, formatted:(m.profit_factor||0).toFixed(2), isChallenger:_chal(i) }; }), METRIC_ZONES.pf);
 }
@@ -4724,7 +4723,7 @@ function populateStratRunsTable(stratIdx) {
     if (cells.length >= 5) {
       cells[1].textContent = m.total_net_gain_percentage != null ? (m.total_net_gain_percentage * 100).toFixed(1) + '%' : '—';
       cells[2].textContent = m.sharpe_ratio != null ? m.sharpe_ratio.toFixed(2) : '—';
-      cells[3].textContent = m.max_drawdown != null ? (Math.abs(m.max_drawdown) * 100).toFixed(1) + '%' : '—';
+      cells[3].textContent = fmtVal(m.max_drawdown, 'drawdown');
       cells[4].textContent = m.number_of_trades != null ? m.number_of_trades : '—';
     }
   });
@@ -6038,7 +6037,7 @@ function generateAIAnalysisData() {
     md += '| ' + (i+1) + ' | ' + s.name;
     md += ' | ' + _aiFmt(m.cagr, 'pct') + ' | ' + _aiFmt(m.sharpe_ratio, 'dec2');
     md += ' | ' + _aiFmt(m.sortino_ratio, 'dec2') + ' | ' + _aiFmt(m.calmar_ratio, 'dec2');
-    md += ' | ' + _aiFmt(m.max_drawdown, 'pctAbs') + ' | ' + _aiFmt(m.annual_volatility, 'pct');
+    md += ' | ' + _aiFmt(m.max_drawdown, 'pct') + ' | ' + _aiFmt(m.annual_volatility, 'pct');
     md += ' | ' + _aiFmt(m.win_rate, 'pct') + ' | ' + _aiFmt(m.profit_factor, 'dec2');
     md += ' | ' + _aiFmt(m.trades_per_year, 'dec1') + ' | ' + _aiFmt(m.total_net_gain_percentage, 'pct');
     md += ' | ' + _aiFmt(m.var_95, 'pct') + ' | ' + _aiFmt(m.cvar_95, 'pct') + ' |\n';
@@ -6053,7 +6052,7 @@ function generateAIAnalysisData() {
       md += '**Parameters:** ' + Object.keys(s.parameters).map(function(k) { return k + '=' + s.parameters[k]; }).join(', ') + '\n\n';
     }
     md += '**Performance:** CAGR: ' + _aiFmt(m.cagr,'pct') + ', Net Gain: ' + _aiFmt(m.total_net_gain_percentage,'pct') + ', Sharpe: ' + _aiFmt(m.sharpe_ratio,'dec2') + ', Sortino: ' + _aiFmt(m.sortino_ratio,'dec2') + '\n';
-    md += '**Risk:** Max DD: ' + _aiFmt(m.max_drawdown,'pctAbs') + ', Volatility: ' + _aiFmt(m.annual_volatility,'pct') + ', VaR 95%: ' + _aiFmt(m.var_95,'pct') + '\n';
+    md += '**Risk:** Max DD: ' + _aiFmt(m.max_drawdown,'pct') + ', Volatility: ' + _aiFmt(m.annual_volatility,'pct') + ', VaR 95%: ' + _aiFmt(m.var_95,'pct') + '\n';
     md += '**Trading:** Win Rate: ' + _aiFmt(m.win_rate,'pct') + ', Trades/Yr: ' + _aiFmt(m.trades_per_year,'dec1') + ', Avg Return: ' + _aiFmt(m.average_trade_return_percentage,'pct') + '\n\n';
 
     if (s.runIds && s.runIds.length > 1) {
@@ -6063,7 +6062,7 @@ function generateAIAnalysisData() {
         if (!rd) return;
         var rm = rd.metrics || {};
         var lbl = (s.runLabels && s.runLabels[j]) ? s.runLabels[j][0] : ('run_' + j);
-        md += '| ' + lbl + ' | ' + _aiFmt(rm.cagr,'pct') + ' | ' + _aiFmt(rm.sharpe_ratio,'dec2') + ' | ' + _aiFmt(rm.max_drawdown,'pctAbs') + ' | ' + _aiFmt(rm.win_rate,'pct') + ' | ' + (rm.number_of_trades||'—') + ' |\n';
+        md += '| ' + lbl + ' | ' + _aiFmt(rm.cagr,'pct') + ' | ' + _aiFmt(rm.sharpe_ratio,'dec2') + ' | ' + _aiFmt(rm.max_drawdown,'pct') + ' | ' + _aiFmt(rm.win_rate,'pct') + ' | ' + (rm.number_of_trades||'—') + ' |\n';
       });
       md += '\n';
     }

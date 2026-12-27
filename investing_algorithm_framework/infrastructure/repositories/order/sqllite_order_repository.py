@@ -1,11 +1,13 @@
 from investing_algorithm_framework.domain import OrderStatus, OrderType, \
     OrderSide
+from investing_algorithm_framework.domain.order_repository import \
+    OrderRepository
 from investing_algorithm_framework.infrastructure.models import SQLOrder, \
     SQLPosition, SQLPortfolio
-from .repository import Repository
+from ..repository import Repository as SQLAlchemyRepository
 
 
-class SQLOrderRepository(Repository):
+class SQLOrderRepository(SQLAlchemyRepository, OrderRepository):
     base_class = SQLOrder
     DEFAULT_NOT_FOUND_MESSAGE = "The requested order was not found"
 

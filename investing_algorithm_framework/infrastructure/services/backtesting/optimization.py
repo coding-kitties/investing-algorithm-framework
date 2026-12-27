@@ -515,7 +515,6 @@ class OptimizationCoordinator:
             slot.runs = runs
             slot.summary = generate_backtest_summary_metrics([
                 run.backtest_metrics for run in runs
-                if run.backtest_metrics is not None
             ], expected_window_count=len(self.ranges))
             backtest.regenerate_summaries_by_universe()
             summary_by_universe = {

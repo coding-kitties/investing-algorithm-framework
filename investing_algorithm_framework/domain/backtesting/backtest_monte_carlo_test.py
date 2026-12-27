@@ -42,7 +42,8 @@ class BacktestMonteCarloTest:
     ])
     LOWER_IS_BETTER_METRICS: ClassVar[frozenset] = frozenset({
         "annual_volatility",
-        "max_drawdown",
+        "max_drawdown_duration",
+        "twr_max_drawdown_duration",
     })
     real_metrics: BacktestMetrics = None
     permutated_metrics: List[BacktestMetrics] = field(default_factory=list)

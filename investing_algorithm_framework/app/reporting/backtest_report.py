@@ -551,7 +551,7 @@ backtest_utils import (
             ):
                 best_win_rate = {'v': wr, 'n': s['name']}
             if dd is not None and (
-                lowest_dd['v'] is None or dd < lowest_dd['v']
+                lowest_dd['v'] is None or abs(dd) < abs(lowest_dd['v'])
             ):
                 lowest_dd = {'v': dd, 'n': s['name']}
 
@@ -869,6 +869,8 @@ backtest_utils import (
                         'percentage_winning_years',
                         'median_trade_return',
                         'median_trade_return_percentage',
+                        'current_median_trade_return',
+                        'current_median_trade_return_percentage',
                         'number_of_positive_trades',
                         'number_of_negative_trades',
                         'percentage_positive_trades',

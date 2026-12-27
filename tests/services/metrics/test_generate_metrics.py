@@ -48,6 +48,38 @@ class TestGenerateMetrics(TestCase):
                 self.assertAlmostEqual(
                     getattr(summary, name), expected)
 
+    def test_default_metrics_include_median_trade_returns(self):
+        run = BacktestRun.open(os.path.join(
+            self.backtest_run_directory, 'backtest_run_one'))
+        run.trades = [
+            Trade(
+                id=index, orders=[], target_symbol='BTC', trading_symbol='EUR',
+                opened_at=run.backtest_start_date,
+                closed_at=run.backtest_end_date,
+                open_price=100, amount=1, available_amount=1, cost=100,
+                remaining=0, filled_amount=1, status=status, net_gain=gain,
+                last_reported_price=95,
+            )
+            for index, (status, gain) in enumerate(
+                (('CLOSED', 10), ('CLOSED', 30), ('OPEN', 0)))
+        ]
+
+        metrics = create_backtest_metrics(run, risk_free_rate=0.024)
+
+        self.assertEqual(metrics.median_trade_return, 20)
+        self.assertAlmostEqual(metrics.median_trade_return_percentage, 0.2)
+        self.assertEqual(metrics.current_median_trade_return, 10)
+        self.assertAlmostEqual(
+            metrics.current_median_trade_return_percentage, 0.1)
+        restored = BacktestMetrics.from_dict(metrics.to_dict())
+        summary = generate_backtest_summary_metrics([restored])
+        self.assertEqual(summary.median_trade_return, 20)
+        self.assertAlmostEqual(
+            summary.median_trade_return_percentage, 0.2)
+        self.assertEqual(summary.current_median_trade_return, 10)
+        self.assertAlmostEqual(
+            summary.current_median_trade_return_percentage, 0.1)
+
     def test_resampling_is_shared_and_does_not_mutate_cached_frame(self):
         from investing_algorithm_framework.services.metrics.inputs import (
             prepare_metric_inputs,

@@ -94,12 +94,10 @@ class BacktestMetrics:
             during the backtest.
         drawdown_series (BacktestHistory): A series of drawdown
             values over the backtest period.
-        max_drawdown (float): The maximum drawdown observed during
-            the backtest.
-        max_drawdown_absolute (float): The maximum absolute drawdown
-            observed during the backtest.
-        max_daily_drawdown (float): The maximum daily drawdown
-            observed during the backtest.
+        max_drawdown (float): Worst signed peak-to-trough return.
+        max_drawdown_absolute (float): Worst signed peak-to-trough
+            change in currency units.
+        max_daily_drawdown (float): Worst signed daily decline.
         max_drawdown_duration (int): The duration of the maximum
             drawdown in days.
         trades_per_year (float): The average number of trades
@@ -120,9 +118,13 @@ class BacktestMetrics:
         average_trade_return (float): The average return from all trades.
         average_trade_return_percentage (float): The average return percentage
             from all trades.
-        median_trade_return (float): The median return from all trades.
+        median_trade_return (float): The median return from closed trades.
         median_trade_return_percentage (float): The median return percentage
-            from all trades.
+            from closed trades.
+        current_median_trade_return (float): The median return from closed
+            and open trades.
+        current_median_trade_return_percentage (float): The median return
+            percentage from closed and open trades.
         number_of_positive_trades (int): The total number of profitable trades
             executed during the backtest.
         number_of_negative_trades (int): The total number of unprofitable
@@ -252,6 +254,8 @@ class BacktestMetrics:
     current_average_trade_loss_percentage: float = 0.0
     median_trade_return: float = 0.0
     median_trade_return_percentage: float = 0.0
+    current_median_trade_return: float = 0.0
+    current_median_trade_return_percentage: float = 0.0
     number_of_trades: int = 0
     number_of_trades_closed: int = 0
     number_of_trades_opened: int = 0
@@ -415,6 +419,9 @@ class BacktestMetrics:
             "median_trade_return": self.median_trade_return,
             "median_trade_return_percentage":
                 self.median_trade_return_percentage,
+            "current_median_trade_return": self.current_median_trade_return,
+            "current_median_trade_return_percentage":
+                self.current_median_trade_return_percentage,
             "number_of_positive_trades": self.number_of_positive_trades,
             "percentage_positive_trades": self.percentage_positive_trades,
             "number_of_negative_trades": self.number_of_negative_trades,

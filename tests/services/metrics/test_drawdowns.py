@@ -76,7 +76,7 @@ class TestNativeDrawdown(unittest.TestCase):
             with patch(target, side_effect=error) as native:
                 result = create_backtest_metrics(
                     run, 0, ['max_drawdown'], metrics_backend='auto')
-                self.assertEqual(result.max_drawdown, .2)
+                self.assertEqual(result.max_drawdown, -.2)
                 native.assert_called_once()
                 with self.assertRaises(type(error)):
                     create_backtest_metrics(
@@ -84,10 +84,10 @@ class TestNativeDrawdown(unittest.TestCase):
             with patch(target) as native:
                 create_backtest_metrics(run, 0, ['max_drawdown'])
                 native.assert_not_called()
-        with patch(target, return_value={'max_drawdown': .123}) as native:
+        with patch(target, return_value={'max_drawdown': -.123}) as native:
             result = create_backtest_metrics(
                 run, 0, ['max_drawdown'], metrics_backend='rust')
-            self.assertEqual(result.max_drawdown, .123)
+            self.assertEqual(result.max_drawdown, -.123)
             native.assert_called_once()
         with self.assertRaises(ValueError):
             create_backtest_metrics(run, 0, [], metrics_backend='invalid')
@@ -109,7 +109,7 @@ class TestNativeDrawdown(unittest.TestCase):
         except ImportError:
             self.skipTest('Optional native extension is not installed')
         self.assertEqual(iaf_confluence_native.DRAWDOWN_SEMANTICS_VERSION,
-                         'drawdown-v1')
+                         'signed-drawdown-v1')
         functions = {
             'equity_curve': get_equity_curve,
             'drawdown_series': get_drawdown_series,
@@ -122,7 +122,8 @@ class TestNativeDrawdown(unittest.TestCase):
             'twr_max_drawdown_duration': get_twr_max_drawdown_duration,
         }
         generator = random.Random(101)
-        cases = [[], [0], [-2, -4, 0], [100, 100, 100],
+        cases = [[], [0], [-2, -4, 0], [0, 100, 80], [100, 100, 100],
+                 [100, 50, 0], [100, 120, 0, 0], [100, -20],
                  [100, 80, 0, -10, 100], [100, 50, 60], [100, 80, 110.0],
                  [generator.uniform(10, 1000) for _ in range(500)]]
         for values in cases:
@@ -185,12 +186,12 @@ class TestDrawdownFunctions(unittest.TestCase):
 
     def test_max_drawdown(self):
         max_drawdown = get_max_drawdown(self.backtest_result.portfolio_snapshots)
-        expected_max = abs((900 - 1200) / 1200) # 0.25
+        expected_max = (900 - 1200) / 1200
         self.assertAlmostEqual(max_drawdown, expected_max, places=6)
 
     def test_max_drawdown_absolute(self):
         max_drawdown = get_max_drawdown_absolute(self.backtest_result.portfolio_snapshots)
-        self.assertEqual(max_drawdown, 300)  # 1200 - 900 = 300
+        self.assertEqual(max_drawdown, -300)
 
 
 class TestGetMaxDailyDrawdown(unittest.TestCase):
@@ -218,7 +219,7 @@ class TestGetMaxDailyDrawdown(unittest.TestCase):
 
         result = get_max_daily_drawdown(snapshots)
         # Worst single-day: (900 - 950) / 950 ≈ -0.05263
-        expected = abs((900 - 950) / 950)
+        expected = (900 - 950) / 950
         self.assertAlmostEqual(result, expected, places=4)
 
     def test_larger_daily_drop_in_middle(self):
@@ -241,7 +242,7 @@ class TestGetMaxDailyDrawdown(unittest.TestCase):
         snapshots = _make_snapshots(timestamps, values)
 
         result = get_max_daily_drawdown(snapshots)
-        expected = abs((900 - 1100) / 1100)  # ≈ 0.1818
+        expected = (900 - 1100) / 1100
         self.assertAlmostEqual(result, expected, places=4)
 
     def test_all_positive_returns(self):
@@ -295,7 +296,7 @@ class TestGetMaxDailyDrawdown(unittest.TestCase):
         result = get_max_daily_drawdown(snapshots)
         # After resample: [1200, 1100, 900]
         # Worst day-over-day return: (900 - 1100) / 1100 = -0.1818
-        expected = abs((900 - 1100) / 1100)
+        expected = (900 - 1100) / 1100
         self.assertAlmostEqual(result, expected, places=4)
 
     def test_flat_equity(self):
@@ -488,8 +489,7 @@ class TestDrawdownConsistency(unittest.TestCase):
         snapshots = _make_snapshots(timestamps, values)
 
         # Manual: peak = 1200, trough = 900
-        # Max drawdown = (1200 - 900) / 1200 = 0.25
-        expected = 0.25
+        expected = -0.25
         result = get_max_drawdown(snapshots)
         self.assertAlmostEqual(result, expected, places=6)
 
@@ -514,26 +514,20 @@ class TestDrawdownConsistency(unittest.TestCase):
 
 
 class TestMaxDrawdownReturnConvention(unittest.TestCase):
-    """Pin the documented return convention of ``get_max_drawdown``.
+    """Drawdowns are signed fractions, not percentage points."""
 
-    The docstring's own worked example is the thing that drifted: it promised
-    ``-12.5`` for a 12.5% drawdown while the function returns ``abs()`` of a
-    ``(equity - peak) / peak`` fraction. These assertions fail if either the
-    sign or the scale changes again.
-    """
-
-    def test_returns_a_positive_fraction_not_a_negative_percent(self):
+    def test_returns_a_negative_fraction(self):
         snapshots = _make_snapshots(
             [datetime(2024, 1, 1), datetime(2024, 1, 2)], [100.0, 87.5]
         )
-        self.assertAlmostEqual(get_max_drawdown(snapshots), 0.125)
+        self.assertAlmostEqual(get_max_drawdown(snapshots), -0.125)
 
     def test_scale_matches_get_twr_max_drawdown(self):
         # Both are documented as fractions; a 30% decline is 0.3, not 30.0.
         snapshots = _make_snapshots(
             [datetime(2024, 1, 1), datetime(2024, 1, 2)], [200.0, 140.0]
         )
-        self.assertAlmostEqual(get_max_drawdown(snapshots), 0.3)
+        self.assertAlmostEqual(get_max_drawdown(snapshots), -0.3)
 
     def test_no_drawdown_is_zero(self):
         snapshots = _make_snapshots(
@@ -547,5 +541,7 @@ class TestMaxDrawdownReturnConvention(unittest.TestCase):
             [100.0, -20.0],
         )
 
-        self.assertAlmostEqual(get_max_drawdown(snapshots), 1.2)
+        self.assertAlmostEqual(get_max_drawdown(snapshots), -1.2)
+        self.assertAlmostEqual(get_max_daily_drawdown(snapshots), -1.2)
+        self.assertEqual(get_max_drawdown_absolute(snapshots), -120.0)
         self.assertEqual(get_drawdown_series(snapshots)[-1][0], -1.2)

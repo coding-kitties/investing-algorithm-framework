@@ -541,7 +541,7 @@ def create_cross_study_metrics_table(
             non-baseline study: ``100 * value / baseline_value``. A
             value under 100% means the metric degraded relative to
             the baseline — for metrics where *lower* is better (e.g.
-            ``max_drawdown``), read this the other way round.
+            ``annual_volatility``), read this the other way round.
         sort_by: Optional study name (from ``studies``) to sort rows
             by that study's metric column. Rows with no value for
             that study are placed last.

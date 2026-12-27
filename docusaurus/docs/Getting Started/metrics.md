@@ -89,18 +89,24 @@ below cover all current fields and derived identity properties.
 | `total_net_gain`, `total_net_gain_percentage` | Net change in portfolio value. |
 | `total_growth`, `total_growth_percentage` | Legacy aliases for total net gain. |
 | `total_loss`, `total_loss_percentage` | Gross loss magnitude and its share of starting capital. |
-| `gross_profit`, `gross_loss` | Sum of winning and losing trade P&L. |
+| `gross_profit`, `gross_loss` | Sum of realized gains and loss magnitudes from closed trades, respectively. |
 | `cumulative_return`, `cagr` | Total compounded return and annualized growth. |
 | `annual_volatility` | Annualized variability of periodic returns. |
 | `sharpe_ratio` | Excess return relative to total volatility. |
 | `sortino_ratio` | Excess return relative to downside volatility. |
 | `calmar_ratio` | CAGR relative to maximum drawdown. |
 | `omega_ratio` | Probability-weighted gains relative to losses. |
-| `profit_factor` | Gross profit divided by gross loss magnitude. |
+| `profit_factor` | Gross profit divided by gross loss magnitude, using only closed trades. |
 | `ulcer_index` | Depth and duration of percentage drawdowns. |
 | `var_95`, `cvar_95` | Value at Risk and average loss beyond VaR at 95% confidence. |
 
 ### Drawdown and time series
+
+Losses are negative. A decline from EUR 100 to EUR 75 gives `max_drawdown`
+of `-0.25` and `max_drawdown_absolute` of `-25`. No loss is `0`, and a
+loss beyond the starting peak can be below `-1.0`. Durations remain
+nonnegative. When optimizing signed drawdown, maximize it (closer to zero
+is better). Calmar and recovery ratios divide by the loss magnitude.
 
 | Fields | Meaning |
 | --- | --- |
@@ -128,7 +134,7 @@ account-value reporting.
 | `number_of_winning_long_trades`, `number_of_losing_long_trades`, `long_win_rate` | Long-side outcomes. |
 | `number_of_short_trades`, `number_of_short_trades_closed` | Short trades opened and closed. |
 | `number_of_winning_short_trades`, `number_of_losing_short_trades`, `short_win_rate` | Short-side outcomes. |
-| `best_trade`, `worst_trade` | Full trade objects for the strongest and weakest outcomes. |
+| `best_trade`, `worst_trade` | Closed trades with the highest and lowest realized net gain. |
 
 ### Trade returns, timing, and streaks
 
@@ -143,6 +149,7 @@ account-value reporting.
 | `current_average_trade_gain`, `current_average_trade_gain_percentage` | Recent average gain. |
 | `current_average_trade_loss`, `current_average_trade_loss_percentage` | Recent average loss. |
 | `current_average_trade_return`, `current_average_trade_return_percentage` | Recent average return. |
+| `current_median_trade_return`, `current_median_trade_return_percentage` | Recent median P&L across closed and open trades. |
 | `current_average_trade_duration` | Recent average holding period. |
 | `win_rate`, `current_win_rate` | Overall and recent winner shares. |
 | `win_loss_ratio`, `current_win_loss_ratio` | Overall and recent average win/loss ratios. |
@@ -174,10 +181,16 @@ account-value reporting.
 default mode is `independent_windows`: every run is a separate experiment whose
 portfolio resets. These statistics do not create a continuous portfolio path.
 
-Version 2 summaries record `aggregation_semantics_version`,
+Version 1 summaries record `aggregation_semantics_version`,
 `aggregation_mode`, return and drawdown definitions, evaluated/expected/missing
 window counts, and completeness. Unversioned summaries remain readable as
 legacy/unknown semantics and are labelled as legacy in default tables.
+
+Previously saved results are not rewritten. When recomputing summaries,
+positive-only drawdown magnitudes are converted to signed losses. Mixing
+positive and negative inputs raises an error. Recalculate old runs before
+combining them with new runs, and use a new optimizer search ID because
+the aggregation version is part of the checkpoint configuration.
 
 ### Aggregate performance
 
@@ -192,7 +205,7 @@ legacy/unknown semantics and are labelled as legacy in default tables.
 | `duration_weighted_mean_window_cagr`, `duration_weighted_mean_window_annual_volatility` | Explicitly named descriptive means of per-window annualized values. |
 | `duration_weighted_mean_window_sharpe_ratio`, `duration_weighted_mean_window_sortino_ratio`, `duration_weighted_mean_window_calmar_ratio` | Explicitly named descriptive means of per-window ratios. |
 | `cagr`, `sharpe_ratio`, `sortino_ratio`, `calmar_ratio`, `annual_volatility` | Compatibility aliases for the corresponding duration-weighted window means; they are not portfolio metrics. |
-| `worst_window_max_drawdown`, `max_drawdown` | Largest validated nonnegative per-window drawdown magnitude. The latter is a compatibility alias. |
+| `worst_window_max_drawdown`, `max_drawdown` | Most negative validated window drawdown. The latter is a compatibility alias. |
 | `portfolio_cagr`, `portfolio_sharpe_ratio`, `portfolio_sortino_ratio`, `portfolio_calmar_ratio`, `portfolio_annual_volatility`, `portfolio_max_drawdown`, `portfolio_var_95`, `portfolio_cvar_95` | Reserved for metrics computed from one explicitly defined portfolio path; `None` for independent-window summaries. |
 | `profit_factor` | Ratio recomputed from compatible pooled gross-profit and gross-loss totals. |
 | `max_drawdown_duration`, `var_95`, `cvar_95` | Legacy cross-window descriptive values. |
@@ -241,7 +254,7 @@ import pandas as pd
 candidates = results.filter(lambda row: (
     pd.isna(row["universe_key"])
     and row["summary.duration_weighted_mean_window_sharpe_ratio"] >= 1.0
-    and row["summary.worst_window_max_drawdown"] <= 0.20
+    and row["summary.worst_window_max_drawdown"] >= -0.20
     and row["summary.consistency_score"] >= 0.70
 ))
 

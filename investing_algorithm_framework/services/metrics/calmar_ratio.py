@@ -41,4 +41,4 @@ def get_calmar_ratio(snapshots: List[PortfolioSnapshot]):
     if max_drawdown == 0 or max_drawdown is None:
         return float('inf') if cagr > 0 else 0.0
 
-    return cagr / max_drawdown
+    return cagr / abs(max_drawdown)
