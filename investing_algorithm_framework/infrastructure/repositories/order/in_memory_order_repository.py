@@ -86,8 +86,9 @@ class InMemoryOrderRepository(OrderRepository):
         params = {} if query_params is None else query_params
         unsupported = set(params) - {'id', 'status', 'order_by_created_at_asc'}
         if unsupported:
-            raise ValueError(f'Unsupported order filters: {
-                             sorted(unsupported)}')
+            raise ValueError(
+                f'Unsupported order filters: {sorted(unsupported)}'
+            )
         order_id = params.get('id')
         status = params.get('status')
         if status is not None:
