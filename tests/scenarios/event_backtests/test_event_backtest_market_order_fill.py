@@ -1,6 +1,7 @@
 """Market orders fill at the open of the candle after the signal candle,
 in event backtests and in StrategyScenario."""
 import tempfile
+from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
@@ -11,6 +12,8 @@ from investing_algorithm_framework import (
     PandasOHLCVDataProvider, RESOURCE_DIRECTORY, Schedule, StrategyScenario,
     Study, TimeUnit, TradingStrategy, Universe, create_app,
 )
+from investing_algorithm_framework.infrastructure.database import \
+    teardown_sqlalchemy
 
 START = datetime(2024, 1, 1, tzinfo=timezone.utc)
 WARMUP = 3
@@ -47,7 +50,11 @@ class OneMarketOrderStrategy(TradingStrategy):
 class TestMarketOrderFillCandle(TestCase):
 
     def test_event_backtest(self):
-        with tempfile.TemporaryDirectory() as resource_directory:
+        with ExitStack() as stack:
+            resource_directory = stack.enter_context(
+                tempfile.TemporaryDirectory()
+            )
+            stack.callback(teardown_sqlalchemy)
             app = create_app(config={RESOURCE_DIRECTORY: resource_directory})
             app.add_market(
                 market="BITVAVO", trading_symbol="EUR", initial_balance=1000,
