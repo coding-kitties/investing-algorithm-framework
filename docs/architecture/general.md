@@ -161,6 +161,23 @@ freshest persisted state.
 
 ## 6. Persistence model
 
+Orders, trades, positions, portfolios, and their snapshots expose
+backend-neutral repository protocols in the domain. The SQL adapters in
+infrastructure implement these contracts and own SQLAlchemy queries, session
+handling, and event-backtest routing. The protocols do not select or configure
+a storage backend.
+
+The adapters are grouped under `infrastructure/repositories/` by entity:
+`order`, `trade`, `position`, and `portfolio`. The `position` and `portfolio`
+packages also contain their snapshot adapters. Each repository has a SQLite
+adapter and a standalone Rust-backed in-memory adapter.
+In-memory adapters require a native build with `InMemoryOrderStore` and must
+be instantiated explicitly. Relationship filters use repositories passed to
+their constructors. The portfolio snapshot adapter indexes by portfolio ID
+and supports exact timestamps and inclusive or exclusive time bounds. The
+in-memory position snapshot adapter indexes by parent portfolio snapshot ID.
+These adapters do not change the app's event-backtest storage.
+
 All state lives in a SQLAlchemy-managed relational store (SQLite by
 default, configurable via `SQLALCHEMY_DATABASE_URI`).
 

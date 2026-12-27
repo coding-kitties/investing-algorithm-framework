@@ -7,10 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Standalone Rust-backed in-memory repositories for trades, positions,
+  portfolios, position snapshots, and portfolio snapshots. Existing app and
+  backtest storage defaults are unchanged.
+
+### Changed
+
+- Python event backtests read open and created orders directly from resident
+  storage for status-only list queries, bypassing the SQLite history index.
+
 ### Fixed
 
 - OHLCV-derived backtest quotes use the opening price at a candle boundary
   instead of the unfinished candle's closing price.
+- SQLite portfolio snapshot queries now use the correct inclusive lower
+  timestamp bound (`created_at_gte`).
 - Profit factor, gross profit and loss, and best and worst trade now use
   only realized P&L from closed trades. Open positions no longer affect
   these metrics.

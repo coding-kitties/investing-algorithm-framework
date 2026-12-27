@@ -880,8 +880,7 @@ def copy_read_cases(repeats):
         SQLOrder, SQLTradeAllocation
     from investing_algorithm_framework.infrastructure.repositories.event_memory \
         import event_memory_scope
-    from investing_algorithm_framework.infrastructure.repositories \
-        .order_repository import SQLOrderRepository
+    from investing_algorithm_framework.infrastructure.repositories.order.sqllite_order_repository import SQLOrderRepository
 
     results = []
     for count in (100, 10000):

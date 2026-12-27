@@ -267,6 +267,30 @@ class EventAccountingArchive(EventSnapshotArchive):
             return value.isoformat(timespec='microseconds')
         return getattr(value, 'value', value)
 
+    def active_orders(self, status):
+        self.flush()
+        identities = [identity for identity, (fields, _) in
+                      self.resident.items() if fields.get('status') == status]
+        if len(identities) > 1:
+            fields_by_id = self.resident
+
+            def business_key(identity):
+                fields = fields_by_id[identity][0]
+                return tuple((fields.get(key) is not None, fields.get(key))
+                             for key in (
+                                 'target_symbol', 'trading_symbol',
+                                 'strategy_id', 'order_side', 'order_type',
+                                 'price', 'amount',
+                             )) + (len(str(identity)), str(identity))
+
+            def date_key(identity):
+                date = fields_by_id[identity][0].get('created_at')
+                return date is not None, self._query_value(date)
+
+            identities.sort(key=business_key)
+            identities.sort(key=date_key, reverse=True)
+        return (self[identity] for identity in identities)
+
     def select(self, params, *, order=False, ascending=False):
         self.flush()
         clauses = ['(size > 0 OR resident = 1)']

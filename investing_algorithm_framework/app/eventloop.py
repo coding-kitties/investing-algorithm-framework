@@ -228,6 +228,8 @@ class EventLoopService:
         """
         Returns a set of data sources that need to be fetched for the
         current iteration based on the pending orders and open trades.
+        This method collects all data for the data sources
+        defined by the strategy
 
         Args:
             pending_order: List of pending orders.
