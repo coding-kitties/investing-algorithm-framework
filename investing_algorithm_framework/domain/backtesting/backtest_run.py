@@ -458,7 +458,7 @@ class BacktestRun:
             Trade: The trade with the given ID, or None if not found
         """
         for trade in self.trades:
-            if trade.trade_id == trade_id:
+            if trade.id == trade_id:
                 return trade
 
         return None
@@ -506,7 +506,7 @@ class BacktestRun:
             and (opened_at_gt is None or trade.opened_at > opened_at_gt)
             and (opened_at_gte is None or trade.opened_at >= opened_at_gte)
             and (order_id is None or any(
-                order.order_id == order_id for order in trade.orders))
+                order.id == order_id for order in trade.orders))
         )), model=Trade)
 
     def get_stop_losses(

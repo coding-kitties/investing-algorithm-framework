@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `BacktestRun.get_trade(trade_id)` and `get_trades(order_id=...)` now
+  find trades using the IDs stored on trades and orders. Both lookups
+  previously raised `AttributeError` on populated histories.
 - Restored framework imports on Python 3.10 and 3.11 after the in-memory
   order repository was added.
 - OHLCV-derived backtest quotes use the opening price at a candle boundary
