@@ -2,8 +2,8 @@
 Deterministic P&L scenarios for the backtest engines.
 
 These tests pin down EXACT trade-by-trade outcomes for the framework
-using engineered CSV price fixtures where every bar is a flat candle
-(``Open == High == Low == Close``). With slippage = 0 and fees = 0 the
+using engineered CSV fixtures where the bar following each entry or
+manual exit signal opens at the signal close. With zero costs the
 engine becomes a closed-form simulator and we can assert exact entry /
 exit prices, per-trade net gains and the resulting portfolio cash
 balance without any tolerances.
@@ -72,8 +72,8 @@ from investing_algorithm_framework.domain.models.signal_helpers import (
 
 
 # ─────────────────────────────────────────────────────────────────────
-# Fixture metadata. Both fixtures are 18 rows of 2-hour OHLCV with
-# Open = High = Low = Close on every bar. The percentages are chosen so
+# Fixture metadata. Both fixtures are 18 rows of 2-hour OHLCV.
+# The percentages are chosen so
 # that ``open_price × (1 ± pct/100)`` is exactly representable in
 # IEEE-754 binary floats — 10 % and 5 % are NOT (e.g.
 # ``100 * 1.10 == 110.00000000000001``), which causes fixed TP checks
@@ -222,16 +222,15 @@ class DeterministicLongWithSellCooldownStrategy(DeterministicLongStrategy):
 
     Timing on the LONG fixture (1 tick = 1 strategy run):
 
-    * tick 0: BUY signal — opens trade 1 (entry @ 100)
+    * tick 1: BUY signal after the first entry candle closes (entry @ 100)
     * tick 2: bar Close = 150 ⇒ TP triggers, LIMIT SELL @ 150 created.
       The RecordCooldownPhase records this as a SELL at tick 2.
-    * tick 4: BUY signal #2. With ``bars=4`` the gate checks
-      ``4 - 2 = 2 < 4`` ⇒ BLOCKED.
-    * tick 8: BUY signal #3. ``8 - 2 = 6 < 4`` is False ⇒ allowed.
-    * tick 11: manual SELL signal closes trade 3 @ 90.
+    * tick 5: BUY signal #2 is blocked because ``5 - 2 < 4``.
+    * tick 9: BUY signal #3 is allowed because ``9 - 2 >= 4``.
+    * tick 11: manual SELL signal places a limit order @ 90.
 
     Result: two closed trades. The SL trade (which would have opened
-    at tick 4) never happens."""
+    at tick 5) never happens."""
 
     cooldowns = [
         CooldownRule(
@@ -476,10 +475,10 @@ class TestDeterministicLongEventScenario(TestCase):
 # ─────────────────────────────────────────────────────────────────────
 
 class TestDeterministicLongEventScenarioWithCooldown(TestCase):
-    """Adds a BUY→BUY cooldown of 5 bars. The first BUY (tick 0)
+    """Adds a BUY→BUY cooldown of 5 bars. The first BUY (tick 1)
     arms the cooldown which spans the next 4 ticks. The second BUY
-    signal lands on tick 4 (Δ = 4 < 5) and is suppressed. The third
-    BUY at tick 8 is past the cooldown and proceeds normally, so the
+    signal lands on tick 5 (Δ = 4 < 5) and is suppressed. The third
+    BUY at tick 9 is past the cooldown and proceeds normally, so the
     backtest yields exactly two closed trades: the TP-closed first
     trade and the manually-closed third."""
 

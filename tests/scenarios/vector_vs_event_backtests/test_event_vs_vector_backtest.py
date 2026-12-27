@@ -27,7 +27,10 @@ from investing_algorithm_framework import TradingStrategy, DataSource, \
 #  13  | 100   | —
 #  14  | 100   | (already in position)
 #  15  | 90    | CLOSE_SHORT
-#  16  | 100   | post-cycle buffer
+# 16-17| 100   | post-cycle buffer
+#
+# Each signal candle closes at the next bar's open, with no price gap.
+# Allow one more tick for the event evaluator to process pending orders.
 #
 # The long and short cycles are compared as two *separate* backtests
 # (each starting from the same pristine initial balance) rather than
@@ -51,10 +54,10 @@ from investing_algorithm_framework import TradingStrategy, DataSource, \
 
 CSV_FILENAME = "OHLCV_BTC-EUR_BITVAVO_2h_LONG_SHORT_CYCLE.csv"
 WARMUP = 5
-LONG_START_DATE = datetime(2020, 12, 20, 10, 0, 0, tzinfo=timezone.utc)
-LONG_END_DATE = datetime(2020, 12, 20, 18, 0, 0, tzinfo=timezone.utc)
-SHORT_START_DATE = datetime(2020, 12, 20, 22, 0, 0, tzinfo=timezone.utc)
-SHORT_END_DATE = datetime(2020, 12, 21, 6, 0, 0, tzinfo=timezone.utc)
+LONG_START_DATE = datetime(2020, 12, 20, 12, 0, 0, tzinfo=timezone.utc)
+LONG_END_DATE = datetime(2020, 12, 20, 20, 0, 0, tzinfo=timezone.utc)
+SHORT_START_DATE = datetime(2020, 12, 21, 0, 0, 0, tzinfo=timezone.utc)
+SHORT_END_DATE = datetime(2020, 12, 21, 8, 0, 0, tzinfo=timezone.utc)
 MARKET = "BITVAVO"
 TRADING_SYMBOL = "EUR"
 
@@ -439,8 +442,8 @@ class _EventVsVectorParityAssertions:
 class TestEventVsVectorBacktestLong(_EventVsVectorParityAssertions, TestCase):
     """
     Compare event-based and vector-based backtest results for a
-    single long cycle: open at Close=110 (Dec 20 10:00), close at
-    Close=90 (Dec 20 16:00). Both modes should produce identical
+    single long cycle: open at Close=110 (Dec 20 12:00), close at
+    Close=90 (Dec 20 18:00). Both modes should produce identical
     trades and very close metrics.
     """
 
@@ -479,8 +482,8 @@ class TestEventVsVectorBacktestLong(_EventVsVectorParityAssertions, TestCase):
 class TestEventVsVectorBacktestShort(_EventVsVectorParityAssertions, TestCase):
     """
     Compare event-based and vector-based backtest results for a
-    single short cycle: open at Close=120 (Dec 20 22:00), cover at
-    Close=90 (Dec 21 04:00). Both modes should produce identical
+    single short cycle: open at Close=120 (Dec 21 00:00), cover at
+    Close=90 (Dec 21 06:00). Both modes should produce identical
     trades and very close metrics.
     """
 
@@ -604,9 +607,7 @@ class TestFlipOnOppositeSignal(TestCase):
             BacktestEngine.VECTOR,
             BacktestDateRange(
                 start_date=LONG_START_DATE,
-                end_date=datetime(
-                    2020, 12, 20, 18, 0, tzinfo=timezone.utc
-                ),
+                end_date=LONG_END_DATE,
             ),
         )
         self._assert_flip(run, expected_short=True)
@@ -617,9 +618,7 @@ class TestFlipOnOppositeSignal(TestCase):
             BacktestEngine.EVENT_DRIVEN,
             BacktestDateRange(
                 start_date=LONG_START_DATE,
-                end_date=datetime(
-                    2020, 12, 20, 18, 0, tzinfo=timezone.utc
-                ),
+                end_date=LONG_END_DATE,
             ),
         )
         self._assert_flip(run, expected_short=True)

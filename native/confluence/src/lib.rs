@@ -11,6 +11,7 @@ mod event_archive;
 mod event_broker;
 mod event_schedule;
 mod netting;
+mod order_store;
 mod vector_loop;
 
 #[derive(Clone, Debug)]
@@ -382,6 +383,7 @@ fn iaf_confluence_native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?)?;
     module.add_class::<event_archive::EventArchiveIndex>()?;
     module.add_class::<event_archive::EventArchiveCursor>()?;
+    module.add_class::<order_store::InMemoryOrderStore>()?;
     module.add_function(wrap_pyfunction!(
         event_accounting::event_reservation_plan,
         module

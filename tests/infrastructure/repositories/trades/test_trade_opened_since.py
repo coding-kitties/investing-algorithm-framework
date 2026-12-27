@@ -12,8 +12,7 @@ from investing_algorithm_framework.infrastructure.database import Session
 from investing_algorithm_framework.infrastructure.models import SQLTrade
 from investing_algorithm_framework.infrastructure.repositories.event_memory \
     import event_memory_scope
-from investing_algorithm_framework.infrastructure.repositories \
-    .order_repository import SQLOrderRepository
+from investing_algorithm_framework.infrastructure.repositories.order.sqllite_order_repository import SQLOrderRepository
 from investing_algorithm_framework.infrastructure.repositories \
     .trade_repository import SQLTradeRepository
 from investing_algorithm_framework.services.repository_service \

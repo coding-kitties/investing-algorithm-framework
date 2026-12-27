@@ -6,7 +6,6 @@ from .parquet_url import ParquetURLDataProvider
 from .pandas import PandasOHLCVDataProvider
 from .ohlcv_base import OHLCVDataProviderBase
 from .http import HTTPDataProvider
-from .sosovalue import SoSoValueOHLCVDataProvider
 
 
 def _make_optional_provider_placeholder(name, package, extra):
@@ -88,5 +87,4 @@ __all__ = [
     'OHLCVDataProviderBase',
     'PandasOHLCVDataProvider',
     'YahooOHLCVDataProvider',
-    'SoSoValueOHLCVDataProvider',
 ]

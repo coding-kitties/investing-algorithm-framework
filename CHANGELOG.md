@@ -9,11 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- An optional SoSoValue provider loads finalized daily US stock and ETF
-  candles for backtesting. Register it explicitly to use split-adjusted bars.
+- Standalone Rust-backed in-memory repositories for trades, positions,
+  portfolios, position snapshots, and portfolio snapshots. Existing app and
+  backtest storage defaults are unchanged.
+
+### Changed
+
+- Python event backtests read open and created orders directly from resident
+  storage for status-only list queries, bypassing the SQLite history index.
 
 ### Fixed
 
+- Restored framework imports on Python 3.10 and 3.11 after the in-memory
+  order repository was added.
+- OHLCV-derived backtest quotes use the opening price at a candle boundary
+  instead of the unfinished candle's closing price.
+- SQLite portfolio snapshot queries now use the correct inclusive lower
+  timestamp bound (`created_at_gte`).
 - Profit factor, gross profit and loss, and best and worst trade now use
   only realized P&L from closed trades. Open positions no longer affect
   these metrics.

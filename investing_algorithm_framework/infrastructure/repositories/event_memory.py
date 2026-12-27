@@ -10,7 +10,9 @@ from sqlalchemy import inspect
 from sqlalchemy.orm.attributes import set_committed_value
 from werkzeug.datastructures import MultiDict
 
-from investing_algorithm_framework.domain import OperationalException
+from investing_algorithm_framework.domain import (
+    OperationalException, OrderStatus,
+)
 
 
 _active_state = ContextVar('event_memory_state', default=None)
@@ -240,8 +242,6 @@ class EventMemoryState:
         )
 
         table = self._table(model)
-        values = iter(table.values()) if isinstance(
-            table, EventSnapshotArchive) else list(table.values())
         allowed = {
             'SQLPortfolio': {'id', 'market', 'identifier', 'position'},
             'SQLPosition': {
@@ -278,6 +278,10 @@ class EventMemoryState:
                 ascending=repository.get_query_param(
                     'order_by_created_at_asc', params),
             )
+        elif isinstance(table, EventSnapshotArchive):
+            values = iter(table.values())
+        else:
+            values = list(table.values())
         for key in params:
             if key == 'order_by_created_at_asc':
                 continue
@@ -369,6 +373,22 @@ class EventMemoryState:
                      ))
 
     def get_all(self, repository, query_params=None):
+        if repository.base_class.__name__ == 'SQLOrder' and query_params \
+                and set(query_params) == {'status'}:
+            status = repository.get_query_param(
+                'status', MultiDict(query_params),
+            )
+            if isinstance(status, OrderStatus):
+                status = status.value
+            table = self._table(repository.base_class)
+            if not table.native_index and status in ('OPEN', 'CREATED'):
+                from .event_snapshot_archive import EventSnapshotArchive
+
+                values = table.active_orders(status)
+                if not any(archive.pending for archive in self.rows.values()
+                           if isinstance(archive, EventSnapshotArchive)):
+                    return list(values)
+                return [self._read_result(value) for value in values]
         return [self._read_result(value)
                 for value in self._select(repository, query_params)]
 

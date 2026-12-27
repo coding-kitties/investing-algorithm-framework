@@ -123,9 +123,11 @@ class TestVectorCapitalRoundoff(TestCase):
                     min(snapshot.unallocated for snapshot in run.portfolio_snapshots),
                     -1e-8,
                 )
-                self.assertAlmostEqual(
-                    run.portfolio_snapshots[1].total_value, 1000 * (1 - fraction),
+                opening = next(
+                    snapshot for snapshot in run.portfolio_snapshots
+                    if snapshot.created_at == run.trades[0].opened_at
                 )
+                self.assertAlmostEqual(opening.total_value, 1000 * (1 - fraction))
 
     def test_last_scale_in_is_cash_capped_after_a_losing_cycle(self):
         service, arguments = workload(8, 1)

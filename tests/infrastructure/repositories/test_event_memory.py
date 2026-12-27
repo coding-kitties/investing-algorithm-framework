@@ -10,19 +10,36 @@ from sqlalchemy import inspect
 
 from investing_algorithm_framework.domain import OperationalException, \
     OrderSide, OrderStatus, OrderType
+from investing_algorithm_framework.domain.portfolio_repository import \
+    PortfolioRepository
+from investing_algorithm_framework.domain.position_repository import \
+    PositionRepository
+from investing_algorithm_framework.domain.trade_repository import TradeRepository
 from investing_algorithm_framework.infrastructure.models import \
     SQLOrder, SQLTrade, SQLTradeAllocation
 from investing_algorithm_framework.infrastructure.repositories.event_memory \
     import event_memory_scope
-from investing_algorithm_framework.infrastructure.repositories \
-    .order_repository import SQLOrderRepository
-from investing_algorithm_framework.infrastructure.repositories \
-    .position_repository import SQLPositionRepository
-from investing_algorithm_framework.infrastructure.repositories \
-    .trade_repository import SQLTradeRepository
+from investing_algorithm_framework.infrastructure.repositories.order.sqllite_order_repository import SQLOrderRepository
+from investing_algorithm_framework.infrastructure.repositories.portfolio \
+    import SQLPortfolioRepository
+from investing_algorithm_framework.infrastructure.repositories.position \
+    import SQLPositionRepository
+from investing_algorithm_framework.infrastructure.repositories.trade \
+    import SQLTradeRepository
 
 
 class TestEventMemoryState(TestCase):
+    def test_domain_repository_contracts_preserve_event_memory_routing(self):
+        with event_memory_scope():
+            for adapter, contract in (
+                (SQLTradeRepository(), TradeRepository),
+                (SQLPositionRepository(), PositionRepository),
+                (SQLPortfolioRepository(), PortfolioRepository),
+            ):
+                with self.subTest(adapter=type(adapter).__name__):
+                    self.assertIsInstance(adapter, contract)
+                    self.assertEqual(adapter.count(), 0)
+
     def test_open_orders_stay_resident_until_terminal(self):
         orders = SQLOrderRepository()
         with event_memory_scope() as state:
@@ -57,7 +74,12 @@ class TestEventMemoryState(TestCase):
             orders.update(order.id, {'status': OrderStatus.CLOSED})
             self.assertGreater(table.records.seek(0, 2), 0)
             self.assertEqual(table.resident, {})
-            self.assertEqual(orders.count({'status': OrderStatus.OPEN}), 0)
+            with patch.object(table, 'values', side_effect=AssertionError(
+                'Active order queries must not scan unfiltered history',
+            )):
+                self.assertEqual(
+                    orders.count({'status': OrderStatus.OPEN}), 0,
+                )
             self.assertEqual(orders.get(order.id).status,
                              OrderStatus.CLOSED.value)
             orders.update(order.id, {'price': 11.0})
@@ -390,6 +412,15 @@ class TestEventMemoryState(TestCase):
                 return value
 
             with patch.object(EventAccountingArchive, '_read', decode):
+                table = state.rows[SQLOrder]
+                with patch.object(table, 'select', side_effect=AssertionError(
+                    'Active order reads must bypass the archive index',
+                )):
+                    self.assertEqual(
+                        [order.id for order in orders.get_all({
+                            'status': OrderStatus.OPEN,
+                        })], [1001],
+                    )
                 self.assertEqual(orders.count({'status': OrderStatus.OPEN}), 1)
                 self.assertEqual(len(references), 0)
                 self.assertEqual(orders.count({'portfolio_id': 7}), 1001)
@@ -398,6 +429,31 @@ class TestEventMemoryState(TestCase):
                 })), 1001)
             self.assertTrue(all(ref() is None for ref in references))
             self.assertEqual(state.rows[SQLOrder].pending, {})
+
+    def test_active_order_reads_preserve_archive_order_and_detach_metadata(self):
+        orders = SQLOrderRepository()
+        with event_memory_scope():
+            timestamp = datetime(2026, 1, 1, tzinfo=timezone.utc)
+            for identity, symbol, date in (
+                (2, 'ETH', timestamp), (10, 'BTC', timestamp),
+                (4, 'BTC', timestamp),
+                (3, 'ETH', timestamp + timedelta(hours=1)),
+            ):
+                orders.create({
+                    'id': identity, 'target_symbol': symbol,
+                    'trading_symbol': 'EUR', 'amount': 1.0, 'price': 10.0,
+                    'status': OrderStatus.CREATED,
+                    'order_type': OrderType.LIMIT, 'order_side': OrderSide.BUY,
+                    'created_at': date, 'metadata': {'nested': {'value': 1}},
+                })
+            params = {'status': 'CREATED'}
+            selected = orders.get_all(params)
+            self.assertEqual([order.id for order in selected], [3, 4, 10, 2])
+            self.assertEqual([order.id for order in orders.iter_all(params)],
+                             [order.id for order in selected])
+            selected[0].metadata['nested']['value'] = 99
+            self.assertEqual(orders.get_all(params)[0].metadata['nested'],
+                             {'value': 1})
 
     def test_accounting_archive_retained_memory_does_not_scale_with_rows(self):
         orders = SQLOrderRepository()
