@@ -127,6 +127,22 @@ class TestTwrDrawdown(unittest.TestCase):
         ]
         self.assertEqual(3, get_twr_max_drawdown_duration(snaps))
 
+    def test_total_loss_is_a_full_drawdown(self):
+        # Without cash flows the TWR metrics must match the raw ones
+        for values in ([100, 50, 0], [100, 120, 0, 0]):
+            with self.subTest(values=values):
+                snaps = [
+                    MockSnapshot(v, self.start + timedelta(days=i))
+                    for i, v in enumerate(values)
+                ]
+                self.assertEqual(1.0, get_twr_max_drawdown(snaps))
+                self.assertEqual(
+                    get_max_drawdown(snaps), get_twr_max_drawdown(snaps)
+                )
+                self.assertEqual(
+                    get_drawdown_series(snaps), get_twr_drawdown_series(snaps)
+                )
+
     def test_empty(self):
         self.assertEqual([], get_twr_drawdown_series([]))
         self.assertEqual(0.0, get_twr_max_drawdown([]))

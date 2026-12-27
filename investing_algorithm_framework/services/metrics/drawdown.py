@@ -257,10 +257,7 @@ def get_twr_drawdown_series(
     max_value = None
 
     for value, timestamp in equity_curve:
-        if value <= 0:
-            drawdown_series.append((0.0, timestamp))
-            continue
-        if max_value is None or max_value <= 0:
+        if max_value is None:
             max_value = value
         max_value = max(max_value, value)
         drawdown = (value - max_value) / max_value
@@ -288,8 +285,6 @@ def get_twr_max_drawdown(snapshots: List[PortfolioSnapshot]) -> float:
 
     max_drawdown_pct = 0.0
     for equity, _ in equity_curve:
-        if equity <= 0:
-            continue
         if equity > peak:
             peak = equity
         if peak <= 0:
