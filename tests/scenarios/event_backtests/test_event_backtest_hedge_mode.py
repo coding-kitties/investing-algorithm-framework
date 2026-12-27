@@ -72,7 +72,8 @@ class HedgeSignalsStrategy(TradingStrategy):
             column = side.value
             series = pd.Series(False, index=frame.index)
             for bar_index in self._signals.get(side, ()):
-                signal_at = START + timedelta(hours=2 * bar_index)
+                # At bar_index the newest completed candle is the one before.
+                signal_at = START + timedelta(hours=2 * (bar_index - 1))
                 series.loc[frame.index == signal_at] = True
             frame[column] = series
             yield from signals_from_column(
