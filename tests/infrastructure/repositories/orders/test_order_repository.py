@@ -3,6 +3,11 @@ from investing_algorithm_framework.domain import PortfolioConfiguration, MarketC
 from tests.resources import TestBase
 from datetime import datetime, timedelta, timezone
 
+from investing_algorithm_framework.infrastructure.repositories.order \
+    .in_memory_order_repository import InMemoryOrderRepository
+from investing_algorithm_framework.domain.order_repository import \
+    OrderRepository
+
 
 class TestSQLOrderRepositoryIntegration(TestBase):
     market_credentials = [
@@ -166,3 +171,42 @@ class TestSQLOrderRepositoryIntegration(TestBase):
             "order_by_created_at_asc": False
         })
         self.assertGreaterEqual(results[0].created_at, results[1].created_at)
+
+    def test_native_and_sql_share_core_order_operations(self):
+        try:
+            native = InMemoryOrderRepository()
+        except ImportError as exc:
+            self.skipTest(str(exc))
+
+        timestamp = datetime(2024, 1, 1, tzinfo=timezone.utc)
+        for repository in (self.repository, native):
+            with self.subTest(repository=type(repository).__name__):
+                self.assertIsInstance(repository, OrderRepository)
+                for identity, symbol, date in (
+                    (10, 'ETH', timestamp), (30, 'BTC', timestamp),
+                    (20, 'BTC', timestamp + timedelta(days=1)),
+                ):
+                    repository.create({
+                        'id': identity, 'target_symbol': symbol,
+                        'trading_symbol': 'EUR', 'amount': 1.0,
+                        'price': 10.0, 'created_at': date, 'status': 'OPEN',
+                        'order_side': 'BUY', 'order_type': 'LIMIT',
+                        'metadata': {'nested': {'value': 1}},
+                    })
+                opened = {'status': OrderStatus.OPEN}
+                self.assertEqual([row.id for row in repository.get_all(opened)],
+                                 [20, 30, 10])
+                ascending = {**opened, 'order_by_created_at_asc': True}
+                self.assertEqual(
+                    [row.id for row in repository.get_all(ascending)],
+                    [30, 10, 20],
+                )
+                first = repository.find(opened)
+                first.metadata['nested']['value'] = 2
+                self.assertEqual(repository.get(20).metadata['nested']['value'],
+                                 1)
+                repository.update(20, {'status': 'CLOSED'})
+                self.assertFalse(repository.exists({**opened, 'id': 20}))
+                self.assertEqual(repository.count(opened), 2)
+                self.assertEqual(repository.delete(30).id, 30)
+                self.assertEqual(repository.find(opened).id, 10)

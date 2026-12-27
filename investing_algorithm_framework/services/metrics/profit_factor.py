@@ -16,7 +16,7 @@ from collections import deque
 from datetime import datetime
 from typing import List, Tuple
 
-from investing_algorithm_framework.domain.models import Trade
+from investing_algorithm_framework.domain import Trade, TradeStatus
 
 
 def get_cumulative_profit_factor_series(
@@ -36,6 +36,8 @@ def get_cumulative_profit_factor_series(
     gross_loss = 0.0
 
     for trade in trades:
+        if not TradeStatus.CLOSED.equals(trade.status):
+            continue
         close_time = trade.closed_at
         profit = trade.net_gain
 
@@ -80,6 +82,8 @@ def get_rolling_profit_factor_series(
     trade_window = deque(maxlen=window_size)
 
     for trade in trades:
+        if not TradeStatus.CLOSED.equals(trade.status):
+            continue
         close_time = trade.closed_at
         profit = trade.net_gain
 
@@ -124,8 +128,7 @@ def get_profit_factor(trades: List[Trade]) -> float:
 
 def get_gross_profit(trades: List[Trade]) -> float:
     """
-    Function to calculate the total gross profit from a list of trades.
-    Uses net_gain_absolute to include unrealized P&L from open positions.
+    Calculate gross realized profit from closed trades.
 
     Args:
         trades (List[Trade]): List of trades from the backtest report.
@@ -136,7 +139,9 @@ def get_gross_profit(trades: List[Trade]) -> float:
 
     gross_profit = 0.0
     for trade in trades:
-        gain = trade.net_gain_absolute
+        if not TradeStatus.CLOSED.equals(trade.status):
+            continue
+        gain = trade.net_gain
         if gain > 0:
             gross_profit += gain
     return gross_profit
@@ -144,8 +149,7 @@ def get_gross_profit(trades: List[Trade]) -> float:
 
 def get_gross_loss(trades: List[Trade]) -> float:
     """
-    Function to calculate the total gross loss from a list of trades.
-    Uses net_gain_absolute to include unrealized P&L from open positions.
+    Calculate gross realized loss magnitude from closed trades.
 
     Args:
         trades (List[Trade]): List of trades from the backtest report.
@@ -156,7 +160,9 @@ def get_gross_loss(trades: List[Trade]) -> float:
 
     gross_loss = 0.0
     for trade in trades:
-        gain = trade.net_gain_absolute
+        if not TradeStatus.CLOSED.equals(trade.status):
+            continue
+        gain = trade.net_gain
         if gain < 0:
             gross_loss += abs(gain)
     return gross_loss

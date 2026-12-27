@@ -203,7 +203,7 @@ app.set_blotter(SimulationBlotter(
 ```
 
 :::info Automatic Setup
-If you don't set a blotter and run a backtest, the framework automatically uses a `SimulationBlotter` with `NoSlippage` and `NoCommission`.
+If you don't set a blotter and run a backtest, the framework automatically uses a `SimulationBlotter` without models of its own. Fills then use the configured [`TradingCost`](../Risk%20Rules/trading-cost.md), or no costs if there is none. A blotter you set yourself uses its own slippage and commission models instead of `TradingCost`.
 :::
 
 ## Transactions

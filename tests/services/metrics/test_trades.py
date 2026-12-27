@@ -866,6 +866,21 @@ class TestGetCurrentMedianTradeReturn(unittest.TestCase):
 class TestGetBestTrade(unittest.TestCase):
     """Tests for get_best_trade function."""
 
+    def test_trade_extrema_ignore_open_trades(self):
+        winner = create_trade(net_gain=100)
+        loser = create_trade(net_gain=-50)
+        open_winner = create_trade(
+            status="OPEN", net_gain=200, net_gain_absolute=900,
+        )
+        open_loser = create_trade(
+            status="OPEN", net_gain=-200, net_gain_absolute=-400,
+        )
+        trades = [open_winner, loser, winner, open_loser]
+        self.assertIs(get_best_trade(trades), winner)
+        self.assertIs(get_worst_trade(trades), loser)
+        self.assertIsNone(get_best_trade([open_winner]))
+        self.assertIsNone(get_worst_trade([open_loser]))
+
     def test_empty_trades(self):
         """Test with empty trade list."""
         result = get_best_trade([])
@@ -873,7 +888,7 @@ class TestGetBestTrade(unittest.TestCase):
 
     def test_single_trade(self):
         """Test with single trade."""
-        trade = create_trade(net_gain_absolute=100)
+        trade = create_trade(net_gain=100)
         trades = [trade]
 
         result = get_best_trade(trades)
@@ -882,9 +897,9 @@ class TestGetBestTrade(unittest.TestCase):
 
     def test_multiple_trades(self):
         """Test finding best trade from multiple."""
-        trade1 = create_trade(net_gain_absolute=100)
-        trade2 = create_trade(net_gain_absolute=500)  # Best
-        trade3 = create_trade(net_gain_absolute=200)
+        trade1 = create_trade(net_gain=100)
+        trade2 = create_trade(net_gain=500)  # Best
+        trade3 = create_trade(net_gain=200)
 
         trades = [trade1, trade2, trade3]
 
@@ -894,9 +909,9 @@ class TestGetBestTrade(unittest.TestCase):
 
     def test_with_negative_trades(self):
         """Test finding best trade when all are negative."""
-        trade1 = create_trade(net_gain_absolute=-100)
-        trade2 = create_trade(net_gain_absolute=-50)  # Best (least negative)
-        trade3 = create_trade(net_gain_absolute=-200)
+        trade1 = create_trade(net_gain=-100)
+        trade2 = create_trade(net_gain=-50)  # Best (least negative)
+        trade3 = create_trade(net_gain=-200)
 
         trades = [trade1, trade2, trade3]
 

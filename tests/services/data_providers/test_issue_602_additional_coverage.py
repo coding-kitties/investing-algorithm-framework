@@ -77,10 +77,11 @@ class TestIssue602EndToEnd(TestCase):
     """
 
     def setUp(self) -> None:
-        import os
-        self.resource_dir = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "resources"
-        )
+        from tempfile import TemporaryDirectory
+
+        resource_dir = TemporaryDirectory()
+        self.addCleanup(resource_dir.cleanup)
+        self.resource_dir = resource_dir.name
 
     def test_vector_backtest_with_window_size_on_non_ccxt_provider(self):
         app = create_app(config={RESOURCE_DIRECTORY: self.resource_dir})

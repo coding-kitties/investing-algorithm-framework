@@ -609,6 +609,11 @@ class Blotter(ABC):
         app.set_blotter(SmartOrderRouter())
     """
 
+    #: When ``True``, backtest fills are priced by the configured
+    #: ``TradingCost`` instead of this blotter's own models. Set by the
+    #: app on the blotter it creates when no custom one is configured.
+    uses_trading_costs = False
+
     def __init__(self):
         self._config = None
         self._transactions: List[Transaction] = []

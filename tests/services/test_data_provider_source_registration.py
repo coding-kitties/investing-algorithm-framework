@@ -37,6 +37,52 @@ class FrameProvider:
 
 
 class TestDataProviderSourceRegistration(TestCase):
+    def test_point_in_time_ohlcv_only_includes_closed_candles(self):
+        days = pd.date_range("2024-01-01", periods=20, tz="UTC")
+        frame = pd.DataFrame({
+            name: range(20) for name in (
+                "Open", "High", "Low", "Close", "Volume",
+            )
+        }, index=days.rename("Datetime")).drop(days[7])
+        for pandas in (True, False):
+            with self.subTest(pandas=pandas):
+                source = DataSource(
+                    symbol="BTC/EUR", market="BITVAVO", data_type="ohlcv",
+                    time_frame="1d", warmup_window=5, pandas=pandas,
+                )
+                provider = PandasOHLCVDataProvider(
+                    frame, "BTC/EUR", "1d", "BITVAVO",
+                    warmup_window=5, pandas=pandas,
+                )
+                service = DataProviderService()
+                selected = service.register_data_provider(source, provider)
+                selected.prepare_backtest_data(days[9], days[14])
+                for as_of, expected in (
+                    (days[9], list(days[[3, 4, 5, 6, 8]])),
+                    (days[11] - pd.Timedelta(seconds=1),
+                     list(days[[4, 5, 6, 8, 9]])),
+                    (days[11], list(days[[5, 6, 8, 9, 10]])),
+                ):
+                    with self.subTest(as_of=as_of):
+                        data = service.get_backtest_data(source, as_of)
+                        dates = data.index if pandas else data["Datetime"]
+                        self.assertEqual(list(dates), expected)
+
+                data = service.get_backtest_data(
+                    source, days[11], start_date=days[8], end_date=days[9],
+                )
+                dates = data.index if pandas else data["Datetime"]
+                self.assertEqual(list(dates), list(days[8:10]))
+
+                data = service.get_backtest_data(source, days[0])
+                self.assertEqual(len(data), 0)
+
+                data = service.get_backtest_data(
+                    source, start_date=days[9], end_date=days[11],
+                )
+                dates = data.index if pandas else data["Datetime"]
+                self.assertEqual(list(dates), list(days[9:12]))
+
     def test_non_http_source_can_reject_backtests_and_live_reads(self):
         earliest = datetime(2025, 1, 1, tzinfo=timezone.utc)
         end = datetime(2025, 1, 2, tzinfo=timezone.utc)

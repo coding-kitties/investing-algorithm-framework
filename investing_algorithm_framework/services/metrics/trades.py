@@ -20,16 +20,18 @@ def summarize_trade_history(trades, requested):
         side['total'] += 1
         gain = trade.net_gain_absolute
         if gain > 0:
-            gross_profit += gain
             counts['current_winning'] += 1
-        elif gain < 0:
-            gross_loss += abs(gain)
         if 'average_trade_size' in requested:
             total_size += trade.amount * trade.open_price
         if TradeStatus.OPEN.equals(trade.status):
             counts['open'] += 1
         if not TradeStatus.CLOSED.equals(trade.status):
             continue
+        realized_gain = trade.net_gain
+        if realized_gain > 0:
+            gross_profit += realized_gain
+        elif realized_gain < 0:
+            gross_loss -= realized_gain
         counts['closed'] += 1
         side['closed'] += 1
         counts['winning'] += int(trade.net_gain > 0)
@@ -556,7 +558,7 @@ def get_current_median_trade_return(
 
 def get_best_trade(trades: List[Trade]) -> Trade:
     """
-    Get the trade with the highest net gain.
+    Get the closed trade with the highest realized net gain.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -565,15 +567,13 @@ def get_best_trade(trades: List[Trade]) -> Trade:
         Trade: The trade with the highest net gain.
     """
 
-    if not trades:
-        return None
-
-    return max(trades, key=lambda t: t.net_gain_absolute)
+    closed = (t for t in trades or [] if TradeStatus.CLOSED.equals(t.status))
+    return max(closed, key=lambda t: t.net_gain, default=None)
 
 
 def get_worst_trade(trades: List[Trade]) -> Trade:
     """
-    Get the trade with the lowest net gain (worst trade).
+    Get the closed trade with the lowest realized net gain.
 
     Args:
         trades (List[Trade]): List of trades.
@@ -582,10 +582,8 @@ def get_worst_trade(trades: List[Trade]) -> Trade:
         Trade: The trade with the lowest net gain.
     """
 
-    if not trades:
-        return None
-
-    return min(trades, key=lambda t: t.net_gain)
+    closed = (t for t in trades or [] if TradeStatus.CLOSED.equals(t.status))
+    return min(closed, key=lambda t: t.net_gain, default=None)
 
 
 def get_average_win_duration(trades: List[Trade]) -> float:
