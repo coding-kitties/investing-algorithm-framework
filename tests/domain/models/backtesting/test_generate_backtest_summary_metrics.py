@@ -504,14 +504,14 @@ class TestGenerateBacktestSummaryMetrics(unittest.TestCase):
     # ==========================================================
 
     def test_max_drawdown_takes_minimum(self):
-        """Test that max drawdown takes the largest positive magnitude."""
-        metrics1 = create_mock_backtest_metrics(max_drawdown=0.10)
-        metrics2 = create_mock_backtest_metrics(max_drawdown=0.30)
-        metrics3 = create_mock_backtest_metrics(max_drawdown=0.15)
+        """Test that max drawdown takes the most negative loss."""
+        metrics1 = create_mock_backtest_metrics(max_drawdown=-0.10)
+        metrics2 = create_mock_backtest_metrics(max_drawdown=-0.30)
+        metrics3 = create_mock_backtest_metrics(max_drawdown=-0.15)
 
         result = generate_backtest_summary_metrics([metrics1, metrics2, metrics3])
 
-        self.assertEqual(result.max_drawdown, 0.30)
+        self.assertEqual(result.max_drawdown, -0.30)
 
     def test_max_drawdown_duration_takes_maximum(self):
         """Test that max drawdown duration takes the longest."""
@@ -656,8 +656,8 @@ class TestGenerateBacktestSummaryMetrics(unittest.TestCase):
         self.assertAlmostEqual(result.sharpe_ratio, 1.25, places=5)
 
         # Verify worst drawdown
-        self.assertEqual(result.max_drawdown, 0.15)
-        self.assertEqual(result.worst_window_max_drawdown, 0.15)
+        self.assertEqual(result.max_drawdown, -0.15)
+        self.assertEqual(result.worst_window_max_drawdown, -0.15)
 
         # Verify win rate weighted by trades
         # (0.6 * 18 + 0.5 * 8) / 26 = 1480 / 26 ≈ 56.92%
@@ -753,7 +753,7 @@ class TestGenerateBacktestSummaryMetricsCalculationValidity(unittest.TestCase):
         result = generate_backtest_summary_metrics([metrics1, metrics2])
 
         # Should be the worst case
-        self.assertEqual(result.max_drawdown, 0.30)
+        self.assertEqual(result.max_drawdown, -0.30)
 
     def test_positive_drawdown_magnitudes_select_largest_value(self):
         metrics = [
@@ -763,18 +763,19 @@ class TestGenerateBacktestSummaryMetricsCalculationValidity(unittest.TestCase):
 
         result = generate_backtest_summary_metrics(metrics)
 
-        self.assertEqual(result.max_drawdown, 0.40)
-        self.assertEqual(result.worst_window_max_drawdown, 0.40)
+        self.assertEqual(result.max_drawdown, -0.40)
+        self.assertEqual(result.worst_window_max_drawdown, -0.40)
 
-    def test_consistently_signed_legacy_drawdowns_are_migrated(self):
+    def test_signed_drawdowns_can_exceed_the_starting_capital(self):
         metrics = [
             create_mock_backtest_metrics(max_drawdown=value)
-            for value in (-0.10, -0.40, -0.20)
+            for value in (-0.10, -1.40, 0.0)
         ]
 
         result = generate_backtest_summary_metrics(metrics)
 
-        self.assertEqual(result.worst_window_max_drawdown, 0.40)
+        self.assertEqual(result.worst_window_max_drawdown, -1.40)
+        self.assertEqual(result.max_drawdown, -1.40)
 
     def test_mixed_drawdown_sign_conventions_are_rejected(self):
         metrics = [
@@ -825,11 +826,11 @@ class TestGenerateBacktestSummaryMetricsCalculationValidity(unittest.TestCase):
         self.assertAlmostEqual(result.worst_window_return, -0.3576371548259061)
         self.assertAlmostEqual(result.best_window_return, 0.47254325839797843)
         self.assertAlmostEqual(
-            result.worst_window_max_drawdown, 0.4847104799801503
+            result.worst_window_max_drawdown, -0.4847104799801503
         )
         self.assertEqual(result.number_of_profitable_windows, 2)
         self.assertAlmostEqual(result.mean_window_duration_days, 181 / 3)
-        self.assertEqual(result.aggregation_semantics_version, 2)
+        self.assertEqual(result.aggregation_semantics_version, 1)
         self.assertEqual(result.aggregation_mode, "independent_windows")
         self.assertEqual(result.window_count_evaluated, 3)
         self.assertEqual(result.window_count_expected, 3)

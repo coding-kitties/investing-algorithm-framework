@@ -739,11 +739,12 @@ in a study's engine slot. It is the `BacktestSummaryMetrics` dataclass and has
 no time-series. It MUST NOT present descriptive means of window CAGR, Sharpe,
 Sortino, Calmar, volatility, VaR, or CVaR as metrics of a continuous portfolio.
 
-Version 2 summaries identify `aggregation_mode = "independent_windows"`,
+Version 1 summaries identify `aggregation_mode = "independent_windows"`,
 the return and drawdown definitions, and available window-count provenance.
 `capital_weighted_window_return` is calculated only from complete compatible
-P&L/initial-capital pairs. `worst_window_max_drawdown` is the largest validated
-nonnegative per-window magnitude. Portfolio fields remain null unless a
+P&L/initial-capital pairs. `drawdown_definition = "worst_window_signed_drawdown"`
+identifies `worst_window_max_drawdown` as the most negative validated window
+drawdown. Portfolio fields remain null unless a
 separately defined portfolio path exists. Unversioned summaries have
 legacy/unknown aggregation semantics.
 

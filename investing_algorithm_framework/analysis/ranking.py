@@ -6,6 +6,8 @@ from statistics import mean
 from investing_algorithm_framework.domain import BacktestEvaluationFocus, \
     BacktestDateRange, Backtest, BacktestMetrics, OperationalException, \
     BacktestWindow
+from investing_algorithm_framework.domain.backtesting.combine_backtests \
+    import worst_drawdown
 
 
 def _filter_accepts_backtest(filter_fn) -> bool:
@@ -296,10 +298,12 @@ def combine_backtest_metrics(
         monthly_returns=[],
         yearly_returns=[],
         drawdown_series=[],
-        max_drawdown=max(m.max_drawdown for m in backtest_metrics),
-        max_drawdown_absolute=max(
-            m.max_drawdown_absolute for m in backtest_metrics),
-        max_daily_drawdown=max(m.max_daily_drawdown for m in backtest_metrics),
+        max_drawdown=worst_drawdown(
+            [m.max_drawdown for m in backtest_metrics]),
+        max_drawdown_absolute=worst_drawdown(
+            [m.max_drawdown_absolute for m in backtest_metrics]),
+        max_daily_drawdown=worst_drawdown(
+            [m.max_daily_drawdown for m in backtest_metrics]),
         max_drawdown_duration=max(
             m.max_drawdown_duration for m in backtest_metrics),
         trades_per_year=safe_mean(

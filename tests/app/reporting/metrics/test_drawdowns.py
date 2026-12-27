@@ -48,9 +48,9 @@ class TestDrawdownFunctions(unittest.TestCase):
 
     def test_max_drawdown(self):
         max_drawdown = get_max_drawdown(self.backtest_result.portfolio_snapshots)
-        expected_max = abs((900 - 1200) / 1200) # 0.25
+        expected_max = (900 - 1200) / 1200
         self.assertAlmostEqual(max_drawdown, expected_max, places=6)
 
     def test_max_drawdown_absolute(self):
         max_drawdown = get_max_drawdown_absolute(self.backtest_result.portfolio_snapshots)
-        self.assertEqual(max_drawdown, 300)  # 1200 - 900 = 300
+        self.assertEqual(max_drawdown, -300)

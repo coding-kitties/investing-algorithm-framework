@@ -19,10 +19,10 @@ class TestBacktestMetrics(TestCase):
 
     def test_save(self):
         backtest_metrics = BacktestSummaryMetrics(
-            aggregation_semantics_version=2,
+            aggregation_semantics_version=1,
             aggregation_mode="independent_windows",
             return_definition="net_pnl_over_initial_capital",
-            drawdown_definition="worst_window_positive_magnitude",
+            drawdown_definition="worst_window_signed_drawdown",
             window_count_expected=3,
             window_count_evaluated=3,
             window_count_missing=0,
@@ -33,7 +33,7 @@ class TestBacktestMetrics(TestCase):
             best_window_return=0.30,
             mean_window_duration_days=60.33,
             duration_weighted_mean_window_cagr=0.42,
-            worst_window_max_drawdown=0.25,
+            worst_window_max_drawdown=-0.25,
             cagr = 0.0,
             sharpe_ratio = 0.0,
             sortino_ratio = 0.0,

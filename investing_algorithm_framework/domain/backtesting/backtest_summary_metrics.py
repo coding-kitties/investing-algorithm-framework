@@ -6,7 +6,7 @@ from pathlib import Path
 
 logger = getLogger(__name__)
 
-AGGREGATION_SEMANTICS_VERSION = 2
+AGGREGATION_SEMANTICS_VERSION = 1
 
 
 @dataclass
@@ -86,7 +86,7 @@ class BacktestSummaryMetrics:
         profit_factor (float): Total profit / total loss.
         annual_volatility (float): Annualized volatility of returns.
         max_drawdown (float): Legacy alias for
-            ``worst_window_max_drawdown`` as a nonnegative magnitude.
+            ``worst_window_max_drawdown`` as a nonpositive fraction.
         max_drawdown_duration (int): Duration of the maximum drawdown.
         trades_per_year (float): Average trades executed per year.
         win_rate (float): Winning/closed-trade fraction (0 to 1).

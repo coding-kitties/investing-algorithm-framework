@@ -31,7 +31,7 @@ def _held_up_ratio(
 ) -> Optional[float]:
     """Ratio oriented so higher always means "held up better",
     regardless of whether *weight* favours higher or lower raw
-    values (e.g. a penalty metric like ``max_drawdown``)."""
+    values (e.g. a penalty metric like ``annual_volatility``)."""
     if baseline_value is None or oos_value is None:
         return None
     if weight >= 0:
@@ -129,6 +129,12 @@ def rank_by_cross_study_robustness(
                 if baseline_summary is not None else None
             )
 
+            # Dividing signed losses reverses their ranking: a drawdown
+            # improving from -20% to -10% should score 2, not 0.5.
+            ratio_weight = -weight if metric in (
+                "max_drawdown", "worst_window_max_drawdown",
+                "portfolio_max_drawdown",
+            ) else weight
             ratios = []
             for study_name in study_names:
                 summary = _get_summary(backtest, engine, study_name)
@@ -136,7 +142,7 @@ def rank_by_cross_study_robustness(
                     getattr(summary, metric, None)
                     if summary is not None else None
                 )
-                ratio = _held_up_ratio(baseline_value, oos_value, weight)
+                ratio = _held_up_ratio(baseline_value, oos_value, ratio_weight)
                 if ratio is not None:
                     ratios.append(ratio)
 

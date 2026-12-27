@@ -219,7 +219,7 @@ class TestBacktestReportHtml(TestCase):
         html = report._build_html()
         self.assertIn("Best CAGR", html)
         self.assertIn("Best Sharpe", html)
-        self.assertIn("Lowest Max DD", html)
+        self.assertIn("Best Max DD", html)
 
     def test_html_has_strategy_pages(self):
         bt1 = _make_backtest("strat_a")

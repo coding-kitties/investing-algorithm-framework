@@ -553,9 +553,8 @@ cli.add_command(list_cmd)
 )
 @click.option(
     "--asc", "ascending", is_flag=True, default=False,
-    help="Rank ascending (e.g. for max_drawdown where smaller is "
-         "better the user typically wants ascending order on the "
-         "magnitude). Default: descending / best-first.",
+    help="Rank ascending (e.g. for annual volatility). Default: descending "
+         "(best-first for signed max_drawdown).",
 )
 @click.option(
     "--where", default=None,

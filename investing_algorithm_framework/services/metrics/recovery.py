@@ -72,7 +72,7 @@ def get_recovery_factor(snapshots: List[PortfolioSnapshot]) -> float:
     if max_drawdown_absolute == 0:
         return float('inf') if net_profit > 0 else 0.0
 
-    return net_profit / max_drawdown_absolute
+    return net_profit / abs(max_drawdown_absolute)
 
 
 def get_recovery_time(snapshots: List[PortfolioSnapshot]) -> float:
@@ -94,7 +94,7 @@ def get_recovery_time(snapshots: List[PortfolioSnapshot]) -> float:
     if not snapshots:
         return 0.0
 
-    max_drawdown_absolute = get_max_drawdown_absolute(snapshots)
+    max_drawdown_absolute = abs(get_max_drawdown_absolute(snapshots))
 
     if max_drawdown_absolute == 0:
         return 0.0

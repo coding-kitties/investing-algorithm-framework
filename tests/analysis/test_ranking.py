@@ -3,6 +3,8 @@ from datetime import datetime, date, timezone
 
 from investing_algorithm_framework.analysis.ranking import create_weights, \
     combine_backtest_metrics, rank_results, normalize, compute_score
+from investing_algorithm_framework.analysis.robustness import \
+    rank_by_cross_study_robustness
 from investing_algorithm_framework.domain import BacktestEvaluationFocus, \
     Trade, BacktestMetrics, Backtest, \
     BacktestSummaryMetrics, OperationalException, BacktestWindow, \
@@ -18,6 +20,28 @@ def _backtest_window(start_date, end_date):
 
 class TestCreateWeights(unittest.TestCase):
     """Tests for the create_weights function."""
+
+    def test_smaller_loss_scores_higher(self):
+        weights = create_weights()
+        ranges = {"max_drawdown": (-0.4, -0.1)}
+        self.assertGreater(
+            compute_score(BacktestSummaryMetrics(max_drawdown=-0.1),
+                          weights, ranges),
+            compute_score(BacktestSummaryMetrics(max_drawdown=-0.4),
+                          weights, ranges),
+        )
+
+    def test_smaller_out_of_sample_drawdown_improves_robustness(self):
+        class Result:
+            def get_summary(self, engine, study):
+                loss = -0.20 if study == "train" else -0.10
+                return BacktestSummaryMetrics(max_drawdown=loss)
+
+        rows = rank_by_cross_study_robustness(
+            [Result()], ["test"], "train", focus=None,
+            weights={"max_drawdown": 1},
+        )
+        self.assertEqual(rows[0]["robustness_score"], 2.0)
 
     def test_default_returns_balanced_weights(self):
         """Test that no arguments returns BALANCED weights."""
@@ -301,17 +325,22 @@ class TestCombineMetrics(unittest.TestCase):
             combine_backtest_metrics([])
 
     def test_combine_max_drawdown_takes_worst(self):
-        """Max drawdown should be the worst (maximum) across all metrics."""
+        """The most negative loss is worst, but duration uses the maximum."""
         m1 = BacktestMetrics(
             backtest_window=_backtest_window(datetime(2020, 1, 1), datetime(2020, 12, 31)),
-            max_drawdown=0.10,
+            max_drawdown=-0.10, max_drawdown_absolute=-400,
+            max_daily_drawdown=-0.05, max_drawdown_duration=12,
         )
         m2 = BacktestMetrics(
             backtest_window=_backtest_window(datetime(2020, 1, 1), datetime(2020, 12, 31)),
-            max_drawdown=0.30,
+            max_drawdown=-0.30, max_drawdown_absolute=-300,
+            max_daily_drawdown=-0.07, max_drawdown_duration=5,
         )
         combined = combine_backtest_metrics([m1, m2])
-        self.assertEqual(0.30, combined.max_drawdown)
+        self.assertEqual(-0.30, combined.max_drawdown)
+        self.assertEqual(-400, combined.max_drawdown_absolute)
+        self.assertEqual(-0.07, combined.max_daily_drawdown)
+        self.assertEqual(12, combined.max_drawdown_duration)
 
     def test_combine_number_of_trades_summed(self):
         """Number of trades should be summed, not averaged."""

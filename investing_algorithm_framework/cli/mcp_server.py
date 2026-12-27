@@ -142,7 +142,7 @@ def _per_window_table(bt):
                 f"| {_fmt_pct(m.cagr)} "
                 f"| {_fmt_dec(m.sharpe_ratio)} "
                 f"| {_fmt_dec(m.sortino_ratio)} "
-                f"| {_fmt_pct(abs(m.max_drawdown) if m.max_drawdown else None)} "  # noqa: E501
+                f"| {_fmt_pct(m.max_drawdown)} "
                 f"| {_fmt_pct(m.win_rate)} "
                 f"| {m.number_of_trades or 0} |"
             )
@@ -2243,7 +2243,7 @@ class BacktestMCPServer:
                         f"| {_fmt_pct(s.cagr)} "
                         f"| {_fmt_dec(s.sharpe_ratio)} "
                         f"| {_fmt_dec(s.sortino_ratio)} "
-                        f"| {_fmt_pct(abs(s.max_drawdown) if s.max_drawdown else None)} "  # noqa: E501
+                        f"| {_fmt_pct(s.max_drawdown)} "
                         f"| {_fmt_pct(s.win_rate)} "
                         f"| {cs_str} "
                         f"| {ss_str} "
@@ -2841,7 +2841,7 @@ class BacktestMCPServer:
                         f"| {_fmt_pct(s.cagr)} "
                         f"| {_fmt_dec(s.sharpe_ratio)} "
                         f"| {_fmt_dec(s.sortino_ratio)} "
-                        f"| {_fmt_pct(abs(s.max_drawdown) if s.max_drawdown else None)} "  # noqa: E501
+                        f"| {_fmt_pct(s.max_drawdown)} "
                         f"| {_fmt_pct(s.win_rate)} "
                         f"| {_fmt_dec(s.profit_factor)} |\n"
                     )

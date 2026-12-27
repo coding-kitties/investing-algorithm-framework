@@ -548,7 +548,7 @@ backtest_utils import (
             ):
                 best_win_rate = {'v': wr, 'n': s['name']}
             if dd is not None and (
-                lowest_dd['v'] is None or dd < lowest_dd['v']
+                lowest_dd['v'] is None or abs(dd) < abs(lowest_dd['v'])
             ):
                 lowest_dd = {'v': dd, 'n': s['name']}
 
