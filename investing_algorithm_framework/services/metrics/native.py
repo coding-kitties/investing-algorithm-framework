@@ -19,7 +19,8 @@ NATIVE_METRICS = frozenset({
 def native_risk_metrics(snapshots):
     import iaf_confluence_native as native
 
-    if getattr(native, 'DRAWDOWN_SEMANTICS_VERSION', None) != 'drawdown-v1':
+    version = getattr(native, 'DRAWDOWN_SEMANTICS_VERSION', None)
+    if version != 'signed-drawdown-v1':
         raise NativeMetricsUnsupported('Native risk metric version mismatch')
     ordered = sorted(snapshots, key=lambda snapshot: snapshot.created_at)
     values, flows, times, elapsed = [], [], [], []
@@ -51,7 +52,7 @@ def native_risk_metrics(snapshots):
         raw, growth, adjusted = native.risk_metrics(values, flows, elapsed)
     except ValueError as exc:
         raise NativeMetricsUnsupported(str(exc)) from exc
-    absolute = abs(values[raw[4]] - values[raw[5]]) if raw[2] else 0.0
+    absolute = values[raw[5]] - values[raw[4]] if raw[2] else 0.0
     return {
         'equity_curve': list(zip(values, times)),
         'drawdown_series': list(zip(raw[0], times)),

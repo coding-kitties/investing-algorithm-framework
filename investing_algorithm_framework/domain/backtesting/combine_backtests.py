@@ -151,6 +151,19 @@ def _trade_population_count(metrics, name):
     return count
 
 
+def worst_drawdown(drawdowns):
+    """Return the worst signed loss, accepting older positive-only runs."""
+    smallest = min(drawdowns, default=None)
+    if smallest is None:
+        return None
+    largest = max(drawdowns)
+    if smallest < 0 < largest:
+        raise ValueError(
+            "Cannot aggregate mixed max_drawdown sign conventions."
+        )
+    return -largest if largest > 0 else smallest
+
+
 def _compound_percentage_returns(percentages):
     """
     Compound percentage returns across multiple periods.
@@ -497,7 +510,7 @@ def generate_backtest_summary_metrics(
     - Window return: paired PnL divided by paired initial capital
     - Window ratios: descriptive weighted averages, not portfolio metrics
     - Trade-based metrics (win rate, avg trade return): weighted by trade count
-    - Max drawdown: largest nonnegative magnitude across all periods
+    - Max drawdown: most negative signed loss across all periods
     - Counts (number of trades): summed
 
     Finite-input and denominator policy:
@@ -559,7 +572,7 @@ def generate_backtest_summary_metrics(
             aggregation_semantics_version=AGGREGATION_SEMANTICS_VERSION,
             aggregation_mode="independent_windows",
             return_definition="net_pnl_over_initial_capital",
-            drawdown_definition="worst_window_positive_magnitude",
+            drawdown_definition="worst_window_signed_drawdown",
             window_count_expected=expected_window_count,
             window_count_evaluated=0,
             window_count_missing=expected_window_count,
@@ -828,9 +841,6 @@ def generate_backtest_summary_metrics(
             )
 
     # === MAX DRAWDOWN ===
-    # Current producers emit nonnegative magnitudes. Consistently negative
-    # values are accepted as the documented legacy convention and migrated.
-    # Mixed signs are ambiguous and must not be normalized silently.
     drawdowns, drawdown_excluded = _valid_values(
         window_ids, per_window("max_drawdown")
     )
@@ -839,14 +849,7 @@ def generate_backtest_summary_metrics(
         drawdown_excluded,
         len(drawdowns),
     )
-    has_positive_drawdown = any(value > 0 for value in drawdowns)
-    has_negative_drawdown = any(value < 0 for value in drawdowns)
-    if has_positive_drawdown and has_negative_drawdown:
-        raise ValueError(
-            "Cannot aggregate mixed max_drawdown sign conventions."
-        )
-    drawdown_magnitudes = [abs(value) for value in drawdowns]
-    max_drawdown = max(drawdown_magnitudes) if drawdown_magnitudes else None
+    max_drawdown = worst_drawdown(drawdowns)
 
     # Negative measured durations are not validated here.
     drawdown_durations, _ = valid("max_drawdown_duration")
@@ -1084,7 +1087,7 @@ def generate_backtest_summary_metrics(
         aggregation_semantics_version=AGGREGATION_SEMANTICS_VERSION,
         aggregation_mode="independent_windows",
         return_definition="net_pnl_over_initial_capital",
-        drawdown_definition="worst_window_positive_magnitude",
+        drawdown_definition="worst_window_signed_drawdown",
         window_count_expected=expected_window_count,
         window_count_evaluated=number_of_windows,
         window_count_missing=window_count_missing,

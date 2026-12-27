@@ -185,10 +185,11 @@ for environment, cold-call costs and remaining gates.
 
 ## Shared Risk Metrics
 
-Rebuild the wheel to enable the `drawdown-v1` kernel. It computes raw and
+Rebuild the wheel to enable the `signed-drawdown-v1` kernel. It computes raw and
 cash-flow-adjusted drawdown series, maximum losses and durations, plus TWR equity
-compounding. Raw drawdowns retain nonpositive equity after a positive high-water
-mark, allowing losses beyond 100%. Other metrics stay Python; the event loop is
+compounding. Both curves retain nonpositive equity after a positive high-water
+mark. Fractional and currency losses are negative, including losses beyond
+100%; durations remain nonnegative. Other metrics stay Python; the event loop is
 not rewritten in Rust.
 
 ```python

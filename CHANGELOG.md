@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** New backtest summaries use aggregation semantics version 1.
+  Percentage and currency drawdowns are signed losses (zero or negative),
+  including daily and time-weighted drawdowns. Durations remain nonnegative.
+  Recompute historical results before comparison and start a new optimizer
+  search rather than resuming a checkpoint from the previous convention.
 - Python event backtests read open and created orders directly from resident
   storage for status-only list queries, bypassing the SQLite history index.
 

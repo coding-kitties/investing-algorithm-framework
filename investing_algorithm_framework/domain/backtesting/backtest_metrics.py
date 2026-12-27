@@ -94,12 +94,10 @@ class BacktestMetrics:
             during the backtest.
         drawdown_series (BacktestHistory): A series of drawdown
             values over the backtest period.
-        max_drawdown (float): The maximum drawdown observed during
-            the backtest.
-        max_drawdown_absolute (float): The maximum absolute drawdown
-            observed during the backtest.
-        max_daily_drawdown (float): The maximum daily drawdown
-            observed during the backtest.
+        max_drawdown (float): Worst signed peak-to-trough return.
+        max_drawdown_absolute (float): Worst signed peak-to-trough
+            change in currency units.
+        max_daily_drawdown (float): Worst signed daily decline.
         max_drawdown_duration (int): The duration of the maximum
             drawdown in days.
         trades_per_year (float): The average number of trades

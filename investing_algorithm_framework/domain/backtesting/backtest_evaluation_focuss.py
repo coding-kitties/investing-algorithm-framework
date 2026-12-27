@@ -145,8 +145,8 @@ class BacktestEvaluationFocus(Enum):
                 "calmar_ratio": 1.0,
                 "profit_factor": 1.5,
 
-                # Risk management (penalties for bad metrics)
-                "max_drawdown": -1.5,
+                # Signed drawdown is better when closer to zero.
+                "max_drawdown": 1.5,
                 "max_drawdown_duration": -0.5,
                 "annual_volatility": -0.8,
 
@@ -180,7 +180,7 @@ class BacktestEvaluationFocus(Enum):
 
                 # Risk secondary (but still important)
                 "sharpe_ratio": 1.0,
-                "max_drawdown": -1.0,
+                "max_drawdown": 1.0,
 
                 # Activity level (need some trades)
                 "number_of_trades": 0.5,
@@ -211,7 +211,7 @@ class BacktestEvaluationFocus(Enum):
                 "percentage_positive_trades": 1.0,
 
                 # Risk management for frequent trading
-                "max_drawdown": -1.5,
+                "max_drawdown": 1.5,
                 "sharpe_ratio": 1.0,
                 "profit_factor": 1.2,
 
@@ -231,7 +231,7 @@ class BacktestEvaluationFocus(Enum):
                 "calmar_ratio": 2.0,
 
                 # Risk management (strong penalties)
-                "max_drawdown": -3.0,
+                "max_drawdown": 3.0,
                 "max_drawdown_duration": -1.5,
                 "annual_volatility": -2.0,
 

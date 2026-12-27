@@ -102,7 +102,16 @@ class TestTwrDrawdown(unittest.TestCase):
 
         # TWR drawdown is unaffected by the deposit
         twr_dd = get_twr_max_drawdown(snaps)
-        self.assertAlmostEqual(twr_dd, 0.20, places=2)
+        self.assertAlmostEqual(twr_dd, -0.20, places=2)
+
+    def test_total_loss_and_negative_equity(self):
+        for value, expected in [(0, -1.0), (-20, -1.2)]:
+            with self.subTest(value=value):
+                snaps = self._seq([(100, 0), (value, 0)])
+                self.assertAlmostEqual(get_twr_max_drawdown(snaps), expected)
+                self.assertAlmostEqual(
+                    get_twr_drawdown_series(snaps)[-1][0], expected
+                )
 
     def test_twr_drawdown_series_matches_no_deposit_case(self):
         # Without deposits, TWR series and raw series should yield the
@@ -135,7 +144,7 @@ class TestTwrDrawdown(unittest.TestCase):
                     MockSnapshot(v, self.start + timedelta(days=i))
                     for i, v in enumerate(values)
                 ]
-                self.assertEqual(1.0, get_twr_max_drawdown(snaps))
+                self.assertEqual(-1.0, get_twr_max_drawdown(snaps))
                 self.assertEqual(
                     get_max_drawdown(snaps), get_twr_max_drawdown(snaps)
                 )
