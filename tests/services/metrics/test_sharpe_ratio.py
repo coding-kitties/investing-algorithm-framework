@@ -99,7 +99,32 @@ class TestGetSharpeRatio(TestCase):
         ]
 
         sharpe_ratio = get_sharpe_ratio(snapshots, risk_free_rate=0.024)
-        self.assertAlmostEqual(sharpe_ratio, 3.386, places=1)
+
+        # Independent calculation on forward-filled daily values.
+        by_day = dict(zip(dates, total_values))
+        daily = [by_day[dates[0]]]
+        day = dates[0]
+        while day < dates[-1]:
+            day += timedelta(days=1)
+            daily.append(by_day.get(day, daily[-1]))
+        returns = [b / a - 1 for a, b in zip(daily, daily[1:])]
+        expected = (mean(returns) * 365 - 0.024) / (
+            stdev(returns) * math.sqrt(365)
+        )
+        self.assertAlmostEqual(sharpe_ratio, expected, places=10)
+
+    def test_full_run_matches_last_rolling_value_under_one_year(self):
+        """Runs under a year use the same series as the rolling Sharpe."""
+        values = [1000.0]
+        for i in range(180):
+            values.append(values[-1] * (1.012 if i % 3 else 0.97))
+        snapshots = self._create_snapshots(values)
+
+        self.assertAlmostEqual(
+            get_sharpe_ratio(snapshots, risk_free_rate=0.027),
+            get_rolling_sharpe_ratio(snapshots, risk_free_rate=0.027)[-1][0],
+            places=10,
+        )
 
     def test_sharpe_ratio_excellent(self):
         """Test Sharpe ratio > 3.0 (excellent performance)."""

@@ -32,15 +32,9 @@ Sharpe Ratio Formula:
 
 - You can also calculate a **rolling Sharpe Ratio** (e.g., over a 90-day window) to detect changes in performance stability over time.
 
-Mean daily return is either based on the real returns from the backtest or the CAGR, depending on the data duration.
-
-When do we use actual returns vs CAGR?
-
-| Data Duration | Use This Approach                                               | Reason                                                            |
-| ------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **< 1 year**  | Use **CAGR** directly and avoid Sharpe Ratio                    | Not enough data to estimate volatility robustly                   |
-| **1–2 years** | Use **CAGR + conservative vol estimate** OR Sharpe with caution | Sharpe may be unstable, consider adding error bars or disclaimers |
-| **> 2 years** | Use **Sharpe Ratio** based on periodic returns                  | Adequate data to reliably estimate risk-adjusted return           |
+The mean and the standard deviation both come from the daily time-weighted
+return series. CAGR is not used, so a full run and a rolling window over the
+same days give the same ratio.
 
 """
 
@@ -52,8 +46,7 @@ import numpy as np
 import pandas as pd
 
 from investing_algorithm_framework.domain import PortfolioSnapshot
-from .mean_daily_return import get_mean_daily_return
-from .standard_deviation import get_daily_returns_std
+from ._returns_helper import daily_twr_returns
 
 
 def get_sharpe_ratio(
@@ -74,9 +67,15 @@ def get_sharpe_ratio(
     Returns:
         float: The Sharpe Ratio.
     """
-    snapshots = sorted(snapshots, key=lambda s: s.created_at)
-    mean_daily_return = get_mean_daily_return(snapshots)
-    std_daily_return = get_daily_returns_std(snapshots)
+    # Mean and deviation come from one series, the same as the rolling
+    # Sharpe. A CAGR-based mean does not match the deviation.
+    returns = daily_twr_returns(snapshots)
+
+    if len(returns) < 2:
+        return float('nan')
+
+    mean_daily_return = returns.mean()
+    std_daily_return = returns.std()
 
     if std_daily_return == 0:
         return float('nan')  # Avoid division by zero
@@ -109,7 +108,6 @@ def get_rolling_sharpe_ratio(
 
     # TWR-adjusted daily returns so external deposits/withdrawals do not
     # contaminate the rolling Sharpe.
-    from ._returns_helper import daily_twr_returns
     returns_s = daily_twr_returns(snapshots)
 
     # Rolling Annualised Sharpe
