@@ -2,33 +2,75 @@
 
 from collections.abc import Container
 
-from finterion_charts import ChartSpec
+from finterion_charts import ChartCanvas, ChartSpec
 
-from .._chart_data import equity_series, history_series, require_runs
-from ._common import ChartTheme, _line_chart, _strategy_legend_labels
+from investing_algorithm_framework.domain import (
+    Backtest, BacktestEngine, WindowPart,
+)
+from .._chart_data import (
+    BacktestSource, equity_series, history_series, window_runs,
+)
+from ._benchmarks import BenchmarkLabels, Benchmarks, _aligned_benchmarks
+from ._window_canvas import _window_view
+from ._common import (
+    ChartTheme, _line_chart, _strategy_legend_labels, _validate_chart_height,
+)
 
 
 def create_drawdown_chart(
-    backtests, *, theme: ChartTheme = "finterion-light",
-) -> ChartSpec:
+    backtests: BacktestSource | None = None, *,
+    backtest: Backtest | None = None,
+    title: str = "Drawdown (fraction of peak)",
+    window_name: str | None = None,
+    window_part: WindowPart | str | None = None,
+    engine: BacktestEngine | str | None = None,
+    benchmarks: Benchmarks | None = None,
+    benchmark_labels: BenchmarkLabels | None = None,
+    theme: ChartTheme = "finterion-light",
+    chart_height: int | None = None,
+) -> ChartSpec | ChartCanvas:
     """Overlay full-history drawdowns (decimal fractions, not percentages).
 
     Stored drawdowns are preferred. Otherwise derive from the complete equity
     history, preserving the high-water mark rather than resetting per view.
+    Benchmark peaks start at the first available quote on the chart timeline.
     """
-    return _line_chart(
-        _drawdown_curves(backtests), "Drawdown (fraction of peak)",
-        theme=theme,
+    _validate_chart_height(chart_height)
+    runs = window_runs(
+        backtests, backtest, engine=engine, window_name=window_name,
+        window_part=window_part,
+    )
+    return _window_view(
+        runs, title, chart_height,
+        lambda group: _drawdown_chart(
+            group, title, theme, chart_height, benchmarks, benchmark_labels,
+        ),
     )
 
 
+def _drawdown_chart(
+    runs, title, theme, chart_height, benchmarks, benchmark_labels,
+) -> ChartSpec:
+    curves = _drawdown_curves(
+        (label, bt, run) for _, label, bt, run, _ in runs
+    )
+    for label, values in _aligned_benchmarks(
+        curves, benchmarks, benchmark_labels,
+    ):
+        peak = values.cummax()
+        curves[label] = (values - peak) / peak
+    chart = _line_chart(curves, title, theme=theme)
+    chart.display.chart_min_height = chart_height
+    return chart.validate()
+
+
 def _drawdown_curves(
-    backtests, daterange=None, *, strategy_labels=False,
+    runs, daterange=None, *, strategy_labels=False,
     reserved: Container[str] = (),
 ):
     curves = {}
     strategies = {}
-    for label, backtest, _, _, run in require_runs(backtests):
+    for label, backtest, run in runs:
         if daterange is not None and (
             run.backtest_end_date < daterange.start_date
             or run.backtest_start_date > daterange.end_date

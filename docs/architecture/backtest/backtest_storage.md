@@ -22,7 +22,7 @@ It stores:
 - Summary metrics (cross-window scalar roll-ups) per engine, per study
 - Per-universe summary caches (`summaries_by_universe`)
 - Per-run heavy time series: equity curve, drawdown, monthly/yearly
-  returns, rolling Sharpe, TWR variants — extracted as Parquet blobs
+  returns, rolling Sharpe/Sortino/volatility, TWR variants — extracted as Parquet blobs
 - Trades, orders, positions, portfolio snapshots (msgpack inline)
 - Signals, recorded values, data-source descriptors
 - Algorithm ID, strategy IDs, parameters, tag, metadata
@@ -170,7 +170,7 @@ studies/<study_name>/<engine>_runs/<index>/metrics/<field_name>.parquet
 
 where `<engine>` is `vector` or `event`, `<index>` is the zero-based
 offset of the run within that engine's run list, and `<field_name>` is
-one of the eight series listed below.
+one of the series listed below.
 
 The original field in `backtest_metrics` is replaced with a blob reference:
 
@@ -181,16 +181,18 @@ The original field in `backtest_metrics` is replaced with a blob reference:
 On read, blob references are resolved back to `[(value, iso_string), ...]`
 so consumers always see the same shape regardless of storage format.
 
-### 3.2 Which eight fields are extracted
+### 3.2 Which fields are extracted
 
-All eight share the shape `List[[float_value, iso_datetime]]` when inline:
+All share the shape `List[[float_value, iso_datetime]]` when inline:
 
 | Field                      | Notes |
 |----------------------------|-------|
 | `equity_curve`             | Portfolio value over time. |
 | `drawdown_series`          | Drawdown vs running peak (decimal, ≤ 0). |
 | `cumulative_return_series` | Cumulative return vs `initial_unallocated`. |
-| `rolling_sharpe_ratio`     | Rolling Sharpe; window size is engine-defined. |
+| `rolling_sharpe_ratio`     | Annualized Sharpe over up to 365 daily returns, minimum 30. |
+| `rolling_sortino_ratio`    | Same window; downside RMS of negative excess returns over all observations. |
+| `rolling_volatility`       | Same window; sample standard deviation multiplied by √365. |
 | `monthly_returns`          | One point per month; timestamp = end-of-month UTC. |
 | `yearly_returns`           | One point per year; timestamp = year-boundary date. |
 | `twr_equity_curve`         | Time-weighted-return variant — cash flows scrubbed. |
@@ -210,7 +212,7 @@ Each blob is a two-column Parquet table (zstd level 5):
 - If a series has fewer than 2 usable entries it is left **inline**
   (Parquet per-file overhead exceeds the savings for tiny series).
 - Readers MUST handle both blob references and inline lists for every
-  one of the eight fields.
+  one of these fields.
 - `summary_only=True` skips Parquet decode; blob fields come back as `[]`.
 
 ---
@@ -247,7 +249,7 @@ save_bundle(backtest, path, *, include_ohlcv=False, summary_only=False) -> Path
 
 1. Calls `backtest.to_dict()` to get the canonical dict.
 2. Adds `"format_version": BUNDLE_FORMAT_VERSION`.
-3. Extracts the eight heavy series into Parquet blobs per study/engine/run.
+3. Extracts the heavy series into Parquet blobs per study/engine/run.
 4. Writes atomically (`<target>.tmp` → `os.replace`).
 
 If `path` is a directory, the filename resolves to `<algorithm_id>.iafbt`.
@@ -265,7 +267,7 @@ open_bundle(path, *, summary_only=False) -> Backtest
 5. Resolves every `{"@blob": ...}` reference (skipped when `summary_only=True`).
 
 `summary_only=True` is the fast path for ranking pipelines — all scalar
-summary metrics are populated; the eight heavy series come back as `[]`.
+summary metrics are populated; the heavy series come back as `[]`.
 
 ### 5.3 Detection
 
@@ -351,7 +353,7 @@ Serialised `BacktestMetrics`. Three layers:
    self-contained.
 2. **Scalar metrics** — every numeric performance / risk statistic. Always
    inline; populated by `summary_only=True`.
-3. **Heavy time series** — the eight fields extracted into Parquet blobs
+3. **Heavy time series** — the fields extracted into Parquet blobs
    (see §3). Come back as `[(value, iso_string), ...]` on read.
 
 Key scalar fields:

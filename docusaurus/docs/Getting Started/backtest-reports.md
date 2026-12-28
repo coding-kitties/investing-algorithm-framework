@@ -141,14 +141,166 @@ backtest_table(results).sort_by(
 ).display_in_jupyter()
 # Here, results is a BacktestIndex.
 detail = results.filter(
-    lambda row: row["algorithm_id"] == "my-strategy"
-    and row["engine_type"] == "event",
+    algorithm_id="my-strategy",
+    engine="event",
     study="my-study",
-).filter(window=0)
+    window=0,
+)
 create_trades_table(detail).display_in_jupyter()
 ```
 
-Charts have one module per view under `investing_algorithm_framework.analysis.charts`;
+To select a named window, use `window_name` instead of `window`.
+`window_part` filters recorded runs by their train or test role. Omit it
+to keep both. The result is a new index with recalculated summaries.
+
+```python
+from investing_algorithm_framework import WindowPart, create_equity_chart
+
+training = results.filter(
+    engine="vector",
+    study="my-study",
+    algorithm_id="my-strategy",
+    window_name="2025 H1",
+    window_part=WindowPart.TRAIN,
+)
+backtest = training.first()
+if backtest is not None:
+    chart = create_equity_chart(backtest=backtest, chart_height=700)
+    chart.show()
+```
+
+`first()` returns `None` for an empty index. To compare strategies, pass
+the filtered index directly instead of calling `first()`. Both builders
+accept a backtest, an iterable of backtests, or an index.
+
+```python
+from investing_algorithm_framework import create_equity_drawdown_chart
+
+selection = results.filter(
+    engine="vector", study="my-study", window_part=WindowPart.TRAIN,
+)
+chart = create_equity_chart(
+    backtests=selection, title="Equity", window_name="2025 H1",
+    chart_height=400,
+)
+canvas = create_equity_drawdown_chart(
+    backtests=selection, title="Equity and drawdown",
+    layout="stack", chart_height=400, height=1200,
+)
+```
+
+One matching window produces a standalone chart with all selected strategies
+overlaid, even if the index already narrowed the selection. Multiple windows
+produce a canvas with a dropdown by default (`layout="single"`) or one chart
+per row (`layout="stack"`). `chart_height` sizes a standalone chart or each
+stacked chart; `height` sizes the notebook canvas. Equity and benchmarks
+start at 1 independently in each window.
+
+To overlay a price series, pass `benchmarks=[{"btc": close}]` and
+`benchmark_labels=[{"btc": "BTC/EUR"}]`, where `close` is a pandas Series
+with a DatetimeIndex.
+
+For drawdowns alone, `create_drawdown_chart` overlays the selected runs on
+one timeline. Each benchmark uses the latest quote available at each chart
+timestamp. Missing prices before the first quote remain gaps.
+
+```python
+from investing_algorithm_framework import create_drawdown_chart
+
+chart = create_drawdown_chart(
+    backtests=selection, title="Drawdown Chart", window_name="2025 H1",
+    benchmarks=[{"btc": close}], benchmark_labels=[{"btc": "BTC/EUR"}],
+    chart_height=400,
+)
+```
+
+### Return charts
+
+All five return charts reserve 32 pixels for each panel title within the
+chart height. Use the same selection options across the five views. Pass a filtered index
+to compare strategies. The calendar shows one panel per run and shares
+benchmark panels across runs with the same start and end dates.
+Total, calendar, monthly and yearly returns use strategy IDs for legends,
+panel titles and heatmap rows. Ambiguous IDs retain the full run label.
+Pass `strategy_labels=False` to always show full run labels.
+
+```python
+from investing_algorithm_framework import (
+   WindowPart, create_total_returns_chart, create_calendar_returns_chart,
+   create_monthly_returns_chart, create_yearly_returns_chart,
+   create_return_distribution_chart,
+)
+
+options = dict(
+   backtests=results.filter(study="my-study", algorithm_id="my-strategy"),
+   engine="vector", window_name="2025 H1", window_part=WindowPart.TRAIN,
+   chart_height=400, theme="terminal",
+)
+total = create_total_returns_chart(title="Total returns", **options)
+calendar = create_calendar_returns_chart(**options)
+monthly = create_monthly_returns_chart(**options)
+yearly = create_yearly_returns_chart(kind="bar", **options)
+distribution = create_return_distribution_chart(bins=30, **options)
+```
+
+The total returns line uses recorded cumulative returns or, if unavailable,
+equity divided by starting equity minus one. A value of `0.10` means +10%.
+The calendar groups months by year. Monthly and yearly comparisons default
+to heatmaps; use `kind="bar"` for bars. A partial year's return covers only
+the recorded period. The distribution is a histogram of daily returns.
+
+Omit `window_name` from both the index filter and the chart builder to
+compare windows using a dropdown. All five return charts and standalone
+drawdown group strategies and benchmarks by window. A single matching
+window produces a standalone chart. The distribution chart's explicit
+`layout="grid"` keeps its run checkboxes instead of a window dropdown.
+
+Pass `benchmarks=[{"btc": close}]` and `benchmark_labels=[{"btc": "BTC/EUR"}]`
+to compare daily returns in either stacked or grid layout. Strategies with
+the same date range share a benchmark histogram. Only consecutive UTC days
+with observed closing prices contribute returns.
+
+### Rolling risk and backtest windows
+
+Use `window_name` to select a backtest window.
+Rolling charts and asset correlations show a dropdown when multiple
+windows match. The timeline and comparison keep all windows visible.
+
+```python
+from investing_algorithm_framework import (
+    create_rolling_sharpe_chart, create_rolling_risk_chart,
+    create_rolling_sortino_chart, create_rolling_volatility_chart,
+    create_backtest_window_chart, create_window_comparison_chart,
+    create_window_correlation_chart,
+)
+
+sharpe = create_rolling_sharpe_chart(selection)
+sortino = create_rolling_sortino_chart(selection)
+volatility = create_rolling_volatility_chart(selection)
+risk = create_rolling_risk_chart(
+    selection, metric="all", chart_height=800, height=1000,
+)
+timeline = create_backtest_window_chart(selection, reference=prices)
+comparison = create_window_comparison_chart(selection, metric="sharpe_ratio")
+correlation = create_window_correlation_chart(
+    selection, assets_data={"BTC": prices, "ETH": eth_prices},
+)
+```
+
+Supply price DataFrames with a datetime index and a `Close` column.
+Correlation compares asset returns, not strategy returns. Rolling risk
+shows Sharpe, Sortino and annualized volatility together with `metric="all"`.
+For rolling charts, `height` sizes the multi-window notebook canvas in
+pixels. `chart_height` sets the minimum height of each chart, including
+standalone charts.
+All rolling charts read recorded `.obtf` histories only. Backtests use
+up to 365 daily returns, require at least 30 observations and annualize
+on a 365-day basis. Warmup periods and undefined ratios appear as gaps.
+If a selected run lacks a requested history, the chart raises `ValueError`.
+Older bundles with only rolling Sharpe still support the Sharpe chart.
+Regenerate them with the default metrics for the combined view.
+
+Chart builders live under `investing_algorithm_framework.analysis.charts`;
 tables share `investing_algorithm_framework.analysis.tables.table`. Imports from
 these packages/modules and the framework root are supported. Existing `create_*`
 names remain compatible. `backtest_table` defaults to summary metrics; pass

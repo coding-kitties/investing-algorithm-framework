@@ -21,7 +21,8 @@ from investing_algorithm_framework import (
     create_monte_carlo_chart, create_orders_table, create_portfolio_chart,
     create_price_chart, create_protective_rules_table,
     create_return_distribution_chart, create_returns_chart,
-    create_rolling_risk_chart, create_study_results_table, create_trades_table,
+    create_rolling_sharpe_chart, create_rolling_sortino_chart,
+    create_rolling_volatility_chart, create_study_results_table, create_trades_table,
     create_window_chart, create_window_comparison_chart,
     create_window_correlation_chart, create_window_coverage_table,
     save_backtests_to_directory,
@@ -184,10 +185,12 @@ def build_views(
             benchmark_label="Supplied close-price benchmark",
         ), "lines", view_owners=owners + ["__benchmark__"])
     add("Drawdown", lambda: drawdown_chart(index), "lines")
-    for metric in ("sharpe", "sortino", "volatility"):
-        add(f"Rolling {metric}", lambda metric=metric: create_rolling_risk_chart(
-            index, metric=metric, window=30,
-        ), "lines")
+    for metric, builder in (
+        ("sharpe", create_rolling_sharpe_chart),
+        ("sortino", create_rolling_sortino_chart),
+        ("volatility", create_rolling_volatility_chart),
+    ):
+        add(f"Rolling {metric}", lambda builder=builder: builder(index), "lines")
     add("Monthly returns", lambda: create_returns_chart(index), "panels")
     add("Yearly returns", lambda: create_returns_chart(index, period="yearly"), "panels")
     add("Return distribution", lambda: create_return_distribution_chart(index), "panels")

@@ -12,6 +12,8 @@ from finterion_charts import ChartSpec, Indicator, Theme, ThemeName
 from .._chart_data import equity_series, history_series
 
 
+_RETURN_TITLE_SPACE = 32
+
 _EQUITY_COLORS = (
     "#10b981", "#3b82f6", "#f59e0b", "#ef4444",
     "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16",
@@ -33,6 +35,14 @@ def _strategy_legend_labels(
 ChartTheme = ThemeName | Theme | Literal["light", "dark", "terminal"]
 
 
+def _validate_chart_height(chart_height: int | None) -> None:
+    if chart_height is not None and (
+        isinstance(chart_height, bool) or not isinstance(chart_height, int)
+        or chart_height <= 0
+    ):
+        raise ValueError("chart_height must be a positive integer in pixels.")
+
+
 def _resolve_theme(theme: ChartTheme) -> Theme:
     if theme == "light":
         return Theme.finterion_light
@@ -47,6 +57,7 @@ def _line_chart(
     curves: dict[str, pd.Series], title: str, *,
     area_colors: tuple[str, ...] | None = None,
     theme: ChartTheme = "finterion-light",
+    panel_id: str = "series",
 ) -> ChartSpec:
     if not curves:
         raise ValueError(f"{title}: no selected data.")
@@ -75,7 +86,7 @@ def _line_chart(
     colors = area_colors or _EQUITY_COLORS
     indicators = []
     for index, label in enumerate(curves):
-        column = f"series_{index}"
+        column = f"{panel_id}_{index}"
         spec.with_column(column, aligned.iloc[:, index].to_numpy())
         color = colors[index % len(colors)]
         indicators.append(Indicator(
@@ -87,7 +98,7 @@ def _line_chart(
         ))
     primary = indicators[0]
     spec.add_panel(Indicator.panel(
-        id="series", weight=1, title=title, values=primary.values,
+        id=panel_id, weight=1, title=title, values=primary.values,
         kind=primary.kind, lower_values=primary.lower_values,
         label=primary.label, color=primary.color, glow=primary.glow,
         overlays=indicators[1:], y_range=bounds,

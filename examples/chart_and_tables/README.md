@@ -12,7 +12,8 @@ the cells from top to bottom. Saved outputs are included. The notebook:
 - Runs nine vector backtests: three strategies across 2025 H1, 2025 H2, and 2026 H1,
   using independent EUR 10,000 portfolios, 0.25% fees per fill, and train-only
   in-sample windows. A Finterion table summarizes the nine completed runs.
-- Shows 24 chart/table outputs, all built from `BacktestIndex` objects.
+- Shows 27 chart/table views, including rolling Sharpe, combined rolling
+  risk, a training timeline, a window comparison and asset correlations.
   The [equity and drawdown dashboard](./output/notebook/half_years/equity_drawdown_by_window.html)
   uses a window selector to switch between equity-vs-BTC charts with red
   drawdown areas.
@@ -30,9 +31,8 @@ The first execution requires Bitvavo's public API; subsequent runs reuse
 the raw CSVs under `output/notebook/half_years/data/`. Backtest bundles and the
 saved index are under `output/notebook/half_years/backtests/`. These generated
 files are ignored.
-The notebook works with the pinned **Finterion Charts 1.8.0**. An optional
-notebook-only local **1.9.0** build enables a 240-pixel minimum heatmap row
-label width. The notebook itself never installs or upgrades packages.
+The notebook uses the pinned **Finterion Charts 1.10.0**. Restart the kernel
+after upgrading. The notebook itself never installs or upgrades packages.
 
 The notebook shows raw coverage and any missing Bitvavo timestamps in Finterion tables and
 keeps the raw data unchanged for candle charts. Backtest inputs explicitly use
@@ -46,7 +46,7 @@ configuration's gap-filling flag.
 ## Offline gallery
 
 The gallery demonstrates every standalone view using **finterion-charts
-1.8.0**, pinned in the framework dependencies. It runs without a server,
+1.10.0**, pinned in the framework dependencies. It runs without a server,
 credentials, market-data downloads, or a newer chart library.
 
 From the repository root:
@@ -210,14 +210,17 @@ Index study/engine/universe filters are retained when a bundle is opened.
 | `create_returns_chart` | `period="monthly"` or `"yearly"`; `kind="heatmap"` compares recorded returns across runs, leaving missing periods blank. A yearly value may cover only part of a year. |
 | `monthly_return_heatmap` (alias `monthly_returns_heatmap`) | Same window mapping and layout options as `equity_drawdowns`. Each calendar year shows Jan–Dec and a compounded total for the covered months. Partial years are labeled and not annualized; the total stays blank if a covered month is missing for that run. The notebook exports `monthly_returns_heatmap.html`. |
 | `yearly_return_heatmap` (alias `yearly_returns_heatmap`) | Same window mapping and layout options as `equity_drawdowns`. Partial returns are labeled in their cells with the local renderer, or on the year header with Finterion Charts 1.8. The notebook exports `yearly_returns_heatmap.html`. |
-| `create_calendar_returns_chart` | One run; missing calendar months stay null |
+| `create_calendar_returns_chart` | One panel per run; missing calendar months stay null |
 | `create_return_distribution_chart` | Daily return histograms; explicit `bins`; `layout="grid"` returns a selectable `ChartCanvas` with one histogram per run. `chart_height` sizes each grid chart (default 320 px), or sets the minimum height of the single stacked chart. Use `run_label(strategy_id, run)` as a callback to customize labels; they must be unique. |
-| `create_rolling_risk_chart` | `metric="sharpe"`, `"sortino"`, `"volatility"`; explicit daily `window`, annualization and risk-free rate |
+| `create_rolling_sharpe_chart` | Requires recorded rolling Sharpe. No chart-side recalculation. |
+| `create_rolling_sortino_chart` | Displays recorded rolling Sortino ratios. |
+| `create_rolling_volatility_chart` | Displays recorded annualized rolling volatility. |
+| `create_rolling_risk_chart` | `metric="all"` requires saved Sharpe, Sortino and volatility histories. Regenerate older `.obtf` files for this view. Choose `"sharpe"` (default), `"sortino"` or `"volatility"` for one panel. |
 | `create_price_chart` | OHLCV DataFrame, `symbol`, optional indicator column names |
 | `create_portfolio_chart` | `view="cash"`, `"allocation"`, `"exposure"`, `"contribution"` |
 | `create_correlation_chart` | Pairwise daily return correlations; explicit minimum common observations |
-| `create_window_chart` | Reference close DataFrame; train/test timeline |
-| `create_window_correlation_chart` | Symbol-to-OHLCV mapping for one selected run's asset correlations |
+| `create_backtest_window_chart` / `create_window_chart` | Reference close DataFrame; shared train/test windows appear once |
+| `create_window_correlation_chart` | Symbol-to-OHLCV mapping for asset correlations within each selected window |
 | `create_window_comparison_chart` | Recorded per-window scalar metric |
 | `create_monte_carlo_chart` | Stored permutation results; explicit `metric` and `bins` |
 | `create_metrics_table` | `level="summary"` or `"run"`; metric names; optional precomputed benchmark metrics |
@@ -288,17 +291,3 @@ PYTHONPATH=/path/to/finterion-charts/bindings/python/src \
 
 Keep the existing framework dependencies installed. No command above resolves
 or downloads a newer chart release.
-
-To try the wider heatmap labels with a local 1.9.0 checkout that includes
-`row_label_width` and its rebuilt embed bundle, install it into the notebook's
-ignored directory instead of replacing the project's pinned package:
-
-```bash
-python -m pip install --no-index --no-deps --no-build-isolation --upgrade \
-  --target examples/chart_and_tables/output/notebook/finterion-1.9 \
-  /path/to/finterion-charts/bindings/python
-```
-
-Run this from the repository root with the project's Python, then restart
-the notebook kernel. Without the local build, the notebook uses 1.8.0 and
-leaves the row label width at the renderer's default.

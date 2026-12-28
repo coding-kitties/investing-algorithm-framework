@@ -25,6 +25,7 @@ def _serialize_metric_point(point):
 
 _METRIC_HISTORY_FIELDS = frozenset({
     'equity_curve', 'cumulative_return_series', 'rolling_sharpe_ratio',
+    'rolling_sortino_ratio', 'rolling_volatility',
     'monthly_returns', 'yearly_returns', 'drawdown_series',
     'twr_equity_curve', 'twr_drawdown_series',
 })
@@ -80,6 +81,8 @@ class BacktestMetrics:
             risk-adjusted return.
         rolling_sharpe_ratio (BacktestHistory): A series of rolling
             Sharpe ratios over the backtest period.
+        rolling_sortino_ratio (BacktestHistory): Annualized Sortino ratios.
+        rolling_volatility (BacktestHistory): Annualized daily volatility.
         sortino_ratio (float): The Sortino ratio of the backtest, focusing
             on downside risk.
         calmar_ratio (float): The Calmar ratio of the backtest, comparing
@@ -289,6 +292,10 @@ class BacktestMetrics:
     max_consecutive_wins: int = 0
     max_consecutive_losses: int = 0
     metadata: Dict[str, str] = field(default_factory=dict)
+    rolling_sortino_ratio: BacktestHistory = \
+        field(default_factory=BacktestHistory)
+    rolling_volatility: BacktestHistory = \
+        field(default_factory=BacktestHistory)
 
     # ------------------------------------------------------------------
     # Derived active-range fields
@@ -375,6 +382,8 @@ class BacktestMetrics:
             "cagr": self.cagr,
             "sharpe_ratio": self.sharpe_ratio,
             "rolling_sharpe_ratio": series(self.rolling_sharpe_ratio),
+            "rolling_sortino_ratio": series(self.rolling_sortino_ratio),
+            "rolling_volatility": series(self.rolling_volatility),
             "sortino_ratio": self.sortino_ratio,
             "calmar_ratio": self.calmar_ratio,
             "omega_ratio": self.omega_ratio,
@@ -634,9 +643,11 @@ class BacktestMetrics:
         data['equity_curve'] = cls._parse_tuple_list_datetime(
             data.get('equity_curve', [])
         )
-        data['rolling_sharpe_ratio'] = cls._parse_tuple_list_datetime(
-            data.get('rolling_sharpe_ratio', [])
-        )
+        for name in (
+            'rolling_sharpe_ratio', 'rolling_sortino_ratio',
+            'rolling_volatility',
+        ):
+            data[name] = cls._parse_tuple_list_datetime(data.get(name, []))
         data['monthly_returns'] = cls._parse_tuple_list_datetime(
             data.get('monthly_returns', [])
         )

@@ -31,7 +31,7 @@ from .returns import get_monthly_returns, get_yearly_returns, \
     get_cumulative_return_series
 from .returns import get_total_return, get_final_value, \
     get_total_growth
-from .sharpe_ratio import get_sharpe_ratio, get_rolling_sharpe_ratio
+from .sharpe_ratio import get_sharpe_ratio, rolling_risk_histories
 from .sortino_ratio import get_sortino_ratio
 from .omega_ratio import get_omega_ratio
 from .ulcer import get_ulcer_index
@@ -615,6 +615,8 @@ def create_backtest_metrics(
             "cagr",
             "sharpe_ratio",
             "rolling_sharpe_ratio",
+            "rolling_sortino_ratio",
+            "rolling_volatility",
             "sortino_ratio",
             "calmar_ratio",
             "omega_ratio",
@@ -912,7 +914,15 @@ def create_backtest_metrics(
     safe_set("final_value", get_final_value, backtest_run.portfolio_snapshots)
     safe_set("cagr", get_cagr, backtest_run.portfolio_snapshots)
     safe_set("sharpe_ratio", get_sharpe_ratio, backtest_run.portfolio_snapshots, risk_free_rate)
-    safe_set("rolling_sharpe_ratio", get_rolling_sharpe_ratio, backtest_run.portfolio_snapshots, risk_free_rate)
+    rolling_fields = {
+        "rolling_sharpe_ratio", "rolling_sortino_ratio", "rolling_volatility",
+    }.intersection(metrics)
+    if rolling_fields:
+        histories = rolling_risk_histories(
+            backtest_run.portfolio_snapshots, risk_free_rate, rolling_fields,
+        )
+        for name, history in histories.items():
+            setattr(backtest_metrics, name, history)
     safe_set("sortino_ratio", get_sortino_ratio, backtest_run.portfolio_snapshots, risk_free_rate)
     safe_set("omega_ratio", get_omega_ratio, backtest_run.portfolio_snapshots)
     safe_set("profit_factor", get_profit_factor, backtest_run.trades)

@@ -4,14 +4,20 @@ from typing import Iterable
 
 import numpy as np
 import pandas as pd
-from finterion_charts import ChartSpec, Indicator
+from finterion_charts import ChartCanvas, ChartSpec, Indicator
 
-from investing_algorithm_framework.domain import Backtest, BacktestDateRange
-from investing_algorithm_framework.domain.backtesting.backtest_utils import \
-    BacktestIndex
+from investing_algorithm_framework.domain import (
+    Backtest, BacktestDateRange, BacktestEngine, BacktestRun, WindowPart,
+)
+from investing_algorithm_framework.domain.backtesting.backtest_utils import (
+    BacktestIndex,
+)
 from investing_algorithm_framework.services.metrics.equity_curve import \
     get_equity_curve
-from .._chart_data import selected_runs
+from .._chart_data import BacktestSource, selected_runs, window_runs
+from ._window_canvas import (
+    WindowLayout, _WindowChartCanvas, _validate_window_canvas,
+)
 from ._benchmarks import BenchmarkLabels, Benchmarks, _resolve_benchmarks
 from ._common import (
     ChartTheme, _EQUITY_COLORS, _resolve_theme, _strategy_legend_labels,
@@ -67,6 +73,79 @@ def _prepare_equity_curve(
         if not np.isfinite(values).all():
             raise ValueError(f"{label}: normalized equity must be finite.")
     return pd.Series(values, index=times)
+
+
+class _SizedEquityChart(ChartSpec):
+    def show(self, **kwargs) -> str:
+        kwargs.setdefault("height", self.display.chart_min_height)
+        return super().show(**kwargs)
+
+
+def create_equity_chart(
+    backtests: BacktestSource | None = None,
+    *,
+    backtest: Backtest | None = None,
+    title: str | None = None,
+    window_name: str | None = None,
+    window_part: WindowPart | str | None = None,
+    engine: BacktestEngine | str | None = None,
+    benchmarks: Benchmarks | None = None,
+    benchmark_labels: BenchmarkLabels | None = None,
+    theme: ChartTheme = "finterion-light",
+    chart_height: int | None = None,
+    height: int = 720,
+    layout: WindowLayout = "single",
+) -> ChartSpec | ChartCanvas:
+    """Overlay strategies per window, using a canvas for multiple windows."""
+    return _equity_views(
+        backtests, backtest, title=title, window_name=window_name,
+        window_part=window_part, engine=engine, theme=theme,
+        references=_resolve_benchmarks(benchmarks, benchmark_labels),
+        chart_height=chart_height, height=height, layout=layout,
+    )
+
+
+def _equity_views(
+    backtests, backtest, *, title, window_name, window_part, engine, theme,
+    references, chart_height, height, layout, add_drawdown=None,
+    normalize=True, strategy_labels=True,
+):
+    _validate_window_canvas(layout, height, None)
+    if chart_height is not None and (
+        isinstance(chart_height, bool) or not isinstance(chart_height, int)
+        or chart_height <= 0
+    ):
+        raise ValueError("chart_height must be a positive integer in pixels.")
+    groups = {}
+    for name, label, bt, run, _ in window_runs(
+        backtests, backtest, engine=engine, window_name=window_name,
+        window_part=window_part,
+    ):
+        groups.setdefault(name, []).append((label, bt, run))
+    if references and not normalize:
+        raise ValueError("Benchmark overlays require normalize=True.")
+    charts = {}
+    for name, runs in groups.items():
+        dates = BacktestDateRange(
+            min(run.backtest_start_date for _, _, run in runs),
+            max(run.backtest_end_date for _, _, run in runs),
+        )
+        chart = _render_equity(
+            runs, dates, references=references, normalize=normalize,
+            strategy_labels=strategy_labels, theme=theme,
+            chart_height=chart_height if len(groups) == 1 else None,
+        )
+        if title and len(groups) == 1:
+            chart.panels[0].title = title
+        if add_drawdown:
+            chart = add_drawdown(chart, runs, dates, strategy_labels, theme)
+        charts[name] = chart
+    if len(charts) == 1:
+        return next(iter(charts.values()))
+    return _WindowChartCanvas(
+        title or ("Equity and drawdown" if add_drawdown else "Equity"),
+        charts, height=height, chart_height=chart_height or 720, layout=layout,
+    )
 
 
 def create_layered_equity_chart(
@@ -140,10 +219,28 @@ def create_layered_equity_chart(
     )
     if references and not normalize:
         raise ValueError("Benchmark overlays require normalize=True.")
+    return _render_equity(
+        ((label, bt, run)
+         for label, bt, _, _, run in selected_runs(backtests)),
+        daterange, references=references, normalize=normalize,
+        strategy_labels=strategy_labels, theme=theme,
+    )
+
+
+def _render_equity(
+    runs: Iterable[tuple[str, Backtest, BacktestRun]],
+    daterange: BacktestDateRange,
+    *,
+    references: dict[str, pd.Series],
+    normalize: bool,
+    strategy_labels: bool,
+    theme: ChartTheme,
+    chart_height: int | None = None,
+) -> ChartSpec:
     curves: dict[str, pd.Series] = {}
     labels: list[str] = []
     strategies: dict[str, str] = {}
-    for label, backtest, _, _, run in selected_runs(backtests):
+    for label, backtest, run in runs:
         if run.backtest_end_date < daterange.start_date \
                 or run.backtest_start_date > daterange.end_date:
             continue
@@ -204,9 +301,10 @@ def create_layered_equity_chart(
     )
     if not np.isfinite(y_range).all():
         raise ValueError("Equity range is too large to render with padding.")
-    spec = ChartSpec(
+    spec_type = ChartSpec if chart_height is None else _SizedEquityChart
+    spec = spec_type(
         theme=_resolve_theme(theme), grid="horizontal", show_legend=True,
-        initial_zoom={"x": 100},
+        initial_zoom={"x": 100}, chart_min_height=chart_height,
     )
     # Finterion requires OHLC anchors for a shared time axis; no price
     # panel is rendered, so these anchors are not plotted as equity.

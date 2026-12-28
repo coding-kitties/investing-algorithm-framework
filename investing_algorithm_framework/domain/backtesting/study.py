@@ -621,6 +621,9 @@ class Study:
         execution_config = ExecutionConfig.from_dict(
             data.get("execution_config")
         )
+        risk_free_rate = data.get("risk_free_rate")
+        if risk_free_rate is None:
+            risk_free_rate = (universe_raw or {}).get("risk_free_rate")
 
         return cls(
             name=data.get("name") or "default",
@@ -629,11 +632,7 @@ class Study:
                 data.get("initial_capital")
                 or (universe_raw or {}).get("initial_capital")
             ),
-            risk_free_rate=(
-                data.get("risk_free_rate")
-                or (universe_raw or {}).get("risk_free_rate")
-                or 0.027
-            ),
+            risk_free_rate=0.027 if risk_free_rate is None else risk_free_rate,
             backtest_windows=backtest_windows,
             universe=universe,
             engine_results=engines,

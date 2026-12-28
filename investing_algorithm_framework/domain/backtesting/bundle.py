@@ -100,6 +100,8 @@ _METRIC_BLOB_FIELDS: Tuple[str, ...] = (
     "drawdown_series",
     "cumulative_return_series",
     "rolling_sharpe_ratio",
+    "rolling_sortino_ratio",
+    "rolling_volatility",
     "monthly_returns",
     "yearly_returns",
     "twr_equity_curve",

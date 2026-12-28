@@ -101,42 +101,49 @@ def get_rolling_sharpe_ratio(
         List[Tuple[float, datetime]]: List of (sharpe_ratio, snapshot_date).
         Computed ratios use the time of the day's last snapshot.
     """
-    data = [(s.created_at, s.total_value) for s in snapshots]
-    df = pd.DataFrame(data, columns=["created_at", "total_value"])
-    df['created_at'] = pd.to_datetime(df['created_at'])
-    df = df.sort_values('created_at').drop_duplicates('created_at')\
-        .set_index('created_at')
+    return rolling_risk_histories(
+        snapshots, risk_free_rate, {"rolling_sharpe_ratio"},
+    )["rolling_sharpe_ratio"]
 
-    # TWR-adjusted daily returns so external deposits/withdrawals do not
-    # contaminate the rolling Sharpe.
+
+def rolling_risk_histories(
+    snapshots: List[PortfolioSnapshot], risk_free_rate: float,
+    fields: set[str],
+) -> dict[str, List[Tuple[float, datetime]]]:
+    """Compute requested rolling metrics on one daily, cash-adjusted axis."""
     from ._returns_helper import daily_twr_returns
-    returns_s = daily_twr_returns(snapshots)
 
-    # Rolling Annualised Sharpe
-    rolling = returns_s.rolling(window=365, min_periods=30)
-    rolling_sharpe_s = np.sqrt(365) * (
-        (rolling.mean() - risk_free_rate / 365)
-        / rolling.std().replace(0, np.nan)
-    )
-
-    # Ensure chronological order
-    snapshots = sorted(snapshots, key=lambda s: s.created_at)
+    returns = daily_twr_returns(snapshots)
+    window = dict(window=365, min_periods=30)
+    rolling = returns.rolling(**window)
+    annualizer = np.sqrt(365)
+    series = {}
+    std = rolling.std()
+    if "rolling_volatility" in fields:
+        series["rolling_volatility"] = std * annualizer
+    if fields & {"rolling_sharpe_ratio", "rolling_sortino_ratio"}:
+        daily_rate = risk_free_rate / 365
+        excess_mean = rolling.mean() - daily_rate
+        if "rolling_sharpe_ratio" in fields:
+            series["rolling_sharpe_ratio"] = annualizer * (
+                excess_mean / std.replace(0, np.nan)
+            )
+        if "rolling_sortino_ratio" in fields:
+            shortfalls = (returns - daily_rate).clip(upper=0)
+            downside = shortfalls.pow(2).rolling(**window).mean().pow(.5)
+            series["rolling_sortino_ratio"] = annualizer * (
+                excess_mean / downside.replace(0, np.nan)
+            )
 
     # Keep the last snapshot for each day to match the daily return.
     snapshot_by_day = {
-        pd.Timestamp(s.created_at).floor("D"): s for s in snapshots
+        pd.Timestamp(s.created_at).floor("D"): s.created_at
+        for s in sorted(snapshots, key=lambda s: s.created_at)
     }
-
-    result = []
-    for date, sharpe in rolling_sharpe_s.items():
-
-        if pd.isna(sharpe):
-            result.append((sharpe, date))
-            continue
-
-        snapshot = snapshot_by_day.get(date)
-
-        if snapshot:
-            result.append((sharpe, snapshot.created_at))
-
-    return result
+    return {
+        name: [
+            (value, snapshot_by_day[day])
+            for day, value in values.items() if day in snapshot_by_day
+        ]
+        for name, values in series.items()
+    }

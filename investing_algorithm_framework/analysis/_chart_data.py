@@ -5,9 +5,11 @@ from typing import Iterable, Iterator
 import numpy as np
 import pandas as pd
 
-from investing_algorithm_framework.domain import Backtest, BacktestRun
+from investing_algorithm_framework.domain import (
+    Backtest, BacktestEngine, BacktestRun, WindowPart,
+)
 from investing_algorithm_framework.domain.backtesting.backtest_utils import (
-    BacktestIndex,
+    BacktestIndex, _engine_key, _window_names,
 )
 from investing_algorithm_framework.services.metrics.equity_curve import (
     get_equity_curve,
@@ -15,6 +17,7 @@ from investing_algorithm_framework.services.metrics.equity_curve import (
 
 
 BacktestSource = Backtest | BacktestIndex | Iterable[Backtest]
+WindowRun = tuple[str, str, Backtest, BacktestRun, str]
 
 
 def sources(backtests: BacktestSource) -> Iterator[Backtest]:
@@ -75,6 +78,42 @@ def selected_runs(
                         )
                     seen.add(label)
                     yield label, backtest, study, engine, run
+
+
+def window_runs(
+    backtests: BacktestSource | None, backtest: Backtest | None = None, *,
+    engine: BacktestEngine | str | None = None, window_name: str | None = None,
+    window_part: WindowPart | str | None = None,
+) -> Iterator[WindowRun]:
+    if backtest is not None:
+        if backtests is not None:
+            raise ValueError("Provide either backtest or backtests, not both.")
+        backtests = backtest
+    if backtests is None:
+        raise ValueError("No backtest selected.")
+    if window_name is not None and (
+        not isinstance(window_name, str) or not window_name.strip()
+    ):
+        raise ValueError("window_name must be a nonempty name.")
+    part = WindowPart(window_part) if window_part is not None else None
+    key = _engine_key(engine) if engine is not None else None
+    found = False
+    for label, bt, study, slot, run in selected_runs(backtests):
+        if key is not None and key != slot:
+            continue
+        if part not in (None, WindowPart.BOTH) and run.window_role != part:
+            continue
+        names = _window_names(bt.studies[study], run)
+        if window_name is not None and window_name not in names:
+            continue
+        name = window_name or (
+            names[0] if names else
+            f"{run.backtest_start_date} - {run.backtest_end_date}"
+        )
+        found = True
+        yield name, label, bt, run, study
+    if not found:
+        raise ValueError("No backtest runs match the selection.")
 
 
 def individual_run(backtests):

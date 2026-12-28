@@ -8,6 +8,7 @@ from typing import Literal
 import pandas as pd
 from finterion_charts import ChartCanvas, ChartSpec, Heatmap
 
+from .._chart_data import window_runs
 from ._benchmarks import (
     BenchmarkLabels, Benchmarks, _resolve_benchmarks, _return_benchmark_quotes,
 )
@@ -59,7 +60,8 @@ def _window_returns_heatmap(
     charts = {}
     for name, (backtests, daterange) in windows.items():
         matrix, spans = _return_matrix(
-            backtests, period, strategy_labels, daterange, benchmark_quotes=quotes,
+            window_runs(backtests), period, strategy_labels, daterange,
+            benchmark_quotes=quotes,
         )
         start = daterange.start_date.date()
         end = daterange.end_date.date()

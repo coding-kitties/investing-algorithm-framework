@@ -561,6 +561,8 @@ BacktestMetrics
 ├── cagr: float
 ├── sharpe_ratio: float
 ├── rolling_sharpe_ratio: List[Tuple[float, datetime]]
+├── rolling_sortino_ratio: List[Tuple[float, datetime]]
+├── rolling_volatility: List[Tuple[float, datetime]]
 ├── sortino_ratio: float
 ├── calmar_ratio: float
 ├── profit_factor: float

@@ -69,6 +69,27 @@ def _return_benchmark_quotes(benchmarks: dict[str, pd.Series]) -> dict[str, pd.S
     return quotes
 
 
+def _aligned_benchmarks(
+    curves: Mapping[str, pd.Series], benchmarks: Benchmarks | None,
+    benchmark_labels: BenchmarkLabels | None,
+):
+    quotes = _return_benchmark_quotes(
+        _resolve_benchmarks(benchmarks, benchmark_labels)
+    )
+    if not quotes:
+        return
+    times = pd.concat(list(curves.values()), axis=1).sort_index().index
+    for label, prices in quotes.items():
+        if label in curves:
+            raise ValueError(f"Duplicate chart label: {label!r}.")
+        values = prices.reindex(times, method="ffill")
+        if values.isna().all():
+            raise ValueError(
+                f"{label}: no quotes available at chart timestamps."
+            )
+        yield label, values
+
+
 def _benchmark_period_returns(
     quotes: pd.Series, start: datetime, end: datetime,
     period: Literal["monthly", "yearly"],

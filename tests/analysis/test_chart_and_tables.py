@@ -9,17 +9,23 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
-from finterion_charts import Heatmap, Theme
+from finterion_charts import ChartSpec, Heatmap, Theme
 
 from investing_algorithm_framework import (
     Backtest, BacktestDateRange, BacktestEngine, BacktestIndex, BacktestMetrics,
-    BacktestRun, BacktestWindow,
+    BacktestRun, BacktestWindow, WindowPart,
     create_calendar_returns_chart, create_correlation_chart,
-    create_drawdown_chart, create_layered_equity_chart,
+    create_drawdown_chart, create_equity_chart, create_equity_drawdown_chart,
+    create_layered_equity_chart,
     create_metrics_table, create_monte_carlo_chart, create_orders_table,
     create_portfolio_chart, create_price_chart, create_protective_rules_table,
     create_return_distribution_chart, create_returns_chart,
-    create_rolling_risk_chart, create_study_results_table, create_trades_table,
+    create_total_returns_chart, create_monthly_returns_chart,
+    create_yearly_returns_chart,
+    create_backtest_metrics, create_rolling_risk_chart, create_rolling_sharpe_chart,
+    create_rolling_sortino_chart, create_rolling_volatility_chart,
+    create_study_results_table, create_trades_table,
+    create_backtest_window_chart, create_window_correlation_chart,
     create_window_chart, create_window_comparison_chart,
     create_backtest_metrics_table, BacktestReport,
     equity_chart, equity_drawdown_chart, equity_drawdowns,
@@ -331,6 +337,27 @@ class TestChartsAndTables(TestCase):
                 ]
                 self.assertEqual(labels, expected)
 
+    def test_drawdown_window_with_benchmark_and_notebook_height(self):
+        source = make_backtest()
+        source.vector_runs = [run_of(make_backtest())]
+        prices = pd.Series([100, 80, 120], index=DATES[[1, 3, 5]])
+        chart = create_drawdown_chart(
+            title="Drawdown Chart", backtest=source, window_name="first",
+            window_part=WindowPart.TRAIN, engine="vector",
+            benchmarks=[{"btc": prices}], benchmark_labels=[{"btc": "BTC"}],
+            theme="terminal", chart_height=400,
+        ).to_dict()
+        self.assertEqual(chart["display"]["chartMinHeight"], 400)
+        panel, = chart["panels"]
+        self.assertEqual(panel["title"], "Drawdown Chart")
+        overlay, = panel["overlays"]
+        self.assertEqual(overlay["label"], "BTC")
+        self.assertEqual(
+            chart["data"]["columns"]["series_1"], [None, 0, 0, -.2, -.2, 0],
+        )
+        with self.assertRaisesRegex(ValueError, "No backtest runs"):
+            create_drawdown_chart(backtest=source, window_part=WindowPart.TEST)
+
     def test_drawdown_uses_full_peak_and_shared_axes(self):
         first = make_backtest()
         second = make_backtest("beta", (200, 200, 100, 200, 200, 200))
@@ -346,6 +373,51 @@ class TestChartsAndTables(TestCase):
         self.assertEqual(stored["data"]["columns"]["series_0"], [None, -.7])
         with self.assertRaisesRegex(ValueError, "Duplicate selected run"):
             create_drawdown_chart([first, first])
+
+    def test_total_returns_use_recorded_history_or_relative_equity(self):
+        source = make_backtest()
+        spec = create_total_returns_chart(
+            backtest=source, benchmarks=[{"btc": pd.Series([50, 60], index=DATES[[1, 5]])}],
+        ).to_dict()
+        columns = spec["data"]["columns"]
+        np.testing.assert_allclose(columns["series_0"], [0, .1, -.01, .089, .089, .2])
+        self.assertIsNone(columns["series_1"][0])
+        self.assertAlmostEqual(columns["series_1"][-1], .2)
+        run_of(source).backtest_metrics.cumulative_return_series = [
+            (0, DATES[0]), (-.25, DATES[-1]),
+        ]
+        recorded = create_total_returns_chart(source).to_dict()
+        self.assertEqual(recorded["data"]["columns"]["series_0"], [0, -.25])
+
+    def test_return_views_scope_runs_before_rendering(self):
+        source = make_backtest()
+        source.vector_runs = [run_of(make_backtest())]
+        options = dict(
+            backtest=source, engine="vector", window_name="first",
+            window_part=WindowPart.TRAIN, title="Selected", chart_height=400,
+        )
+        for build in (
+            create_total_returns_chart, create_calendar_returns_chart,
+            create_monthly_returns_chart, create_yearly_returns_chart,
+            create_return_distribution_chart,
+        ):
+            with self.subTest(builder=build.__name__):
+                spec = build(**options).to_dict()
+                panel, = spec["panels"]
+                self.assertEqual(panel["title"], "Selected")
+                self.assertEqual(spec["display"]["chartMinHeight"], 400)
+                self.assertEqual(spec["display"]["titleSpace"], 32)
+                with self.assertRaisesRegex(ValueError, "No backtest runs"):
+                    build(backtests=[source], window_part=WindowPart.TEST)
+        for build, values in (
+            (create_monthly_returns_chart, [.1, None, -.2]),
+            (create_yearly_returns_chart, [.3]),
+        ):
+            panel = build(**options).to_dict()["panels"][0]
+            self.assertEqual(panel["kind"], "heatmap")
+            self.assertEqual(panel["values"], [values])
+            bars = build(kind="bar", **options).to_dict()["panels"][0]
+            self.assertEqual(bars["values"], [v for v in values if v is not None])
 
     def test_returns_calendar_and_histogram_preserve_missing_periods(self):
         backtest = make_backtest()
@@ -364,10 +436,43 @@ class TestChartsAndTables(TestCase):
             histogram["panels"][0]["values"], [.1, -.1, .1, 0, 120 / 108.9 - 1],
             atol=1e-14,
         )
-        with self.assertRaisesRegex(ValueError, "exactly one"):
-            create_calendar_returns_chart([backtest, make_backtest("beta")])
         with self.assertRaisesRegex(ValueError, "period"):
             create_returns_chart(backtest, period="weekly")
+
+    def test_calendar_compares_runs_and_shares_benchmark_for_same_dates(self):
+        beta = make_backtest("beta")
+        run_of(beta).backtest_metrics.monthly_returns = [(0., START)]
+        chart = create_calendar_returns_chart(
+            backtests=[make_backtest(), beta], title="Calendar",
+            engine="event", window_name="first", window_part=WindowPart.TRAIN,
+            benchmarks=[{"btc": pd.Series([100, 120], index=DATES[[0, -1]])}],
+            benchmark_labels=[{"btc": "Bitcoin"}], chart_height=400,
+        ).to_dict()
+        first, second, benchmark = chart["panels"]
+        self.assertEqual("Calendar: alpha", first["title"])
+        self.assertEqual("Calendar: beta", second["title"])
+        self.assertEqual(first["values"][0][:3], [.1, None, -.2])
+        self.assertEqual(second["values"][0][:3], [0., None, None])
+        self.assertEqual(benchmark["title"], "Bitcoin: monthly returns")
+        self.assertAlmostEqual(benchmark["values"][0][0], .2)
+
+    def test_return_views_default_to_short_unambiguous_strategy_ids(self):
+        sources = [make_backtest(), make_backtest("beta")]
+        for build in (create_monthly_returns_chart, create_yearly_returns_chart):
+            heatmap = build(sources).to_dict()["panels"][0]
+            self.assertEqual(heatmap["rows"], ["alpha", "beta"])
+            bars = build(sources, kind="bar", title="Returns").to_dict()
+            self.assertEqual(
+                [p["title"] for p in bars["panels"]],
+                ["Returns: alpha", "Returns: beta"],
+            )
+        panel = create_total_returns_chart(sources).to_dict()["panels"][0]
+        self.assertEqual(panel["indicator"]["label"], "alpha")
+        self.assertEqual(panel["overlays"][0]["label"], "beta")
+        sources[0].vector_runs = [run_of(make_backtest())]
+        rows = create_yearly_returns_chart(sources).to_dict()["panels"][0]["rows"]
+        self.assertEqual(len(set(rows)), 3)
+        self.assertNotIn("alpha", rows)
 
     def test_daily_return_distribution_grid_preserves_run_histograms(self):
         backtests = [make_backtest(), make_backtest("beta")]
@@ -385,10 +490,42 @@ class TestChartsAndTables(TestCase):
         self.assertEqual(grid["selected"], list(grid["charts"]))
         self.assertEqual(len(grid["charts"]), 2)
         for chart, panel in zip(grid["charts"].values(), stacked["panels"]):
+            self.assertEqual(chart["display"]["titleSpace"], 32)
             histogram, = chart["panels"]
             self.assertEqual(histogram["values"], panel["values"])
             self.assertEqual(histogram["bins"], 50)
             self.assertTrue(histogram["showMean"])
+
+    def test_distribution_shares_benchmarks_and_skips_gaps(self):
+        prices = pd.Series(
+            [10, 90, 100, 110, 200, 150, 900],
+            index=[START - DAY, START, START + timedelta(hours=1),
+                   DATES[1], DATES[3], DATES[4], DATES[-1] + DAY],
+        )
+        options = dict(
+            backtests=[make_backtest(), make_backtest("beta")],
+            window_name="first", window_part=WindowPart.TRAIN, engine="event",
+            benchmarks=[{"btc": prices}], benchmark_labels=[{"btc": "Bitcoin"}],
+            title="Returns", chart_height=400,
+        )
+        stacked = create_return_distribution_chart(**options).to_dict()
+        expected = ["alpha", "beta", "Bitcoin"]
+        titles = [f"Return distribution: {label}" for label in expected]
+        self.assertEqual([p["title"] for p in stacked["panels"]], titles)
+        benchmark = stacked["panels"][-1]
+        np.testing.assert_allclose(benchmark["values"], [.1, -.25])
+        grid = create_return_distribution_chart(layout="grid", **options).to_dict()
+        self.assertEqual(list(grid["charts"]), expected)
+        self.assertEqual(
+            [c["panels"][0]["title"] for c in grid["charts"].values()],
+            titles,
+        )
+        self.assertEqual(grid["charts"]["Bitcoin"]["panels"][0]["values"],
+                         benchmark["values"])
+        with self.assertRaisesRegex(ValueError, "no finite daily returns"):
+            create_return_distribution_chart(
+                make_backtest(), benchmarks=[{"btc": prices.iloc[:3]}],
+            )
 
     def test_histogram_grid_uses_custom_labels_without_losing_runs(self):
         backtests = [make_backtest(), make_backtest("beta")]
@@ -424,6 +561,62 @@ class TestChartsAndTables(TestCase):
         self.assertEqual(panel["rows"], ["first", "second"])
         self.assertEqual(panel["cols"], ["2025", "2026", "2027"])
         self.assertEqual(panel["values"], [[.3, None, None], [None, None, 0.]])
+
+    def test_monthly_chart_groups_strategies_and_benchmarks_by_window(self):
+        second = BacktestWindow(
+            BacktestDateRange(START + 31 * DAY, START + 36 * DAY), name="Feb",
+        )
+        sources = [make_backtest(), make_backtest("beta")]
+        for source in sources:
+            run_of(source).backtest_metrics.monthly_returns = [(.1, START)]
+            run = run_of(make_backtest(window=second))
+            run.backtest_metrics.monthly_returns = [(-.2, START + 31 * DAY)]
+            source.event_runs += [run]
+        prices = pd.Series(
+            [100, 150, 200, 150],
+            index=[START, DATES[-1], START + 31 * DAY, START + 36 * DAY],
+        )
+        options = dict(benchmarks=[{"btc": prices}], chart_height=400)
+        canvas = create_monthly_returns_chart(iter(sources), **options).to_dict()
+        self.assertEqual(canvas["selector"], {"type": "dropdown", "label": "Window"})
+        self.assertEqual(list(canvas["charts"]), ["first", "Feb"])
+        for name, month, values in (
+            ("first", "2025-01", [[.1], [.1], [.5]]),
+            ("Feb", "2025-02", [[-.2], [-.2], [-.25]]),
+        ):
+            view = canvas["charts"][name]
+            panel, = view["panels"]
+            self.assertEqual(panel["rows"], ["alpha", "beta", "btc"])
+            self.assertEqual(panel["cols"], [month])
+            self.assertEqual(panel["values"], values)
+            self.assertEqual(view, create_monthly_returns_chart(
+                sources, window_name=name, **options,
+            ).to_dict())
+
+    def test_return_and_drawdown_dropdowns_match_individual_windows(self):
+        second = BacktestWindow(RANGE, name="second")
+        sources = [make_backtest(), make_backtest("beta")]
+        for source in sources:
+            source.event_runs += [run_of(make_backtest(
+                values=(100, 80, 90, 100, 110, 105), window=second,
+            ))]
+        options = dict(
+            engine="event", window_part=WindowPart.TRAIN, chart_height=400,
+            benchmarks=[{"btc": pd.Series([100, 120], index=DATES[:2])}],
+        )
+        for build in (
+            create_yearly_returns_chart, create_calendar_returns_chart,
+            create_total_returns_chart, create_return_distribution_chart,
+            create_drawdown_chart,
+        ):
+            with self.subTest(builder=build.__name__):
+                canvas = build(iter(sources), **options).to_dict()
+                self.assertEqual(canvas["selector"]["type"], "dropdown")
+                self.assertEqual(list(canvas["charts"]), ["first", "second"])
+                for name, spec in canvas["charts"].items():
+                    single = build(sources, window_name=name, **options)
+                    self.assertIsInstance(single, ChartSpec)
+                    self.assertEqual(spec, single.to_dict())
 
     def test_monthly_heatmap_compares_runs_without_filling_missing_returns(self):
         first = make_backtest()
@@ -576,27 +769,130 @@ class TestChartsAndTables(TestCase):
             calendar["panels"][-1]["values"][0][:4], generic["panels"][0]["values"][-1],
         )
 
-    def test_rolling_risk_has_explicit_warmup_and_correct_denominators(self):
-        backtest = make_backtest()
+    def test_combined_risk_matches_individual_series_per_window(self):
+        source = make_backtest()
+        source.event_runs += [run_of(make_backtest(
+            window=BacktestWindow(RANGE, name="second"),
+        ))]
+        for run in source.event_runs:
+            run.backtest_metrics.rolling_sharpe_ratio = [(1.2, START)]
+            run.backtest_metrics.rolling_sortino_ratio = [(1.6, START)]
+            run.backtest_metrics.rolling_volatility = [(.25, START)]
+        options = dict(backtest=source, engine="event")
+        view = create_rolling_risk_chart(
+            metric="all", chart_height=800, height=1000, **options,
+        )
+        self.assertIn(
+            "height:1000px;", view.display_in_jupyter(mode="inline")._repr_html_(),
+        )
+        canvas = view.to_dict()
+        self.assertEqual(list(canvas["charts"]), ["first", "second"])
+        combined = canvas["charts"]["first"]
+        self.assertEqual(combined["display"]["chartMinHeight"], 800)
+        metrics = ["sharpe", "sortino", "volatility"]
+        self.assertEqual([p["id"] for p in combined["panels"]], metrics)
+        for metric in metrics:
+            single = create_rolling_risk_chart(
+                **options, window_name="first", metric=metric,
+            ).to_dict()
+            self.assertEqual(
+                combined["data"]["columns"][f"{metric}_0"],
+                single["data"]["columns"]["series_0"],
+            )
+        for metric, builder in (
+            ("sharpe", create_rolling_sharpe_chart),
+            ("sortino", create_rolling_sortino_chart),
+            ("volatility", create_rolling_volatility_chart),
+        ):
+            chart = builder(**options, window_name="first")
+            self.assertEqual(
+                chart.to_dict()["data"]["columns"]["series_0"],
+                combined["data"]["columns"][f"{metric}_0"],
+            )
+
+    def test_window_charts_share_dates_but_keep_strategy_metrics(self):
+        sources = [make_backtest(), make_backtest("beta")]
+        prices = pd.DataFrame({"Close": [10, 11, 10, 9, 10, 12]}, index=DATES)
+        options = dict(backtests=sources, engine="event", chart_height=400)
+        timeline = create_backtest_window_chart(**options, reference=prices)
+        self.assertEqual(len(timeline.to_dict()["panels"][0]["overlays"]), 1)
+        comparison = create_window_comparison_chart(**options).to_dict()
+        self.assertEqual(comparison["panels"][0]["categories"], [
+            "alpha / first (train)", "beta / first (train)",
+        ])
+        second = BacktestWindow(BacktestDateRange(DATES[3], DATES[-1]), name="late")
+        sources[0].event_runs += [run_of(make_backtest(window=second))]
+        assets = {"A": prices, "B": pd.DataFrame(
+            {"Close": [10, 11, 10, 9, 8, 8]}, index=DATES,
+        )}
+        charts = create_window_correlation_chart(
+            **options, assets_data=assets,
+        ).to_dict()["charts"]
+        self.assertEqual(list(charts), ["first", "late"])
+        self.assertAlmostEqual(charts["late"]["panels"][0]["values"][0][1], 1.)
+        self.assertLess(charts["first"]["panels"][0]["values"][0][1], 1.)
+
+    def test_rolling_sharpe_reads_bundle_history_without_recalculating(self):
+        source = make_backtest()
+        source.risk_free_rate = 0.0
+        run_of(source).backtest_metrics.rolling_sharpe_ratio = [
+            (np.nan, START), (1.75, START + DAY + timedelta(hours=22)),
+        ]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "alpha.obtf"
+            source.save_bundle(path)
+            loaded = Backtest.open(path)
+            self.assertEqual(loaded.risk_free_rate, 0.0)
+            chart = create_rolling_sharpe_chart(backtest=loaded).to_dict()
+            self.assertEqual(chart["data"]["columns"]["series_0"], [None, 1.75])
+            with self.assertRaisesRegex(
+                ValueError, "rolling_sortino_ratio, rolling_volatility",
+            ):
+                create_rolling_risk_chart(loaded, metric="all")
+
+    def test_rolling_risk_requires_recorded_aligned_histories(self):
+        source = make_backtest()
+        with self.assertRaisesRegex(ValueError, "rolling_sharpe_ratio"):
+            create_rolling_sharpe_chart(source)
+        metrics = run_of(source).backtest_metrics
+        metrics.rolling_sharpe_ratio = [(1.2, START)]
+        metrics.rolling_sortino_ratio = [(1.6, START + DAY)]
+        metrics.rolling_volatility = [(.25, START)]
+        with self.assertRaisesRegex(ValueError, "inconsistent rolling"):
+            create_rolling_risk_chart(source, metric="all")
+
+    def test_rolling_risk_generated_and_round_tripped_without_snapshots(self):
+        source = make_backtest(window=BacktestWindow(
+            BacktestDateRange(START, START + 30 * DAY), name="month",
+        ))
+        run = run_of(source)
+        returns = np.tile([.02, -.01], 15)
+        values = 100 * np.cumprod(np.r_[1, 1 + returns])
+        run.portfolio_snapshots = [
+            PortfolioSnapshot(created_at=START + i * DAY, total_value=value,
+                              unallocated=value, cash_flow=0)
+            for i, value in enumerate(values)
+        ]
+        run.backtest_metrics = create_backtest_metrics(run, .0365)
+        run.portfolio_snapshots = []
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "alpha.obtf"
+            source.save_bundle(path)
+            chart = create_rolling_risk_chart(
+                Backtest.open(path), metric="all",
+            ).to_dict()
+        excess = returns - .0365 / 365
+        numerator = excess.mean() * np.sqrt(365)
+        downside = np.sqrt(np.mean(np.minimum(excess, 0) ** 2))
         for metric, expected in (
-            ("sharpe", 0),
-            ("sortino", 0),
-            ("volatility", np.std([.1, -.1], ddof=1) * np.sqrt(365)),
+            ("sharpe", numerator / returns.std(ddof=1)),
+            ("sortino", numerator / downside),
+            ("volatility", returns.std(ddof=1) * np.sqrt(365)),
         ):
             with self.subTest(metric=metric):
-                result = create_rolling_risk_chart(
-                    backtest, metric=metric, window=2,
-                ).to_dict()["data"]["columns"]["series_0"]
-                self.assertIsNone(result[0])
-                self.assertAlmostEqual(result[1], expected)
-        gap = run_of(backtest).portfolio_snapshots.materialize()
-        run_of(backtest).portfolio_snapshots = [gap[0], gap[1], *gap[3:]]
-        result = create_rolling_risk_chart(
-            backtest, window=2,
-        ).to_dict()["data"]["columns"]["series_0"]
-        self.assertIn(None, result[1:4])
-        with self.assertRaisesRegex(ValueError, "at least two"):
-            create_rolling_risk_chart(backtest, window=1)
+                result = chart["data"]["columns"][f"{metric}_0"]
+                self.assertEqual(result[:-1], [None] * 29)
+                self.assertAlmostEqual(result[-1], expected)
 
     def test_correlation_uses_common_return_dates_and_null_for_constant(self):
         first = make_backtest()
@@ -680,9 +976,10 @@ class TestChartsAndTables(TestCase):
                 selected, RANGE,
             ).to_dict()
             self.assertEqual(result["data"]["columns"]["equity_0"], [1, 1.2])
-            self.assertEqual(len(
-                create_drawdown_chart(index).to_dict()["data"]["columns"],
-            ), 2)
+            charts = create_drawdown_chart(index).to_dict()["charts"]
+            self.assertEqual(list(charts), ["first", "second"])
+            for chart in charts.values():
+                self.assertEqual(list(chart["data"]["columns"]), ["series_0"])
             self.assertEqual(
                 len(create_study_results_table(
                     selected,
@@ -693,6 +990,100 @@ class TestChartsAndTables(TestCase):
             wrong_engine = index.filter(lambda row: False)
             with self.assertRaisesRegex(ValueError, "No backtest runs"):
                 create_drawdown_chart(wrong_engine)
+
+    def test_single_equity_chart_selects_one_run_and_sizes_browser(self):
+        source = make_backtest()
+        source.vector_runs = [run_of(make_backtest(values=(50, 55, 60, 65, 70, 75)))]
+        with self.assertRaisesRegex(ValueError, "not both"):
+            create_equity_chart(source, backtest=source)
+        with self.assertRaisesRegex(ValueError, "No backtest runs"):
+            create_equity_chart(source, window_part=WindowPart.TEST)
+        chart = create_equity_chart(
+            backtest=source, engine="vector", window_name="first",
+            window_part=WindowPart.TRAIN, chart_height=700,
+            benchmarks=[{"btc": pd.Series([50., 60.], index=DATES[[0, -1]])}],
+            benchmark_labels=[{"btc": "BTC/EUR"}],
+        )
+        spec = chart.to_dict()
+        self.assertEqual(spec["data"]["columns"]["equity_0"][-1], 1.5)
+        self.assertEqual(spec["data"]["columns"]["benchmark"][-1], 1.2)
+        self.assertEqual(spec["panels"][0]["overlays"][0]["label"], "BTC/EUR")
+        with patch.object(ChartSpec, "show") as show:
+            chart.show()
+            show.assert_called_once_with(height=700)
+
+    def test_equity_views_group_strategies_by_selected_window(self):
+        second = BacktestWindow(BacktestDateRange(DATES[2], DATES[-1]), name="second")
+        sources = [make_backtest("alpha"), make_backtest("beta")]
+        for source in sources:
+            source.event_runs += [run_of(make_backtest(window=second))]
+        options = dict(
+            title="Strategies", engine="event", window_part=WindowPart.TRAIN,
+            benchmarks=[{"btc": pd.Series([10, 20, 40], index=DATES[[0, 2, -1]])}],
+            chart_height=400, height=1200,
+        )
+        for build, panels in ((create_equity_chart, 1), (create_equity_drawdown_chart, 2)):
+            with self.subTest(builder=build.__name__):
+                one = build(backtests=sources, window_name="first", **options)
+                self.assertIsInstance(one, ChartSpec)
+                spec = one.to_dict()
+                self.assertEqual(spec["display"]["chartMinHeight"], 400)
+                self.assertEqual(spec["panels"][0]["title"], "Strategies")
+                self.assertEqual(len(spec["panels"]), panels)
+                for panel in spec["panels"]:
+                    self.assertEqual([line["label"] for line in panel["overlays"]], ["beta", "btc"])
+                canvas = build(backtests=iter(sources), layout="stack", **options)
+                self.assertIn("height:1200px;", canvas._repr_html_())
+                grid = canvas.to_dict()
+                self.assertEqual(grid["layout"], "grid")
+                self.assertEqual(grid["chartHeight"], 400)
+                self.assertEqual(list(grid["charts"]), ["first", "second"])
+                self.assertEqual(
+                    [view["data"]["columns"]["benchmark"][-1] for view in grid["charts"].values()],
+                    [4, 2],
+                )
+                self.assertEqual(build(sources, **options).to_dict()["layout"], "single")
+
+    def test_index_filters_engine_algorithm_and_recorded_window_part(self):
+        split = BacktestWindow(
+            RANGE, BacktestDateRange(START + 6 * DAY, START + 9 * DAY),
+            name="split",
+        )
+        train = run_of(make_backtest())
+        test = run_of(make_backtest(window=split))
+        source = Backtest("alpha", vector_runs=[train, test], event_runs=[train])
+        source.get_study("default").backtest_windows = [split]
+        with TemporaryDirectory() as directory:
+            source.save_bundle(Path(directory) / "alpha.obtf")
+            rows = [
+                row.to_flat_dict()
+                for row in source.index_rows(bundle_path="alpha.obtf")
+            ]
+            rows.append({**rows[0], "algorithm_id": "beta", "bundle_path": "missing.obtf"})
+            index = BacktestIndex(directory, pd.DataFrame(rows))
+            selected = index.filter(
+                engine="vector", study="default", algorithm_id="alpha",
+                window_name="split", window_part=WindowPart.TRAIN,
+            )
+            self.assertEqual(selected.df["number_of_runs"].tolist(), [1])
+            loaded = selected.first()
+            self.assertIsInstance(create_equity_drawdown_chart(backtests=selected), ChartSpec)
+            self.assertEqual([r.window_role for r in loaded.vector_runs], ["train"])
+            self.assertFalse(loaded.event_runs)
+            self.assertIsNone(selected.filter(window_name="missing").first())
+            chart = create_equity_chart(
+                loaded, engine="vector", window_name="split",
+                window_part=WindowPart.TRAIN,
+            )
+            self.assertEqual(chart.to_dict()["data"]["columns"]["equity_0"][-1], 1.2)
+            with patch.object(Backtest, "open", side_effect=AssertionError):
+                events = index.filter(
+                    engine=BacktestEngine.EVENT_DRIVEN, algorithm_id="alpha",
+                )
+                self.assertEqual(events.get_engine_types(), ["event"])
+            self.assertEqual(len(events.filter(window_part=WindowPart.TEST)), 0)
+            with self.assertRaises(ValueError):
+                index.filter(window=0, window_name="split")
 
     def test_index_window_filter_rebuilds_summaries_and_scopes_all_views(self):
         source = make_backtest()

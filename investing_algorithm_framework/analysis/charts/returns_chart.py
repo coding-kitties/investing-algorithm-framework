@@ -4,22 +4,26 @@ from datetime import datetime
 from typing import Literal
 
 import pandas as pd
-from finterion_charts import ChartSpec, Heatmap, VBar
+from finterion_charts import ChartCanvas, ChartSpec, Heatmap, VBar
 
-from investing_algorithm_framework.domain import BacktestDateRange
+from investing_algorithm_framework.domain import (
+    Backtest, BacktestDateRange, BacktestEngine, WindowPart,
+)
 
-from .._chart_data import BacktestSource, require_runs
+from .._chart_data import BacktestSource, window_runs
 from ._benchmarks import (
     BenchmarkLabels, Benchmarks, _append_benchmark_rows, _resolve_benchmarks,
     _return_benchmark_quotes,
 )
 from ._common import (
     ChartTheme, _periodic_returns, _resolve_theme, _strategy_legend_labels,
+    _RETURN_TITLE_SPACE, _validate_chart_height,
 )
+from ._window_canvas import _window_view
 
 
 def _return_matrix(
-    backtests: BacktestSource, period: Literal["monthly", "yearly"],
+    runs, period: Literal["monthly", "yearly"],
     strategy_labels: bool, daterange: BacktestDateRange | None = None,
     *, benchmark_quotes: dict[str, pd.Series] | None = None,
 ) -> tuple[pd.DataFrame, list[tuple[datetime, datetime]]]:
@@ -27,7 +31,7 @@ def _return_matrix(
     rows = []
     strategies = {}
     spans = []
-    for label, backtest, _, _, run in require_runs(backtests):
+    for _, label, backtest, run, _ in runs:
         if daterange is not None and not (
             daterange.start_date <= run.backtest_start_date
             and run.backtest_end_date <= daterange.end_date
@@ -62,8 +66,13 @@ def _return_matrix(
 
 
 def create_returns_chart(
-    backtests, *, period="monthly", kind="bar",
-    strategy_labels=False, theme: ChartTheme = "finterion-light",
+    backtests: BacktestSource | None = None, *, period="monthly", kind="bar",
+    backtest: Backtest | None = None, title: str | None = None,
+    engine: BacktestEngine | str | None = None,
+    window_name: str | None = None,
+    window_part: WindowPart | str | None = None,
+    chart_height: int | None = None,
+    strategy_labels=True, theme: ChartTheme = "finterion-light",
     benchmarks: Benchmarks | None = None,
     benchmark_labels: BenchmarkLabels | None = None,
 ) -> ChartSpec:
@@ -71,7 +80,7 @@ def create_returns_chart(
 
     Bars omit unavailable periods; heatmap cells for missing periods stay null.
     Yearly values are recorded per run and may cover only part of a year.
-    In a heatmap, ``strategy_labels=True`` shortens unambiguous row labels.
+    Set ``strategy_labels=False`` to keep full run labels.
     Values are stored fractions and displayed as percentages.
     In heatmap mode, supply benchmarks as ``[{"btc": close_prices}]`` and
     optional labels keyed by the same IDs. A benchmark gets one row per
@@ -79,15 +88,36 @@ def create_returns_chart(
     """
     if period not in ("monthly", "yearly"):
         raise ValueError("period must be monthly or yearly.")
+    runs = window_runs(
+        backtests, backtest, engine=engine, window_name=window_name,
+        window_part=window_part,
+    )
+    return _periodic_chart(
+        runs, period=period, kind=kind, title=title, theme=theme,
+        chart_height=chart_height, strategy_labels=strategy_labels,
+        benchmarks=benchmarks, benchmark_labels=benchmark_labels,
+    )
+
+
+def _periodic_chart(
+    runs, *, period, kind, title, theme, chart_height, strategy_labels,
+    benchmarks, benchmark_labels,
+) -> ChartSpec:
     if kind not in ("bar", "heatmap"):
         raise ValueError("kind must be bar or heatmap.")
-    if kind == "bar" and (benchmarks is not None or benchmark_labels is not None):
+    if kind == "bar" and (
+        benchmarks is not None or benchmark_labels is not None
+    ):
         raise ValueError('Benchmarks require kind="heatmap".')
-    spec = ChartSpec(theme=_resolve_theme(theme))
+    _validate_chart_height(chart_height)
+    spec = ChartSpec(
+        theme=_resolve_theme(theme), chart_min_height=chart_height,
+        title_space=_RETURN_TITLE_SPACE,
+    )
     if kind == "heatmap":
         quotes = _return_benchmark_quotes(_resolve_benchmarks(benchmarks, benchmark_labels))
         matrix, _ = _return_matrix(
-            backtests, period, strategy_labels, benchmark_quotes=quotes,
+            runs, period, strategy_labels, benchmark_quotes=quotes,
         )
         periods = pd.period_range(
             matrix.columns.min(), matrix.columns.max(),
@@ -95,26 +125,93 @@ def create_returns_chart(
         )
         return spec.add_panel(Heatmap(
             id=f"{period}_returns", weight=1,
-            title=f"{period.title()} returns by run",
+            title=title or f"{period.title()} returns by run",
             rows=matrix.index.tolist(), cols=periods.astype(str).tolist(),
             values=matrix.reindex(columns=periods).to_numpy().tolist(),
             format="pct2",
         )).validate()
-    for index, (label, _, _, _, run) in enumerate(
-        require_runs(backtests),
-    ):
+    strategies = {}
+    for index, (_, label, source, run, _) in enumerate(runs):
+        strategies[label] = source.algorithm_id or label
         series = _periodic_returns(run, period).dropna()
         if series.empty:
             raise ValueError(f"{label}: no finite {period} returns.")
         spec.add_panel(VBar(
             id=f"returns_{index}", weight=1,
-            title=f"{label}: {period} returns",
+            title=label,
             categories=series.index.strftime(
                 "%Y-%m" if period == "monthly" else "%Y",
             ).tolist(),
             values=series.to_list(), format="pct2",
         ))
+    labels = _strategy_legend_labels(strategies) if strategy_labels else {}
+    for panel in spec.panels:
+        label = labels.get(panel.title, panel.title)
+        panel.title = f"{title or period.title() + ' returns'}: {label}"
+    if title and len(spec.panels) == 1:
+        spec.panels[0].title = title
     return spec.validate()
+
+
+def create_monthly_returns_chart(
+    backtests: BacktestSource | None = None, *,
+    backtest: Backtest | None = None, title: str | None = None,
+    engine: BacktestEngine | str | None = None,
+    window_name: str | None = None,
+    window_part: WindowPart | str | None = None,
+    kind: Literal["heatmap", "bar"] = "heatmap",
+    strategy_labels: bool = True, theme: ChartTheme = "finterion-light",
+    chart_height: int | None = None, benchmarks: Benchmarks | None = None,
+    benchmark_labels: BenchmarkLabels | None = None,
+) -> ChartSpec | ChartCanvas:
+    """Compare monthly returns with a dropdown for multiple windows."""
+    return _periodic_windows(
+        backtests, backtest, period="monthly", kind=kind, title=title,
+        engine=engine, window_name=window_name, window_part=window_part,
+        theme=theme, chart_height=chart_height,
+        strategy_labels=strategy_labels,
+        benchmarks=benchmarks, benchmark_labels=benchmark_labels,
+    )
+
+
+def create_yearly_returns_chart(
+    backtests: BacktestSource | None = None, *,
+    backtest: Backtest | None = None, title: str | None = None,
+    engine: BacktestEngine | str | None = None,
+    window_name: str | None = None,
+    window_part: WindowPart | str | None = None,
+    kind: Literal["heatmap", "bar"] = "heatmap",
+    strategy_labels: bool = True, theme: ChartTheme = "finterion-light",
+    chart_height: int | None = None, benchmarks: Benchmarks | None = None,
+    benchmark_labels: BenchmarkLabels | None = None,
+) -> ChartSpec | ChartCanvas:
+    """Compare yearly returns with a dropdown for multiple windows."""
+    return _periodic_windows(
+        backtests, backtest, period="yearly", kind=kind, title=title,
+        engine=engine, window_name=window_name, window_part=window_part,
+        theme=theme, chart_height=chart_height,
+        strategy_labels=strategy_labels,
+        benchmarks=benchmarks, benchmark_labels=benchmark_labels,
+    )
+
+
+def _periodic_windows(
+    backtests, backtest, *, period, kind, title, engine, window_name,
+    window_part, theme, chart_height, strategy_labels, benchmarks,
+    benchmark_labels,
+):
+    runs = window_runs(
+        backtests, backtest, engine=engine, window_name=window_name,
+        window_part=window_part,
+    )
+    return _window_view(
+        runs, title or f"{period.title()} returns", chart_height,
+        lambda group: _periodic_chart(
+            group, period=period, kind=kind, title=title, theme=theme,
+            chart_height=chart_height, strategy_labels=strategy_labels,
+            benchmarks=benchmarks, benchmark_labels=benchmark_labels,
+        ),
+    )
 
 
 returns_chart = create_returns_chart

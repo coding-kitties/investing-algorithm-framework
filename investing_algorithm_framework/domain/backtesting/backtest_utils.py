@@ -13,8 +13,10 @@ from investing_algorithm_framework.domain.exceptions import \
 from investing_algorithm_framework.domain.utils.custom_tqdm import tqdm
 
 from .backtest import Backtest
+from .backtest_engine import BacktestEngine
 from .backtest_index_row import SUMMARY_FIELD_PREFIX
 from .backtest_window import BacktestWindow
+from .study import WindowPart
 from .bundle import (
     BUNDLE_EXT,
     is_bundle_file,
@@ -746,6 +748,42 @@ def _write_index(directory_path: Union[str, Path], backtests: List[Backtest]):
     df.to_parquet(target, index=False, compression="zstd")
 
 
+def _engine_key(engine: Union[BacktestEngine, str]) -> str:
+    if engine == "event":
+        return engine
+    value = BacktestEngine.from_value(engine)
+    return "event" if value == BacktestEngine.EVENT_DRIVEN else value.value
+
+
+def _window_names(study, run) -> List[str]:
+    """Recover parent names even when only dates survived serialization."""
+    names = [run.backtest_window.name]
+    for window in study.backtest_windows:
+        if any(
+            dr is not None and dr.start_date == run.backtest_start_date
+            and dr.end_date == run.backtest_end_date
+            for dr in (window.train_range, window.test_range)
+        ):
+            names.append(window.name)
+    names.append(run.backtest_date_range_name)
+    return [name for name in names if name]
+
+
+def _window_runs(study, engine, window, window_part):
+    if isinstance(window, int):
+        runs = study.get_runs(engine)[window:window + 1]
+    elif isinstance(window, str):
+        runs = [
+            run for run in study.get_runs(engine)
+            if window in _window_names(study, run)
+        ]
+    else:
+        runs = study.get_runs(engine, backtest_window=window)
+    if window_part not in (None, WindowPart.BOTH):
+        return [run for run in runs if run.window_role == window_part]
+    return runs
+
+
 class BacktestIndex:
     """Lightweight reader for the ``index.parquet`` produced by
     :py:func:`save_backtests_to_directory` (issue #487).
@@ -855,14 +893,21 @@ class BacktestIndex:
         *,
         study: Optional[str] = None,
         window: Union[BacktestWindow, str, int, None] = None,
+        engine: Union[BacktestEngine, str, None] = None,
+        algorithm_id: Optional[str] = None,
+        window_name: Optional[str] = None,
+        window_part: Union[WindowPart, str, None] = None,
     ) -> "BacktestIndex":
-        """Return a new index scoped by predicate, study and/or window.
+        """Return a new index scoped by algorithm, engine, study and runs.
 
-        A study-only filter reads index rows without opening bundles. A
+        Algorithm, engine and study filters only read index rows. A
         window filter opens the surviving bundles and retains only matching
         runs, rebuilding summary rows from their recorded metrics. A window
         can be a ``BacktestWindow``, a name, or a zero-based position in each
-        current study/engine's run list. ``predicate`` receives a pandas
+        current study/engine's run list. Use ``window_name`` instead of
+        ``window`` for explicit name selection. ``window_part`` selects
+        recorded train or test runs, or both, across the selected windows.
+        ``predicate`` receives a pandas
         Series after study and window filtering, so metric predicates see
         the selected window's summary.
         The original index and saved bundles are not modified.
@@ -871,6 +916,22 @@ class BacktestIndex:
             not isinstance(study, str) or not study.strip()
         ):
             raise ValueError("study must be a nonempty name.")
+        if algorithm_id is not None and (
+            not isinstance(algorithm_id, str) or not algorithm_id.strip()
+        ):
+            raise ValueError("algorithm_id must be a nonempty string.")
+        if engine is not None:
+            engine = _engine_key(engine)
+        if window_name is not None:
+            if window is not None:
+                raise ValueError(
+                    "Provide either window or window_name, not both."
+                )
+            if not isinstance(window_name, str) or not window_name.strip():
+                raise ValueError("window_name must be a nonempty name.")
+            window = window_name
+        if window_part is not None:
+            window_part = WindowPart(window_part)
         if window is not None and (
             isinstance(window, bool)
             or not isinstance(window, (BacktestWindow, str, int))
@@ -882,20 +943,30 @@ class BacktestIndex:
             )
 
         dataframe = self.df
-        if not dataframe.empty:
-            if study is not None:
-                if "study_name" not in dataframe and window is None:
-                    raise OperationalException(
-                        "Backtest index has no study_name column."
-                    )
-                if "study_name" in dataframe:
-                    mask = dataframe["study_name"].eq(study)
-                    if window is not None:
-                        mask |= dataframe["study_name"].isna()
-                    dataframe = dataframe.loc[mask]
+        select_runs = window is not None or window_part is not None
+        for column, value in (
+            ("algorithm_id", algorithm_id),
+            ("study_name", study),
+            ("engine_type", engine),
+        ):
+            if value is None or dataframe.empty:
+                continue
+            resolve_in_bundle = select_runs and column != "algorithm_id"
+            if column not in dataframe:
+                if resolve_in_bundle:
+                    continue
+                raise OperationalException(
+                    f"Backtest index has no {column} column."
+                )
+            mask = dataframe[column].eq(value)
+            if resolve_in_bundle:
+                mask |= dataframe[column].isna()
+            dataframe = dataframe.loc[mask]
         bundles = self._window_backtests
-        if window is not None and not dataframe.empty:
-            dataframe, bundles = self._filter_window(dataframe, study, window)
+        if select_runs and not dataframe.empty:
+            dataframe, bundles = self._filter_window(
+                dataframe, study, window, engine, window_part,
+            )
         if predicate is not None and not dataframe.empty:
             mask = dataframe.apply(predicate, axis=1).astype(bool)
             dataframe = dataframe.loc[mask]
@@ -919,7 +990,9 @@ class BacktestIndex:
             }
         return result
 
-    def _filter_window(self, dataframe, study_name, window):
+    def _filter_window(
+        self, dataframe, study_name, window, engine_type, window_part,
+    ):
         import pandas as pd
 
         if "bundle_path" not in dataframe or any(
@@ -946,33 +1019,15 @@ class BacktestIndex:
                     continue
                 slots = {}
                 for engine, slot in study.engine_results.items():
+                    if engine_type is not None and engine != engine_type:
+                        continue
                     scope = [
                         row for row in scope_rows
                         if matches_scope(row, name, engine)
                     ]
                     if not scope:
                         continue
-                    if isinstance(window, int):
-                        runs = slot.runs[window:window + 1]
-                    elif isinstance(window, str):
-                        named_windows = [
-                            item for item in study.backtest_windows
-                            if item.name == window
-                        ]
-                        dated_ids = {
-                            id(run) for run in study.get_runs(
-                                engine, backtest_windows=named_windows,
-                            )
-                        }
-                        runs = [
-                            run for run in slot.runs
-                            if id(run) in dated_ids or window in (
-                                run.backtest_window.name,
-                                run.backtest_date_range_name,
-                            )
-                        ]
-                    else:
-                        runs = study.get_runs(engine, backtest_window=window)
+                    runs = _window_runs(study, engine, window, window_part)
                     if all(pd.notna(row.get("universe_key")) for row in scope):
                         keys = {row["universe_key"] for row in scope}
                         runs = [
@@ -1103,6 +1158,12 @@ class BacktestIndex:
                 "Backtest index contains an invalid bundle_path."
             )
         return self._open_index_bundle(self.directory / path)
+
+    def first(self) -> Optional[Backtest]:
+        """Load the first indexed bundle, or None for an empty selection."""
+        if self.df.empty:
+            return None
+        return next(self.iter_backtests())
 
     def iter_backtests(self) -> Iterator[Backtest]:
         """Load one full backtest at a time, without retaining prior ones.

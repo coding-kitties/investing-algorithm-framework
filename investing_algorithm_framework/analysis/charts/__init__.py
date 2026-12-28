@@ -5,7 +5,9 @@ from .calendar_returns_chart import (
 )
 from .correlation_chart import correlation_chart, create_correlation_chart
 from .drawdown_chart import drawdown_chart, create_drawdown_chart
-from .equity_chart import equity_chart, create_layered_equity_chart
+from .equity_chart import (
+    equity_chart, create_equity_chart, create_layered_equity_chart,
+)
 from .equity_drawdown_chart import (
     equity_drawdown_chart, create_equity_drawdown_chart,
 )
@@ -16,11 +18,20 @@ from .price_chart import price_chart, create_price_chart
 from .return_distribution_chart import (
     return_distribution_chart, create_return_distribution_chart,
 )
-from .returns_chart import returns_chart, create_returns_chart
+from .returns_chart import (
+    returns_chart, create_returns_chart, create_monthly_returns_chart,
+    create_yearly_returns_chart,
+)
+from .total_returns_chart import create_total_returns_chart
 from .monthly_return_heatmap import monthly_return_heatmap, monthly_returns_heatmap
 from .yearly_return_heatmap import yearly_return_heatmap, yearly_returns_heatmap
-from .rolling_risk_chart import rolling_risk_chart, create_rolling_risk_chart
-from .window_chart import window_chart, create_window_chart
+from .rolling_risk_chart import (
+    rolling_risk_chart, create_rolling_risk_chart, create_rolling_sharpe_chart,
+    create_rolling_sortino_chart, create_rolling_volatility_chart,
+)
+from .window_chart import (
+    window_chart, create_window_chart, create_backtest_window_chart,
+)
 from .window_comparison_chart import (
     window_comparison_chart, create_window_comparison_chart,
 )
@@ -49,12 +60,20 @@ __all__ = [
     "window_comparison_chart",
     "monte_carlo_chart",
     "create_layered_equity_chart",
+    "create_equity_chart",
     "create_equity_drawdown_chart",
     "create_drawdown_chart",
     "create_returns_chart",
+    "create_total_returns_chart",
+    "create_monthly_returns_chart",
+    "create_yearly_returns_chart",
     "create_calendar_returns_chart",
     "create_return_distribution_chart",
     "create_rolling_risk_chart",
+    "create_rolling_sharpe_chart",
+    "create_rolling_sortino_chart",
+    "create_rolling_volatility_chart",
+    "create_backtest_window_chart",
     "create_price_chart",
     "create_portfolio_chart",
     "create_correlation_chart",
