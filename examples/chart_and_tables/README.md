@@ -1,5 +1,8 @@
 # Standalone charts and tables
 
+The visualization implementation lives in [QuantRig VIZ](https://github.com/coding-kitties/QuantRig-Viz).
+The framework re-exports its chart and table builders for existing notebooks.
+
 ## Executed real-data notebook
 
 Open [demo.ipynb](./demo.ipynb), select the project's `.venv` kernel, and run

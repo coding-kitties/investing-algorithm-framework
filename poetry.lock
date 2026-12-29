@@ -4391,6 +4391,33 @@ files = [
 cffi = {version = "*", markers = "implementation_name == \"pypy\""}
 
 [[package]]
+name = "quantrig-viz"
+version = "0.1.0"
+description = "Interactive charts, tables and reports for QuantRig backtests"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = []
+develop = false
+
+[package.dependencies]
+finterion-charts = "1.10.0"
+jinja2 = ">=3.1.6"
+numpy = "*"
+pandas = "*"
+tabulate = ">=0.9"
+
+[package.extras]
+notebook = ["ipython (>=8)"]
+test = ["pytest (>=7)"]
+
+[package.source]
+type = "git"
+url = "https://github.com/coding-kitties/QuantRig-Viz.git"
+reference = "39686e20cf802ca46909161ad91f4ccbf4901c08"
+resolved_reference = "39686e20cf802ca46909161ad91f4ccbf4901c08"
+
+[[package]]
 name = "referencing"
 version = "0.37.0"
 description = "JSON Referencing + Python"
@@ -5932,4 +5959,4 @@ yahoo = ["yfinance"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "86f40449d1f066dc00a09d80aa0a150bbd7c8004c976bd478b77b14fac3c9938"
+content-hash = "c063fa2d36e34495c9efbb9b3fa4ec71ecd74818bc639f89e5984012e249a239"

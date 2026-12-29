@@ -413,7 +413,7 @@ class TestBacktestTableHeadings(unittest.TestCase):
         self.assertNotIn("Capital-Weighted Window Return %", table)
 
     @patch(
-        "investing_algorithm_framework.analysis.markdown."
+        "quantrig_viz.markdown."
         "create_backtest_metrics_table",
         return_value="table",
     )
@@ -428,12 +428,12 @@ class TestBacktestTableHeadings(unittest.TestCase):
         self.assertNotIn("- **Study:**", result)
 
     @patch(
-        "investing_algorithm_framework.analysis.markdown."
+        "quantrig_viz.markdown."
         "_count_matching_runs",
         return_value=26,
     )
     @patch(
-        "investing_algorithm_framework.analysis.markdown."
+        "quantrig_viz.markdown."
         "create_backtest_metrics_table",
         return_value="table",
     )
@@ -712,7 +712,7 @@ class TestShowBacktestRunsFromIndex(unittest.TestCase):
         with patch.object(
             BacktestIndex, "load_backtests", return_value=[],
         ), patch(
-            "investing_algorithm_framework.analysis.markdown."
+            "quantrig_viz.markdown."
             "create_backtest_metrics_table",
         ) as render:
             with self.assertRaisesRegex(OperationalException, "No partial"):

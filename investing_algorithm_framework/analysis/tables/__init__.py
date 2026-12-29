@@ -1,19 +1,4 @@
-"""Standalone backtest tables."""
+"""Compatibility exports for QuantRig VIZ."""
 
-from .table import (
-    AnalysisTable, backtest_table,
-    create_metrics_table, create_trades_table, create_orders_table,
-    create_protective_rules_table, create_study_results_table,
-    create_window_coverage_table,
-)
-
-__all__ = [
-    "AnalysisTable",
-    "backtest_table",
-    "create_metrics_table",
-    "create_trades_table",
-    "create_orders_table",
-    "create_protective_rules_table",
-    "create_study_results_table",
-    "create_window_coverage_table",
-]
+from quantrig_viz.tables import *  # noqa: F401,F403
+from quantrig_viz.tables import __all__  # noqa: F401

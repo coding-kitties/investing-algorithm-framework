@@ -1,11 +1,4 @@
-from .trades_table import create_html_trades_table
-from .key_metrics_table import create_html_key_metrics_table
-from .trade_metrics_table import create_html_trade_metrics_table
-from .time_metrics_table import create_html_time_metrics_table
+"""Compatibility exports for QuantRig VIZ."""
 
-__all__ = [
-    "create_html_trades_table",
-    "create_html_key_metrics_table",
-    "create_html_trade_metrics_table",
-    "create_html_time_metrics_table"
-]
+from quantrig_viz.reporting.tables import *  # noqa: F401,F403
+from quantrig_viz.reporting.tables import __all__  # noqa: F401

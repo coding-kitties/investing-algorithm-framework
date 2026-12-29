@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Charts, tables and reports now come from QuantRig VIZ. Existing framework
+  imports remain supported.
+
 ### Added
 
 - New backtests record rolling Sortino and annualized volatility alongside
