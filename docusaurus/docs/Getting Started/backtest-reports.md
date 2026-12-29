@@ -26,6 +26,295 @@ report.show()  # Opens a browser, or renders inline in Jupyter.
 
 ## Creating Reports
 
+### Standalone layered equity chart
+
+Use `create_layered_equity_chart(backtests, daterange)` to compare equity
+without constructing a full report or reshaping metrics manually:
+
+```python
+from investing_algorithm_framework import (
+    BacktestDateRange, create_layered_equity_chart,
+)
+
+chart = create_layered_equity_chart(
+    backtests=results,  # BacktestIndex, a Backtest, or an iterable of Backtests
+    daterange=BacktestDateRange("2024-01-01", "2024-12-31"),
+)
+chart.display_in_jupyter()  # Offline notebook display; requires notebook extras.
+chart.save("equity.html")  # Self-contained offline HTML with Finterion 1.8.
+```
+
+Every overlapping run across all studies and both engines gets a labeled line
+in the same panel. The inclusive date range clips observations, and each line
+is normalized to 1 at its first selected point. Missing observations remain
+gaps; curves are not interpolated, combined, or extended past their history.
+This is normalized portfolio equity, not cash-flow-adjusted return.
+Normalization uses a linear axis, not a logarithmic scale. To display original
+portfolio balances instead, pass `normalize=False`:
+
+```python
+chart = create_layered_equity_chart(results, daterange, normalize=False)
+chart.display_in_jupyter()
+```
+
+Absolute values retain each run's quote currency, so compare runs using the
+same currency. Zero or negative starting values are allowed in absolute mode;
+normalization requires a positive first selected value.
+
+Add a benchmark curve by supplying a pandas Series with a DatetimeIndex of
+quote-availability timestamps:
+
+```python
+chart = create_layered_equity_chart(
+    results, daterange, normalize=True,
+    benchmark=benchmark_prices, benchmark_label="S&P 500 (^GSPC)",
+)
+chart.display_in_jupyter()
+```
+
+The benchmark is normalized to its first available sampled quote. A supplied
+quote before the date range can establish its starting reference. The most
+recent available quote is carried forward at each chart timestamp, including
+weekends and holidays; future quotes are never filled backward. If no starting
+quote is available, the benchmark starts later with a gap. Benchmark overlays
+require normalized mode, avoiding mixing index points with currency balances.
+The chart helper itself does not fetch data.
+
+The runnable example downloads the S&P 500 **price index** (`^GSPC`) using
+`download_v2` with the optional Yahoo integration:
+
+```bash
+poetry install --extras yahoo
+python -m examples.charts.layered_equity_chart --sp500
+```
+
+In Python, use `main(sp500=True)`. Downloading needs
+internet access, but the HTML chart remains self-contained. This price-index
+comparison excludes dividends and does not convert USD returns to EUR.
+
+An index loads its referenced bundles one at a time; filter it first to limit
+the algorithms loaded. Index study, engine and universe filters are respected;
+use `BacktestIndex.filter(study=..., window=...)` to narrow the runs before
+passing the index to a chart or table. Runs use stored
+equity metrics, or portfolio snapshots if those
+metrics are absent. Missing selected data and invalid normalization baselines
+raise explicit errors rather than silently dropping a curve.
+Identical repeated observations (such as opening snapshots) are collapsed;
+conflicting equity values at the same timestamp are rejected.
+The shared vertical range includes all selected curves, so comparison lines
+are not clipped to the primary curve's values.
+
+### Standalone charts and tables gallery
+
+The framework pins **finterion-charts 1.8.0**. Run the offline gallery:
+
+```bash
+python -m examples.chart_and_tables.demo --no-browser
+```
+
+Open `examples/chart_and_tables/output/gallery.html`. It includes equity and
+benchmark overlays, drawdown, monthly/yearly/calendar returns, distributions,
+rolling Sharpe/Sortino/volatility, candles and trading activity, portfolio
+views, correlations, windows and stored Monte Carlo distributions. Tables cover
+summary/run metrics, trades, orders vs fills, protective rules, studies and
+window coverage. Shared strategy selection is separate from legend visibility;
+single-run drill-down and table sorting work without rebuilding the gallery.
+
+Default data is explicitly illustrative, with no network or market-data
+downloads. To use actual results, pass `--index /path/to/backtests` and,
+optionally, `--ohlcv /path/to/prices.csv --symbol BTC`. See the
+[gallery README](https://github.com/coding-kitties/investing-algorithm-framework/tree/main/examples/chart_and_tables)
+for every API, notebook examples, units, missing-data behavior and local-library
+installation without downloading a newer release.
+
+```python
+from investing_algorithm_framework import (
+    equity_chart, equity_drawdown_chart, drawdown_chart,
+    backtest_table, create_trades_table,
+)
+
+equity_chart(results, daterange).save("equity.html")
+equity_drawdown_chart(results, daterange).save("equity-and-drawdown.html")
+drawdown_chart(results).save("drawdown.html")
+backtest_table(results).sort_by(
+    "Profit Factor", descending=True,
+).display_in_jupyter()
+# Here, results is a BacktestIndex.
+detail = results.filter(
+    algorithm_id="my-strategy",
+    engine="event",
+    study="my-study",
+    window=0,
+)
+create_trades_table(detail).display_in_jupyter()
+```
+
+To select a named window, use `window_name` instead of `window`.
+`window_part` filters recorded runs by their train or test role. Omit it
+to keep both. The result is a new index with recalculated summaries.
+
+```python
+from investing_algorithm_framework import WindowPart, create_equity_chart
+
+training = results.filter(
+    engine="vector",
+    study="my-study",
+    algorithm_id="my-strategy",
+    window_name="2025 H1",
+    window_part=WindowPart.TRAIN,
+)
+backtest = training.first()
+if backtest is not None:
+    chart = create_equity_chart(backtest=backtest, chart_height=700)
+    chart.show()
+```
+
+`first()` returns `None` for an empty index. To compare strategies, pass
+the filtered index directly instead of calling `first()`. Both builders
+accept a backtest, an iterable of backtests, or an index.
+
+```python
+from investing_algorithm_framework import create_equity_drawdown_chart
+
+selection = results.filter(
+    engine="vector", study="my-study", window_part=WindowPart.TRAIN,
+)
+chart = create_equity_chart(
+    backtests=selection, title="Equity", window_name="2025 H1",
+    chart_height=400,
+)
+canvas = create_equity_drawdown_chart(
+    backtests=selection, title="Equity and drawdown",
+    layout="stack", chart_height=400, height=1200,
+)
+```
+
+One matching window produces a standalone chart with all selected strategies
+overlaid, even if the index already narrowed the selection. Multiple windows
+produce a canvas with a dropdown by default (`layout="single"`) or one chart
+per row (`layout="stack"`). `chart_height` sizes a standalone chart or each
+stacked chart; `height` sizes the notebook canvas. Equity and benchmarks
+start at 1 independently in each window.
+
+To overlay a price series, pass `benchmarks=[{"btc": close}]` and
+`benchmark_labels=[{"btc": "BTC/EUR"}]`, where `close` is a pandas Series
+with a DatetimeIndex.
+
+For drawdowns alone, `create_drawdown_chart` overlays the selected runs on
+one timeline. Each benchmark uses the latest quote available at each chart
+timestamp. Missing prices before the first quote remain gaps.
+
+```python
+from investing_algorithm_framework import create_drawdown_chart
+
+chart = create_drawdown_chart(
+    backtests=selection, title="Drawdown Chart", window_name="2025 H1",
+    benchmarks=[{"btc": close}], benchmark_labels=[{"btc": "BTC/EUR"}],
+    chart_height=400,
+)
+```
+
+### Return charts
+
+All five return charts reserve 32 pixels for each panel title within the
+chart height. Use the same selection options across the five views. Pass a filtered index
+to compare strategies. The calendar shows one panel per run and shares
+benchmark panels across runs with the same start and end dates.
+Total, calendar, monthly and yearly returns use strategy IDs for legends,
+panel titles and heatmap rows. Ambiguous IDs retain the full run label.
+Pass `strategy_labels=False` to always show full run labels.
+
+```python
+from investing_algorithm_framework import (
+   WindowPart, create_total_returns_chart, create_calendar_returns_chart,
+   create_monthly_returns_chart, create_yearly_returns_chart,
+   create_return_distribution_chart,
+)
+
+options = dict(
+   backtests=results.filter(study="my-study", algorithm_id="my-strategy"),
+   engine="vector", window_name="2025 H1", window_part=WindowPart.TRAIN,
+   chart_height=400, theme="terminal",
+)
+total = create_total_returns_chart(title="Total returns", **options)
+calendar = create_calendar_returns_chart(**options)
+monthly = create_monthly_returns_chart(**options)
+yearly = create_yearly_returns_chart(kind="bar", **options)
+distribution = create_return_distribution_chart(bins=30, **options)
+```
+
+The total returns line uses recorded cumulative returns or, if unavailable,
+equity divided by starting equity minus one. A value of `0.10` means +10%.
+The calendar groups months by year. Monthly and yearly comparisons default
+to heatmaps; use `kind="bar"` for bars. A partial year's return covers only
+the recorded period. The distribution is a histogram of daily returns.
+
+Omit `window_name` from both the index filter and the chart builder to
+compare windows using a dropdown. All five return charts and standalone
+drawdown group strategies and benchmarks by window. A single matching
+window produces a standalone chart. The distribution chart's explicit
+`layout="grid"` keeps its run checkboxes instead of a window dropdown.
+
+Pass `benchmarks=[{"btc": close}]` and `benchmark_labels=[{"btc": "BTC/EUR"}]`
+to compare daily returns in either stacked or grid layout. Strategies with
+the same date range share a benchmark histogram. Only consecutive UTC days
+with observed closing prices contribute returns.
+
+### Rolling risk and backtest windows
+
+Use `window_name` to select a backtest window.
+Rolling charts and asset correlations show a dropdown when multiple
+windows match. The timeline and comparison keep all windows visible.
+
+```python
+from investing_algorithm_framework import (
+    create_rolling_sharpe_chart, create_rolling_risk_chart,
+    create_rolling_sortino_chart, create_rolling_volatility_chart,
+    create_backtest_window_chart, create_window_comparison_chart,
+    create_window_correlation_chart,
+)
+
+sharpe = create_rolling_sharpe_chart(selection)
+sortino = create_rolling_sortino_chart(selection)
+volatility = create_rolling_volatility_chart(selection)
+risk = create_rolling_risk_chart(
+    selection, metric="all", chart_height=800, height=1000,
+)
+timeline = create_backtest_window_chart(selection, reference=prices)
+comparison = create_window_comparison_chart(selection, metric="sharpe_ratio")
+correlation = create_window_correlation_chart(
+    selection, assets_data={"BTC": prices, "ETH": eth_prices},
+)
+```
+
+Supply price DataFrames with a datetime index and a `Close` column.
+Correlation compares asset returns, not strategy returns. Rolling risk
+shows Sharpe, Sortino and annualized volatility together with `metric="all"`.
+For rolling charts, `height` sizes the multi-window notebook canvas in
+pixels. `chart_height` sets the minimum height of each chart, including
+standalone charts.
+All rolling charts read recorded `.obtf` histories only. Backtests use
+up to 365 daily returns, require at least 30 observations and annualize
+on a 365-day basis. Warmup periods and undefined ratios appear as gaps.
+If a selected run lacks a requested history, the chart raises `ValueError`.
+Older bundles with only rolling Sharpe still support the Sharpe chart.
+Regenerate them with the default metrics for the combined view.
+
+Chart builders live under `investing_algorithm_framework.analysis.charts`;
+tables share `investing_algorithm_framework.analysis.tables.table`. Imports from
+these packages/modules and the framework root are supported. Existing `create_*`
+names remain compatible. `backtest_table` defaults to summary metrics; pass
+`level="run"` for individual runs. The combined equity/drawdown view keeps
+full-history drawdown peaks even when its date range starts later.
+
+All standalone views accept `BacktestIndex`; summary-only tables do not load
+bundles or detailed histories. Missing chart observations remain gaps and
+missing table metrics are Unavailable, never fabricated zeroes. Recorded
+per-statistic coverage is attached to table cells and explained in summary
+Markdown/MCP/HTML output. Old results without that metadata are not assigned an
+invented denominator. Portfolio allocation/exposure use recorded **cost**;
+contribution uses realized net gain, not invented market-value attribution.
+
 ### Dedicated dashboard demo
 
 The [dashboard demo](https://github.com/coding-kitties/investing-algorithm-framework/tree/main/examples/dashboard_demo)

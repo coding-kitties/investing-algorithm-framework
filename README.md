@@ -64,6 +64,7 @@ dashboard, and run the same strategy in paper or live trading.
 - 🗄️ **[Tiered storage and indexing](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/backtest-storage):** Rank and filter 10,000+ backtests through SQLite without decoding full result bundles.
 - 📊 **[80+ performance metrics](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/metrics):** Analyze CAGR, Sharpe, Sortino, Calmar, VaR/CVaR, drawdown, recovery, and benchmark-relative returns.
 - 📈 **[Interactive dashboard](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/backtest-reports):** Compare strategies, inspect trades and charts, review window coverage, and save a self-contained HTML report.
+- **[Standalone charts and tables](examples/chart_and_tables):** Run `python -m examples.chart_and_tables.demo --no-browser` for an offline, filterable gallery using pinned Finterion Charts 1.8.0.
 - 🔀 **[Monte Carlo testing](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/permutation-testing):** Measure how often randomized market paths match or outperform a strategy's observed results.
 - 🧮 **[Cross-sectional pipelines](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/pipelines):** Rank, filter, and score entire universes of symbols during each strategy iteration.
 - 🧠 **[Confluence scoring cards](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/confluence-cards):** Build explainable decisions from requirements, weighted evidence, vetoes, and score thresholds.
@@ -720,7 +721,7 @@ python -m unittest discover -s tests
 - [Quick start](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/installation)
 - [Tutorial notebooks](examples/tutorial/README.md)
 - [Strategy showcase](examples/algorithm_examples/strategies_showcase/README.md)
-- [Discord](https://discord.gg/dQsRmGZP)
+- [Finterion forum](https://finterion.com/community/forum)
 - [Reddit](https://www.reddit.com/r/InvestingBots/)
 
 ## Risk Disclaimer

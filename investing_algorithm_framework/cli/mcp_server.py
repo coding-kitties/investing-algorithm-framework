@@ -115,10 +115,18 @@ def _metrics_table(bt):
     if not s:
         return "No summary metrics available."
     d = s.to_dict()
+    from investing_algorithm_framework.analysis._metric_coverage import (
+        qualify_metric,
+    )
+    coverage = getattr(s, "statistic_coverage", None) or {}
     lines = []
     for k, v in sorted(d.items()):
-        if v is not None:
-            lines.append(f"- **{k}**: {v}")
+        if k == "statistic_coverage":
+            continue
+        if v is not None or k in coverage:
+            formatted = "Unavailable" if v is None else str(v)
+            qualified = qualify_metric(formatted, coverage, k)
+            lines.append(f"- **{k}**: {qualified}")
     return "\n".join(lines)
 
 

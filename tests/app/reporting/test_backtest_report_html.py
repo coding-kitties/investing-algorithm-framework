@@ -5,7 +5,7 @@ import subprocess
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
 from io import StringIO
-from pathlib import Path
+from importlib.resources import files
 from unittest import TestCase, skipUnless
 
 from investing_algorithm_framework.app.reporting import BacktestReport
@@ -499,8 +499,8 @@ class TestBacktestReportDataTransform(TestCase):
 @skipUnless(shutil.which("node"), "Dashboard behavior tests require Node.js")
 class TestDashboardJavascript(TestCase):
     def run_javascript(self, code):
-        dashboard = Path(__file__).parents[3] / (
-            "investing_algorithm_framework/app/reporting/templates/dashboard.js"
+        dashboard = files("quantrig_viz.reporting").joinpath(
+            "templates", "dashboard.js"
         )
         harness = """
 const assert = require('node:assert/strict');

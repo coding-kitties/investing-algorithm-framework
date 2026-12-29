@@ -19,6 +19,10 @@ If a strategy type cannot be implemented today with the framework, the
 subfolder contains **only a `README.md`** explaining *why* it is currently not
 possible and what would be needed to make it possible.
 
+The trend-following folder contains three nested examples: EMA crossover,
+RSI/EMA and trend pullback. All use `ConfluenceScoringStrategy`, with their
+own runnable `backtest.py`; see its README for parameters and local-data use.
+
 ## Fit legend
 
 | Symbol | Meaning |
@@ -34,7 +38,7 @@ possible and what would be needed to make it possible.
 
 | # | Strategy | Fit | Description |
 |---|----------|-----|-------------|
-| 01 | [trend_following](./01_trend_following) | ✅ | Vector backtest of an EMA crossover. |
+| 01 | [trend_following](./01_trend_following) | ✅ | Confluence-based EMA crossover, RSI/EMA and trend-pullback examples. |
 | 02 | [mean_reversion](./02_mean_reversion) | ✅ | Buy oversold, sell overbought (Bollinger + RSI). |
 | 03 | [cross_sectional_momentum](./03_cross_sectional_momentum) | ✅ | Pipeline ranks symbols by 30d return, holds top-N. |
 | 04 | [multi_factor_portfolio](./04_multi_factor_portfolio) | ✅ | Pipeline blends momentum + low-vol + liquidity factors. |
@@ -89,8 +93,9 @@ possible and what would be needed to make it possible.
 ## Running an example
 
 ```bash
-cd examples/strategies_showcase/01_trend_following
+cd examples/algorithm_examples/strategies_showcase/01_trend_following
 pip install -r requirements.txt
+cd ema_crossover_strategy
 python backtest.py
 ```
 

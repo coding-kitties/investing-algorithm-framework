@@ -7,14 +7,76 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Charts, tables and reports now come from QuantRig VIZ. Existing framework
+  imports remain supported.
+
 ### Added
 
+- New backtests record rolling Sortino and annualized volatility alongside
+  rolling Sharpe. Rolling charts only read recorded `.obtf` histories.
+  Regenerate older bundles for the combined view. Chart-side `window`,
+  `periods_per_year` and `risk_free_rate` overrides have been removed.
+  Loading a study now preserves an explicit zero rate.
+- Added `create_rolling_sharpe_chart()`, `create_rolling_sortino_chart()`,
+  `create_rolling_volatility_chart()` and `create_backtest_window_chart()`.
+  Rolling risk supports `metric="all"` for separate Sharpe, Sortino and
+  volatility panels. Rolling charts accept `height` for the notebook canvas
+  independently of `chart_height`. Rolling charts and asset correlations offer a
+  window dropdown, while timelines and comparisons show windows together.
+- Return charts reserve 32 pixels above each plot for the panel title.
+- Monthly, yearly, calendar and total returns, return distributions and
+  standalone drawdowns now show a dropdown when multiple windows match,
+  keeping strategies and benchmarks together per window.
+- Total, calendar, monthly and yearly return charts use short strategy IDs
+  by default. Set `strategy_labels=False` to show full run labels.
+- Return distribution charts accept `benchmarks` and `benchmark_labels`
+  in stacked and grid layouts, sharing one histogram per benchmark and date range.
+  Panel titles use `Return distribution: <strategy ID>` or the benchmark
+  label. Repeated strategy IDs retain their full run labels.
+- Calendar returns charts now compare multiple strategies with one panel per
+  run and a shared benchmark panel for each distinct date range.
+- `BacktestIndex.filter()` accepts `engine`, `algorithm_id`, `window_name`
+  and `window_part` alongside existing study and predicate filters.
+- `BacktestIndex.first()` loads the first selected bundle. `create_equity_chart()`
+  and `create_equity_drawdown_chart()` overlay strategies per window and
+  automatically use a dropdown or stacked canvas for multiple windows.
+- `create_drawdown_chart()` supports a single `backtest`, engine and window
+  filters, benchmark drawdowns, a custom title and notebook chart height.
+- Added cumulative, monthly and yearly returns charts. These and the calendar
+  and distribution charts accept `backtest` or `backtests`, engine and
+  window filters, a title and a chart height. Monthly and yearly views
+  default to heatmaps; `create_returns_chart()` still defaults to bars.
+- `create_layered_equity_chart(backtests, daterange)` returns a standalone
+  Finterion chart with normalized, labeled equity overlays for overlapping
+  runs across studies and engines. It accepts BacktestIndex/Backtest inputs
+  directly, clips inclusively, retains missing-data gaps, and supports
+  portfolio-snapshot fallback when equity metrics are absent.
+- Standalone return, drawdown, rolling-risk, price/activity, portfolio,
+  correlation, window and stored Monte Carlo charts, plus sortable metrics,
+  trading, protective-rule, study and coverage tables. All accept BacktestIndex
+  with study and window filters; summary tables read the resulting index rows.
+- An offline, linked-selection gallery in `examples/chart_and_tables` with
+  notebook examples and explicit missing-data/unit semantics.
+- Recorded per-statistic coverage annotations in standalone tables and
+  explanations in Markdown, MCP metrics and HTML strategy summaries.
+- Root-level `equity_chart`, `equity_drawdown_chart`, `drawdown_chart` and
+  `backtest_table` imports, including linked equity/drawdown panels.
 - Standalone Rust-backed in-memory repositories for trades, positions,
   portfolios, position snapshots, and portfolio snapshots. Existing app and
   backtest storage defaults are unchanged.
 
 ### Changed
 
+- Repair the reorganized trend-following showcase imports and backtest runners;
+  all three strategies use `ConfluenceScoringStrategy`, with 20% entry sizing
+  for the EMA crossover. The chart example reuses the relocated strategies.
+- Split standalone charts into one module per view under `analysis/charts`
+  and move the general table implementation to `analysis/tables/table.py`,
+  retaining existing `create_*` imports.
+- Pin `finterion-charts` to 1.10.0; local-source validation and the gallery do
+  not require downloading a newer release.
 - **Breaking:** New backtest summaries use aggregation semantics version 1.
   Percentage and currency drawdowns are signed losses (zero or negative),
   including daily and time-weighted drawdowns. Durations remain nonnegative.
