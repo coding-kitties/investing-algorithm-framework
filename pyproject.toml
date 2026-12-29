@@ -25,7 +25,7 @@ tabulate = ">=0.9.0"
 polars = { version = ">=0.20.10", extras = ["numpy", "pandas"] }
 python-dotenv = "^1.0.1"
 yfinance = {version = "^0.2.61", optional = true}
-quantrig-viz = { git = "https://github.com/coding-kitties/QuantRig-Viz.git", rev = "39686e20cf802ca46909161ad91f4ccbf4901c08" }
+quantrig-viz = { git = "https://github.com/coding-kitties/QuantRig-Viz.git", rev = "f807e9df29a040ea465b86e365d1f3ef250eac24" }
 boto3 = {version = "^1.38.41", optional = true}
 azure-storage-blob = {version = "^12.24.0", optional = true}
 azure-identity = {version = "^1.19.0", optional = true}

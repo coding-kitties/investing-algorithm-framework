@@ -4414,8 +4414,8 @@ test = ["pytest (>=7)"]
 [package.source]
 type = "git"
 url = "https://github.com/coding-kitties/QuantRig-Viz.git"
-reference = "39686e20cf802ca46909161ad91f4ccbf4901c08"
-resolved_reference = "39686e20cf802ca46909161ad91f4ccbf4901c08"
+reference = "f807e9df29a040ea465b86e365d1f3ef250eac24"
+resolved_reference = "f807e9df29a040ea465b86e365d1f3ef250eac24"
 
 [[package]]
 name = "referencing"
@@ -5959,4 +5959,4 @@ yahoo = ["yfinance"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "c063fa2d36e34495c9efbb9b3fa4ec71ecd74818bc639f89e5984012e249a239"
+content-hash = "52c20f1393172cba53c7d2cd30299594aaf7bb4d30da8bf0de73ca299ad87d7c"
