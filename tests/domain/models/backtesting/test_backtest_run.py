@@ -15,6 +15,26 @@ def _backtest_window(start_date, end_date):
     ))
 
 
+class TestBacktestRunTradeLookups(TestCase):
+
+    def setUp(self):
+        self.run_data = BacktestRun.open(
+            Path(__file__).resolve().parents[3] / "resources" / "test_data"
+            / "backtest_runs" / "backtest_run_one"
+        )
+
+    def test_get_trade_by_id(self):
+        trade = self.run_data.trades[0]
+        self.assertEqual(self.run_data.get_trade(trade.id).id, trade.id)
+        self.assertIsNone(self.run_data.get_trade("missing"))
+
+    def test_filter_trades_by_order_id(self):
+        order_id = self.run_data.orders[0].id
+        matches = self.run_data.get_trades(order_id=order_id)
+        self.assertEqual([t.id for t in matches], [self.run_data.trades[0].id])
+        self.assertEqual(len(self.run_data.get_trades(order_id="missing")), 0)
+
+
 class TestBacktestRunRejectionSummary(TestCase):
 
     def test_history_shutdown_closes_live_and_cyclic_storage(self):

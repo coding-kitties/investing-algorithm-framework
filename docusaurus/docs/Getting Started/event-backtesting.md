@@ -157,13 +157,16 @@ print(f"Total Trades: {metrics.number_of_trades_closed}")
 
 ### Accessing Trades
 
+Use `run.get_trade(trade_id)` to look up a trade by its `id`. It returns
+`None` if the ID is absent. A single closing order can affect multiple
+trades. Pass its `order.id` to `run.get_trades` to find all of them.
+
 ```python
 for run in completed_study.get_runs(engine="event"):
-    for trade in run.trades:
-        print(f"Symbol: {trade.symbol}")
-        print(f"Entry: {trade.entry_price}")
-        print(f"Exit: {trade.exit_price}")
-        print(f"Return: {trade.return_percentage}%")
+    if run.orders:
+        order = run.orders[-1]
+        for trade in run.get_trades(order_id=order.id):
+            print(order.id, trade.id, trade.symbol, trade.open_price)
 ```
 
 ## Event-specific considerations
