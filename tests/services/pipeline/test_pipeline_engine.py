@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import polars as pl
 
 from investing_algorithm_framework import (
     AverageDollarVolume,
+    Filter,
     Pipeline,
     Returns,
 )
@@ -101,6 +102,80 @@ class TestPipelineEngine(unittest.TestCase):
             as_of=as_of,
         )
         self.assertEqual(short.to_dicts(), long.to_dicts())
+
+    def test_engine_uses_newest_bar_when_as_of_is_a_candle_close(self):
+        """The last completed bar opened before ``as_of``."""
+
+        class _Single(Pipeline):
+            momentum = Returns(window=1)
+
+        data = _ohlcv(
+            {
+                "AAA": [(10, 100), (12, 100), (15, 100)],
+                "OLD": [(10, 100), (11, 100)],  # no bar on January 3
+            }
+        )
+        kwargs = dict(
+            pipeline_cls=_Single,
+            data_object=data,
+            symbol_to_identifier={s: s for s in data},
+        )
+        for as_of in (
+            datetime(2024, 1, 3),
+            datetime(2024, 1, 4),
+            datetime(2024, 1, 4, tzinfo=timezone.utc),
+        ):
+            with self.subTest(as_of=as_of):
+                result = PipelineEngine().evaluate(as_of=as_of, **kwargs)
+                self.assertEqual(
+                    result.to_dicts(), [{"symbol": "AAA", "momentum": 0.25}]
+                )
+
+        before = PipelineEngine().evaluate(
+            as_of=datetime(2023, 12, 31), **kwargs)
+        self.assertTrue(before.is_empty())
+
+    def test_engine_compares_as_of_across_time_zones(self):
+        class _Single(Pipeline):
+            momentum = Returns(window=1)
+
+        data = {
+            sym: frame.with_columns(
+                pl.col("Datetime").dt.replace_time_zone("UTC"))
+            for sym, frame in _ohlcv({"AAA": [(10, 100), (15, 100)]}).items()
+        }
+        kwargs = dict(
+            pipeline_cls=_Single,
+            data_object=data,
+            symbol_to_identifier={"AAA": "AAA"},
+        )
+        plus_two = timezone(timedelta(hours=2))
+        result = PipelineEngine().evaluate(
+            as_of=datetime(2024, 1, 2, 2, tzinfo=plus_two), **kwargs)
+        self.assertEqual(
+            result.to_dicts(), [{"symbol": "AAA", "momentum": 0.5}])
+        before = PipelineEngine().evaluate(
+            as_of=datetime(2024, 1, 1, 1, tzinfo=plus_two), **kwargs)
+        self.assertTrue(before.is_empty())
+
+    def test_engine_does_not_fall_back_to_an_older_universe(self):
+        class _Below15(Filter):
+            inputs = ["close"]
+
+            def compute_panel(self, panel):
+                return panel["close"] < 15
+
+        class _Screen(Pipeline):
+            momentum = Returns(window=1)
+            universe = _Below15()
+
+        result = PipelineEngine().evaluate(
+            pipeline_cls=_Screen,
+            data_object=_ohlcv({"AAA": [(10, 100), (12, 100), (15, 100)]}),
+            symbol_to_identifier={"AAA": "AAA"},
+            as_of=datetime(2024, 1, 4),
+        )
+        self.assertTrue(result.is_empty())
 
     def test_engine_handles_pandas_data_frames(self):
         try:

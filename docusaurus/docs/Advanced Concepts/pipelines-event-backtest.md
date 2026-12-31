@@ -100,8 +100,8 @@ On every iteration of the event loop:
      full panel.
    - The pipeline's `universe` filter (if any) is applied as a top-level
      mask; symbols failing the mask are dropped.
-   - The frame is sliced to the current bar, and the result is stored
-     under `data["YourPipelineClassName"]`.
+   - The frame is sliced to the newest completed bar, and the result is
+     stored under `data["YourPipelineClassName"]`.
 
 The output is a `polars.DataFrame` with columns:
 
@@ -109,7 +109,7 @@ The output is a `polars.DataFrame` with columns:
 symbol  | <factor_1> | <factor_2> | ... | <factor_n>
 ```
 
-Symbols with no data at the current bar (e.g. listed late) are dropped.
+Symbols without that bar (e.g. delisted or listed late) are dropped.
 
 ## Declaring a pipeline
 
