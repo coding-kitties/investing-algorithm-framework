@@ -179,7 +179,8 @@ class HighLowRange(CustomFactor):
 - `inputs` — the OHLCV columns you read from the panel.
 - `window` — the lookback in bars. Strategy construction validates it against
   each OHLCV source's `warmup_window`; it is also exposed through
-  `pipeline.required_window()`.
+  `pipeline.required_window()`. Override `required_window()` when the factor
+  needs more bars than `window`, for example `window + 1` for a price change.
 
 ## Cross-sectional ops
 

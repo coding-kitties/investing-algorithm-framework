@@ -127,6 +127,10 @@ class MyStrategy(TradingStrategy):
     ]
 ```
 
+`Returns(window)` and `Volatility(window)` compare each bar with an earlier
+close and need `window + 1` bars. `RollingBeta` needs `window - 1` bars on
+top of what its `target` and `market` factors need.
+
 This eliminates a common failure mode in live deployments: a bot
 silently trading on NaN factor columns until enough bars accrue.
 
