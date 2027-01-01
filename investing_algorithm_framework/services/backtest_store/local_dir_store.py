@@ -198,9 +198,11 @@ class LocalDirStore(BacktestStore):
             else SqliteBacktestIndex.create(index_path)
         )
         try:
+            current_paths = set()
             for path in self._iter_bundle_paths():
                 stat = path.stat()
                 rel = str(path.relative_to(self.root))
+                current_paths.add(rel)
                 if not index.is_up_to_date(
                     rel, stat.st_mtime_ns, stat.st_size,
                 ):
@@ -219,7 +221,11 @@ class LocalDirStore(BacktestStore):
                             path, exc,
                         )
                         continue
-            yield from index.iter_rows()
+
+            # The sidecar can outlive bundles removed between scans.
+            for row in index.iter_rows():
+                if row.bundle_path in current_paths:
+                    yield row
         finally:
             index.close()
 

@@ -129,6 +129,20 @@ class TestLocalDirStore(TestCase):
         self.assertEqual(len(rows), 1)
         self.assertFalse((Path(self.tmp) / "index.sqlite").is_file())
 
+    def test_index_omits_removed_bundles_after_refresh(self):
+        keep = self.store.write(self.fixture, handle=os.path.join("sub", "keep"))
+        deleted = self.store.write(self.fixture, handle="deleted")
+        removed = self.store.write(self.fixture, handle="removed")
+        self.assertEqual(len(list(self.store.iter_index_rows())), 3)
+
+        self.store.delete(deleted)
+        (self.store.root / removed).unlink()
+        rows = list(self.store.iter_index_rows())
+        self.assertEqual([row.bundle_path for row in rows], [keep])
+
+        self.store.delete(keep)
+        self.assertEqual(list(self.store.iter_index_rows()), [])
+
     # ------------------------------------------------------------------
     # security: handle escape attempts
     # ------------------------------------------------------------------
