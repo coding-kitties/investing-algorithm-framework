@@ -74,6 +74,10 @@ def fill_missing_timeseries_data(
     else:
         dates_to_fill = []
 
+    # Sort chronologically before locating adjacent rows
+    if dates_to_fill and not df.index.is_monotonic_increasing:
+        df = df.sort_index(kind="mergesort")
+
     # Fill missing dates
     for missing_timestamp in dates_to_fill:
         # Find the index position where this timestamp should be inserted
@@ -97,7 +101,7 @@ def fill_missing_timeseries_data(
     # Add new rows if any
     if rows_to_add:
         new_df = pd.DataFrame(rows_to_add).set_index(index_name)
-        df = pd.concat([df, new_df]).sort_index()
+        df = pd.concat([df, new_df]).sort_index(kind="mergesort")
 
     # Save to file if requested
     if save_to_file and file_path:
