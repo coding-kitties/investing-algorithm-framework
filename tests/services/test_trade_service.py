@@ -3050,11 +3050,12 @@ class TestTradeService(TestBase):
         # 18.9. Both stop losses should have their high water mark
         # set to 21 EUR
 
+        first_time = datetime(2023, 12, 14, 22, 30, tzinfo=timezone.utc)
         trade_service.update(
             trade_one_id,
             {
                 "last_reported_price": 21,
-                "last_reported_price_datetime": datetime.now(),
+                "last_reported_price_date": first_time,
             }
         )
 
@@ -3069,12 +3070,17 @@ class TestTradeService(TestBase):
         )
         self.assertAlmostEqual(18.9, stop_loss_two.stop_loss_price)
         self.assertEqual(21, stop_loss_two.high_water_mark)
+        self.assertEqual(
+            datetime.fromisoformat(stop_loss_two.high_water_mark_date),
+            first_time,
+        )
 
+        price_time = datetime(2023, 12, 14, 22, 45, tzinfo=timezone.utc)
         trade_service.update(
             trade_one_id,
             {
                 "last_reported_price": 22,
-                "last_reported_price_datetime": datetime.now(),
+                "last_reported_price_datetime": price_time,
             }
         )
 
@@ -3089,6 +3095,10 @@ class TestTradeService(TestBase):
         )
         self.assertAlmostEqual(19.8, stop_loss_two.stop_loss_price)
         self.assertEqual(22, stop_loss_two.high_water_mark)
+        self.assertEqual(
+            datetime.fromisoformat(stop_loss_two.high_water_mark_date),
+            price_time,
+        )
 
     def test_update_latest_price_and_take_profits(self):
         """
@@ -3164,7 +3174,9 @@ class TestTradeService(TestBase):
             trade_one_id,
             {
                 "last_reported_price": 21,
-                "last_reported_price_datetime": datetime.now(),
+                "last_reported_price_datetime": datetime(
+                    2023, 12, 14, 22, 30, tzinfo=timezone.utc
+                ),
             }
         )
 
@@ -3183,11 +3195,12 @@ class TestTradeService(TestBase):
         self.assertIsNone(take_profit_two.take_profit_price)
         self.assertIsNone(take_profit_two.high_water_mark)
 
+        price_time = datetime(2023, 12, 14, 22, 45, tzinfo=timezone.utc)
         trade_service.update(
             trade_one_id,
             {
                 "last_reported_price": 25,
-                "last_reported_price_datetime": datetime.now(),
+                "last_reported_price_datetime": price_time,
             }
         )
 
@@ -3202,6 +3215,10 @@ class TestTradeService(TestBase):
         )
         self.assertAlmostEqual(22.5, take_profit_two.take_profit_price)
         self.assertEqual(25, take_profit_two.high_water_mark)
+        self.assertEqual(
+            datetime.fromisoformat(take_profit_two.high_water_mark_date),
+            price_time,
+        )
 
     def test_add_stop_loss_100_percent_and_take_profit_sell(self):
         """

@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   search rather than resuming a checkpoint from the previous convention.
 - Python event backtests read open and created orders directly from resident
   storage for status-only list queries, bypassing the SQLite history index.
+- Trailing stops and take profits now use the reported price timestamp
+  for watermark updates, even when the price is evaluated later.
 
 ### Fixed
 

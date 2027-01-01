@@ -730,29 +730,25 @@ class TradeService(RepositoryService):
             take_profits = trade.take_profits
             to_be_saved_take_profits = []
 
-            # Check if 'update_at' attribute is in data
+            price_time = data.get("last_reported_price_datetime")
+            if price_time is None:
+                price_time = data.get("last_reported_price_date")
+                if price_time is None:
+                    config = self.configuration_service.get_config()
+                    if Environment.BACKTEST.equals(config[ENVIRONMENT]):
+                        price_time = config[INDEX_DATETIME]
+                    else:
+                        price_time = datetime.now(tz=timezone.utc)
 
-            if 'last_reported_price_date' in data:
-                last_reported_price_date = data["last_reported_price_date"]
-            else:
-
-                # Check if config environment has value BACKTEST
-                config = self.configuration_service.get_config()
-                environment = config[ENVIRONMENT]
-
-                if Environment.BACKTEST.equals(environment):
-                    last_reported_price_date = \
-                        config[INDEX_DATETIME]
-                else:
-                    last_reported_price_date = \
-                        datetime.now(tz=timezone.utc)
+                # Trade.update reads this key when recording a new extreme.
+                data = {**data, "last_reported_price_datetime": price_time}
 
             for stop_loss in stop_losses:
 
                 if stop_loss.active:
                     prev_price = stop_loss.stop_loss_price
                     stop_loss.update_with_last_reported_price(
-                        data["last_reported_price"], last_reported_price_date
+                        data["last_reported_price"], price_time
                     )
                     to_be_saved_stop_losses.append(stop_loss)
 
@@ -772,7 +768,7 @@ class TradeService(RepositoryService):
                 if take_profit.active:
                     prev_price = take_profit.take_profit_price
                     take_profit.update_with_last_reported_price(
-                        data["last_reported_price"], last_reported_price_date
+                        data["last_reported_price"], price_time
                     )
                     to_be_saved_take_profits.append(take_profit)
 
