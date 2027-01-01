@@ -10,6 +10,7 @@ import unittest
 from datetime import datetime, timedelta
 
 import polars as pl
+from polars.testing import assert_frame_equal
 
 from investing_algorithm_framework import (
     AverageDollarVolume,
@@ -204,6 +205,67 @@ class TestCrossSectionalTransforms(unittest.TestCase):
 # --------------------------------------------------------------------- #
 # Lazy engine (2d)
 # --------------------------------------------------------------------- #
+class TestUndefinedFactorValues(unittest.TestCase):
+    """``0 / 0`` is undefined and must not affect the other symbols."""
+
+    def setUp(self):
+        # HALTED never trades: zero volume and a flat price give 0 / 0.
+        self.data = _ohlcv(
+            {
+                "HALTED": [(10, 0)] * 4,
+                "LOW": [(10, 100), (11, 100), (12, 100), (13, 100)],
+                "HIGH": [(10, 100), (12, 100), (14, 100), (18, 100)],
+            }
+        )
+
+    def _last_bar(self, pipeline_cls):
+        kwargs = dict(
+            pipeline_cls=pipeline_cls,
+            data_object=self.data,
+            symbol_to_identifier={s: s for s in self.data},
+        )
+        as_of = datetime(2024, 1, 4)
+        event = PipelineEngine().evaluate(as_of=as_of, **kwargs)
+        vector = VectorPipelineEngine()
+        rows = vector.slice_at(vector.evaluate_window(**kwargs), as_of)
+        assert_frame_equal(event.sort("symbol"), rows.sort("symbol"))
+        return {row["symbol"]: row for row in event.to_dicts()}
+
+    def test_undefined_values_are_not_selected(self):
+        ratio = Returns(window=1) / AverageDollarVolume(window=1)
+
+        class _Top(Pipeline):
+            score = ratio
+            universe = ratio.top(1)
+
+        class _Bottom(Pipeline):
+            score = ratio
+            universe = ratio.bottom(3)
+
+        self.assertEqual(set(self._last_bar(_Top)), {"HIGH"})
+        self.assertEqual(set(self._last_bar(_Bottom)), {"LOW", "HIGH"})
+
+    def test_undefined_values_do_not_change_other_symbols(self):
+        class _Pipe(Pipeline):
+            score = Returns(window=1) / AverageDollarVolume(window=1)
+            rank = score.rank()
+            zscore = score.zscore()
+            demean = score.demean()
+            winsorized = score.winsorize(0.0, 1.0)
+
+        with_halted = self._last_bar(_Pipe)
+        halted = with_halted.pop("HALTED")
+        del self.data["HALTED"]
+
+        self.assertEqual(with_halted, self._last_bar(_Pipe))
+        self.assertEqual(
+            {k: v for k, v in halted.items() if k != "symbol"},
+            dict.fromkeys(
+                ["score", "rank", "zscore", "demean", "winsorized"]
+            ),
+        )
+
+
 class _Screener(Pipeline):
     adv = AverageDollarVolume(window=2)
     momentum = Returns(window=2)
