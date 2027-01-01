@@ -50,6 +50,7 @@ def summarize_trade_history(trades, requested):
         'number_of_trades': total,
         'number_of_trades_closed': closed,
         'number_of_trades_opened': counts['open'],
+        'number_of_trades_open_at_end': counts['open'],
         'number_of_positive_trades': counts['positive'],
         'number_of_negative_trades': counts['negative'],
         'percentage_positive_trades': (

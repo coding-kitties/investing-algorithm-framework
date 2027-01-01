@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `trade_per_day`, `number_of_trades_open_at_end` and the percentage
+  variants of `current_average_trade_gain`, `current_average_trade_return`
+  and `current_average_trade_loss` are now calculated. They were always
+  reported as zero.
 - Restored framework imports on Python 3.10 and 3.11 after the in-memory
   order repository was added.
 - OHLCV-derived backtest quotes use the opening price at a candle boundary
