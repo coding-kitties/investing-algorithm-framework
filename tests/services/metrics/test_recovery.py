@@ -9,6 +9,7 @@ Tests cover:
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
+from investing_algorithm_framework.domain import PortfolioSnapshot
 from investing_algorithm_framework.services.metrics.recovery import (
     get_recovery_factor,
     get_recovery_time,
@@ -465,6 +466,63 @@ class TestGetRecoveryTime(TestCase):
 
         # W-shape should have defined recovery time
         self.assertIsNotNone(result)
+
+    def test_recovery_time_real_portfolio_snapshots_and_duration(self):
+        """Real PortfolioSnapshot objects use total_value and measure days
+        from the max-drawdown peak to recovery."""
+        start = datetime(2024, 1, 1, tzinfo=timezone.utc)
+        # Peak 1200 on day 1, trough 900 on day 2, recovers to 1200 on day 5.
+        values = [1000, 1200, 900, 950, 1000, 1200]
+        snapshots = [
+            PortfolioSnapshot(
+                total_value=v,
+                created_at=start + timedelta(days=i),
+            )
+            for i, v in enumerate(values)
+        ]
+
+        self.assertEqual(get_recovery_time(snapshots), 4.0)
+
+    def test_recovery_time_counts_calendar_days_across_midnight(self):
+        start = datetime(2024, 1, 1, 23, tzinfo=timezone.utc)
+        snapshots = [
+            PortfolioSnapshot(
+                total_value=value,
+                created_at=start + timedelta(hours=offset),
+            )
+            for offset, value in enumerate([1000, 900, 1000])
+        ]
+        self.assertEqual(get_recovery_time(snapshots), 1.0)
+
+    def test_recovery_time_distinguishes_short_long_and_unrecovered(self):
+        """Slow recovery, later deeper drawdown, unrecovered drop, and
+        unsorted input snapshots produce distinct accurate day counts."""
+        # Slow 11-day recovery from day 0 peak (1000) to day 11 (1000).
+        slow = [1000] + [500 + 50 * i for i in range(10)] + [1000]
+        self.assertEqual(
+            get_recovery_time(self._create_snapshots(slow)),
+            11.0,
+        )
+
+        # Later deeper drawdown: peak 1500 on day 3, recovers on day 7.
+        two_dds = [1000, 950, 1000, 1500, 1000, 1200, 1400, 1500]
+        self.assertEqual(
+            get_recovery_time(self._create_snapshots(two_dds)),
+            4.0,
+        )
+
+        # Unsorted snapshots give the same duration as chronological order.
+        two_dd_snaps = self._create_snapshots(two_dds)
+        shuffled = [
+            two_dd_snaps[4], two_dd_snaps[1], two_dd_snaps[7],
+            two_dd_snaps[0], two_dd_snaps[3], two_dd_snaps[6],
+            two_dd_snaps[2], two_dd_snaps[5],
+        ]
+        self.assertEqual(get_recovery_time(shuffled), 4.0)
+
+        # Never recovering to peak returns 0.0 instead of a fabricated 1.0.
+        never = [1000, 1200, 800, 850, 900, 950]
+        self.assertEqual(get_recovery_time(self._create_snapshots(never)), 0.0)
 
 
 class TestRecoveryFactorAndTimeIntegration(TestCase):
