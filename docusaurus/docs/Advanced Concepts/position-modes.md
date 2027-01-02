@@ -13,7 +13,7 @@ This page explains how the two modes differ and how each part of the framework b
 `PositionMode` defaults to `NETTING` and is set per portfolio, either via `add_market` or directly on `PortfolioConfiguration`:
 
 ```python
-from investing_algorithm_framework import create_app, PositionMode
+from quantrig import create_app, PositionMode
 
 app = create_app()
 app.add_market(
@@ -25,7 +25,7 @@ app.add_market(
 ```
 
 ```python
-from investing_algorithm_framework import PortfolioConfiguration, PositionMode
+from quantrig import PortfolioConfiguration, PositionMode
 
 PortfolioConfiguration(
     market="BITVAVO",
@@ -69,7 +69,7 @@ Each leg is backed by its own set of `Trade` rows (`Trade.is_short` distinguishe
 `StopLossRule` and `TakeProfitRule` accept an optional `side`, so the same symbol can have independent rules per leg:
 
 ```python
-from investing_algorithm_framework import StopLossRule, TakeProfitRule
+from quantrig import StopLossRule, TakeProfitRule
 
 stop_losses = [
     StopLossRule(symbol="BTC", percentage_threshold=5, sell_percentage=100, side="long"),

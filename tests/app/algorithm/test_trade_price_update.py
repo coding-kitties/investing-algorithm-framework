@@ -4,14 +4,14 @@ import unittest
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework import create_app, TradingStrategy, \
+from quantrig import create_app, TradingStrategy, \
     TimeUnit, PortfolioConfiguration, RESOURCE_DIRECTORY, \
     MarketCredential, DataSource, INDEX_DATETIME, DataType, \
     CSVOHLCVDataProvider, BacktestDateRange, Schedule
-from investing_algorithm_framework.app.eventloop import EventLoopService
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.app.eventloop import EventLoopService
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
-from investing_algorithm_framework.services import \
+from quantrig.services import \
     DefaultTradeOrderEvaluator
 from tests.resources import random_string, \
     PortfolioProviderTest, OrderExecutorTest

@@ -23,11 +23,11 @@ import tempfile
 import time
 from pathlib import Path
 
-from investing_algorithm_framework.domain import Backtest, BUNDLE_EXT
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.domain import Backtest, BUNDLE_EXT
+from quantrig.domain.backtesting.bundle import (
     save_bundle,
 )
-from investing_algorithm_framework.cli.index_command import (
+from quantrig.cli.index_command import (
     build_index, list_index,
 )
 

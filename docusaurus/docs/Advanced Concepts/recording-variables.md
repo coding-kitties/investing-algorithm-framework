@@ -13,7 +13,7 @@ Recorded values are stored on the `BacktestRun` object and fully support seriali
 In an event-driven backtest your strategy's `on_run` method receives a `context` object. Call `context.record()` with arbitrary keyword arguments:
 
 ```python
-from investing_algorithm_framework import TradingStrategy, TimeUnit
+from quantrig import TradingStrategy, TimeUnit
 
 class MyStrategy(TradingStrategy):
     time_unit = TimeUnit.DAY
@@ -47,7 +47,7 @@ Each call stores the values together with the current backtest timestamp. You ca
 Vectorized backtests don't use a `context` object. Instead, override `generate_recorded_values()` on your strategy and return a dictionary of `pandas.Series`:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, SignalSide, signal_series_from_column,
 )
 
@@ -81,7 +81,7 @@ Each key becomes a recorded variable with the Series index as timestamps.
 After a backtest completes the recorded values are available on the `BacktestRun`:
 
 ```python
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 app = create_app()
 # ... configure app, add strategy, data sources ...
@@ -124,7 +124,7 @@ Recorded values are included when you save and load a `BacktestRun`:
 run.save("/path/to/output")
 
 # Load
-from investing_algorithm_framework import BacktestRun
+from quantrig import BacktestRun
 loaded = BacktestRun.open("/path/to/output")
 print(loaded.recorded_values)
 ```

@@ -7,11 +7,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration, PositionSize, ScalingRule, SignalSeries,
     SignalSide, StopLossRule, TakeProfitRule, TradingCost,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_native import native_events
 from scripts.bench_vector_snapshot_events import (
     CyclingStrategy, result_digest, workload,

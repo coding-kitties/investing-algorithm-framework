@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration,
     MarketCredential,
     OrderStatus,
@@ -23,12 +23,12 @@ from investing_algorithm_framework import (
     BacktestDateRange,
     OrderSide,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     INDEX_DATETIME,
     Order,
     TradingCost,
 )
-from investing_algorithm_framework.services import (
+from quantrig.services import (
     BacktestTradeOrderEvaluator,
     OrderBacktestService,
 )

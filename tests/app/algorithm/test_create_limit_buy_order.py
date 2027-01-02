@@ -1,5 +1,5 @@
 from unittest.mock import patch
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     OrderStatus, MarketCredential
 from tests.resources import TestBase
 from tests.resources.strategies_for_testing import StrategyOne
@@ -50,7 +50,7 @@ class Test(TestBase):
         self.assertEqual(OrderStatus.OPEN.value, order.status)
 
     # path data_provider_service.get_ticker_data
-    @patch("investing_algorithm_framework.services.data_providers.DataProviderService."
+    @patch("quantrig.services.data_providers.DataProviderService."
             "get_ticker_data")
     def test_create_limit_buy_order_with_percentage_of_portfolio(
         self, mock_get_ticker

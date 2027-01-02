@@ -2,7 +2,7 @@ from dotenv import load_dotenv
 from typing import Dict, Any
 import logging.config
 
-from investing_algorithm_framework import TimeUnit, Schedule, \
+from quantrig import TimeUnit, Schedule, \
     DataSource, TradingStrategy, create_app, DEFAULT_LOGGING_CONFIG, Context
 """
 Coinbase trading bot example. Coinbase requires you to have an API key

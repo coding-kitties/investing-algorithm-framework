@@ -1,5 +1,5 @@
 from unittest import TestCase
-from investing_algorithm_framework.domain import TradeTakeProfit
+from quantrig.domain import TradeTakeProfit
 
 
 class TestTradeStopLoss(TestCase):

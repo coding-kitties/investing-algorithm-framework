@@ -4,13 +4,13 @@ from copy import deepcopy
 import pandas as pd
 import polars as pl
 
-from investing_algorithm_framework import DataSource
-from investing_algorithm_framework.services.run_reports.snapshot import (
+from quantrig import DataSource
+from quantrig.services.run_reports.snapshot import (
     data_source_snapshots,
     confluence_score_snapshots,
     protective_exit_snapshots,
 )
-from investing_algorithm_framework.services.order_service.order_service import \
+from quantrig.services.order_service.order_service import \
     OrderService
 
 

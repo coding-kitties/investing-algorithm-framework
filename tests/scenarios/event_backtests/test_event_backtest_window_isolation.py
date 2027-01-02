@@ -14,7 +14,7 @@ import os
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     create_app,
     BacktestDateRange,
     BacktestWindow,

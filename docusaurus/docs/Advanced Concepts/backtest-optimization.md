@@ -168,7 +168,7 @@ summary metric.
 Supply a finite collection and an optimizer declaring support for `"finite"`:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestRunConfiguration,
     OptimizationConfiguration,
 )
@@ -217,7 +217,7 @@ Supply numeric parameter definitions and a factory instead of an existing
 candidate collection:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     FloatParameter,
     IntegerParameter,
     OptimizationConfiguration,
@@ -314,7 +314,7 @@ its checkpoint state:
 ```python
 import random
 
-from investing_algorithm_framework import (
+from quantrig import (
     CandidateProposal,
     FloatParameter,
     IntegerParameter,
@@ -482,7 +482,7 @@ methods. Override `set_initial_parameters()` only when the plugin supports
 ordered initial parameter points:
 
 ```python
-from investing_algorithm_framework import StrategyOptimizer
+from quantrig import StrategyOptimizer
 
 
 class MyOptimizer(StrategyOptimizer):
@@ -530,7 +530,7 @@ support initial parameter mappings.
 `ask(max_candidates)` returns a sequence of `CandidateProposal` objects:
 
 ```python
-from investing_algorithm_framework import CandidateProposal
+from quantrig import CandidateProposal
 
 finite_proposal = CandidateProposal(
     proposal_id="proposal-1",

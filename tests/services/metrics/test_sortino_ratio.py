@@ -12,7 +12,7 @@ import math
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework.services.metrics.sortino_ratio import (
+from quantrig.services.metrics.sortino_ratio import (
     get_sortino_ratio,
 )
 
@@ -75,7 +75,7 @@ class TestGetSortinoRatio(unittest.TestCase):
 
     def test_downside_deviation_of_uniform_losses_is_the_loss_size(self):
         """Three 10% losses have a downside deviation of 10%, not of zero."""
-        from investing_algorithm_framework.services.metrics.standard_deviation import (
+        from quantrig.services.metrics.standard_deviation import (
             get_downside_std_of_daily_returns,
         )
         snapshots = self._create_snapshots([100, 90, 81, 72.9])
@@ -85,7 +85,7 @@ class TestGetSortinoRatio(unittest.TestCase):
 
     def test_bigger_losses_mean_more_downside_risk(self):
         """Bigger losses must produce a bigger downside deviation."""
-        from investing_algorithm_framework.services.metrics.standard_deviation import (
+        from quantrig.services.metrics.standard_deviation import (
             get_downside_std_of_daily_returns,
         )
         small = self._create_snapshots([100, 99, 98.01, 97.0299])     # -1% each

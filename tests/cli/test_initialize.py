@@ -10,7 +10,7 @@ import os
 import shutil
 from unittest import TestCase
 
-from investing_algorithm_framework.cli.initialize_app import command
+from quantrig.cli.initialize_app import command
 
 
 class TestAppInitialize(TestCase):
@@ -21,7 +21,7 @@ class TestAppInitialize(TestCase):
         )
         self.template_dir = os.path.join(
             os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-            "investing_algorithm_framework", "cli", "templates"
+            "quantrig", "cli", "templates"
         )
         self.output_dir = os.path.join(self.resource_dir, "output_cli")
         os.makedirs(self.output_dir, exist_ok=True)

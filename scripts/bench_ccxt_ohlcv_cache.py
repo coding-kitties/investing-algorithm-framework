@@ -38,8 +38,8 @@ from unittest.mock import patch
 
 import polars as pl
 
-from investing_algorithm_framework.domain import TimeFrame
-from investing_algorithm_framework.infrastructure.data_providers.ccxt import (
+from quantrig.domain import TimeFrame
+from quantrig.infrastructure.data_providers.ccxt import (
     CCXTOHLCVDataProvider,
 )
 

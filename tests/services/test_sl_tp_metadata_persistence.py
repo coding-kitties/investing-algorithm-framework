@@ -8,9 +8,9 @@ the database after order_service.create() processes the dict.
 """
 from datetime import datetime
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, OrderStatus
-from investing_algorithm_framework.domain import OrderSide
+from quantrig.domain import OrderSide
 from tests.resources import TestBase
 
 

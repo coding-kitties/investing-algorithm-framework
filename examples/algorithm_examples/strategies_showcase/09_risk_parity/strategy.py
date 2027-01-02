@@ -5,7 +5,7 @@ from typing import Any, Dict, List
 
 import numpy as np
 
-from investing_algorithm_framework import (
+from quantrig import (
     Context,
     DataSource,
     DataType,

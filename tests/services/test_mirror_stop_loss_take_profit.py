@@ -9,9 +9,9 @@ client-side one.
 from datetime import datetime, timezone
 from unittest.mock import patch
 
-from investing_algorithm_framework.services import DefaultTradeOrderEvaluator
+from quantrig.services import DefaultTradeOrderEvaluator
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, OrderStatus, TradeStatus
 from tests.resources import TestBase
 

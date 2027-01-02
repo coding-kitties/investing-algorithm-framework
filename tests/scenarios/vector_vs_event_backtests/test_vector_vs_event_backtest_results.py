@@ -1,4 +1,4 @@
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import time
 import unittest
@@ -9,7 +9,7 @@ from unittest import TestCase
 import pandas as pd
 from pyindicators import ema, rsi, crossover, crossunder
 
-from investing_algorithm_framework import TradingStrategy, DataSource, \
+from quantrig import TradingStrategy, DataSource, \
     TimeUnit, DataType, create_app, BacktestDateRange, PositionSize, \
     RESOURCE_DIRECTORY, DATA_DIRECTORY, SnapshotInterval, Schedule, \
     Study, Universe, BacktestWindow, BacktestEngine, SignalSide, \

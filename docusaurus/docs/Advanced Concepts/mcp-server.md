@@ -13,13 +13,13 @@ stdio and reads one or more backtest directories without a web server.
 Pass each backtest directory with `--directory` or `-d`:
 
 ```bash
-investing-algorithm-framework mcp -d ./my-backtests
+quantrig mcp -d ./my-backtests
 ```
 
 Multiple directories can be analyzed together:
 
 ```bash
-investing-algorithm-framework mcp \
+quantrig mcp \
   -d ./experiments/momentum \
   -d ./experiments/mean-reversion
 ```
@@ -35,7 +35,7 @@ Create `.vscode/mcp.json` in the project containing your backtests:
 {
   "servers": {
     "backtest-analysis": {
-      "command": "investing-algorithm-framework",
+      "command": "quantrig",
       "args": ["mcp", "-d", "./my-backtests"]
     }
   }

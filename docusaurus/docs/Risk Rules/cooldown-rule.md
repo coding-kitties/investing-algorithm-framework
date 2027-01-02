@@ -9,7 +9,7 @@ sidebar_position: 6
 It is the symmetric, side-aware sibling of [`ScalingRule.cooldown_in_bars`](./scaling-rule.md), which only models a single both-sides, symbol-scoped cooldown that is restarted by *any* order. `CooldownRule` lets you say things like *"after a stop-out on BTC, don't re-enter BTC for 12 bars"* or *"after any order anywhere, throttle the whole portfolio for 2 bars"*.
 
 ```python
-from investing_algorithm_framework import CooldownRule
+from quantrig import CooldownRule
 ```
 
 ## Signature

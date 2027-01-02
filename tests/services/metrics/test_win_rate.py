@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import MagicMock
 from types import SimpleNamespace
 
-from investing_algorithm_framework.services.metrics.win_rate import (
+from quantrig.services.metrics.win_rate import (
     get_win_rate,
     get_current_win_rate,
     get_win_loss_ratio,

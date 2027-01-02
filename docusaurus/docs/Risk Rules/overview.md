@@ -7,7 +7,7 @@ sidebar_position: 1
 The framework lets you express risk and execution behaviour as **declarative rule lists** on a `TradingStrategy` rather than as ad-hoc code paths. The vector backtest engine, the event-driven backtest engine and the live trading runtime all read the same rule objects, so a strategy behaves identically across all three modes.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy,
     PositionSize,
     StopLossRule,

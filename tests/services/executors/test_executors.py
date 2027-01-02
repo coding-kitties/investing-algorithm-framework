@@ -11,17 +11,17 @@ from typing import Any, Dict, List
 from unittest import TestCase
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework import Signal, SignalSide
-from investing_algorithm_framework.domain.models.order import (
+from quantrig import Signal, SignalSide
+from quantrig.domain.models.order import (
     OrderSide,
     OrderType,
 )
-from investing_algorithm_framework.services.executors import (
+from quantrig.services.executors import (
     Executor,
     LimitOrderExecutor,
     MarketOrderExecutor,
 )
-from investing_algorithm_framework.services.strategy_phases import (
+from quantrig.services.strategy_phases import (
     SizedIntent,
 )
 

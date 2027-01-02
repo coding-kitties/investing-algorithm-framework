@@ -2,7 +2,7 @@ import unittest
 import random
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock
-from investing_algorithm_framework import get_drawdown_series, \
+from quantrig import get_drawdown_series, \
     get_max_drawdown, get_max_drawdown_absolute, get_max_daily_drawdown, \
     get_max_drawdown_duration
 
@@ -21,7 +21,7 @@ def _make_snapshots(timestamps, values):
 class TestNativeDrawdown(unittest.TestCase):
     def test_native_rejects_unsupported_inputs(self):
         from decimal import Decimal
-        from investing_algorithm_framework.services.metrics.native import (
+        from quantrig.services.metrics.native import (
             NativeMetricsUnsupported, native_risk_metrics,
         )
         try:
@@ -46,15 +46,15 @@ class TestNativeDrawdown(unittest.TestCase):
 
     def test_backend_selection_and_fallback(self):
         from unittest.mock import patch
-        from investing_algorithm_framework import (
+        from quantrig import (
             BacktestDateRange, BacktestWindow, BacktestRun,
         )
-        from investing_algorithm_framework.domain.models.portfolio \
+        from quantrig.domain.models.portfolio \
             .portfolio_snapshot import PortfolioSnapshot
-        from investing_algorithm_framework.services.metrics.generate import (
+        from quantrig.services.metrics.generate import (
             create_backtest_metrics,
         )
-        from investing_algorithm_framework.services.metrics.native import (
+        from quantrig.services.metrics.native import (
             NativeMetricsUnsupported,
         )
         run = BacktestRun(
@@ -69,7 +69,7 @@ class TestNativeDrawdown(unittest.TestCase):
                 (datetime(2024, 1, 1), 100), (datetime(2024, 1, 2), 80))],
             trades=[],
         )
-        target = ('investing_algorithm_framework.services.metrics.native.'
+        target = ('quantrig.services.metrics.native.'
                   'native_risk_metrics')
         for error in (ImportError('not installed'),
                       NativeMetricsUnsupported('unsupported')):
@@ -94,14 +94,14 @@ class TestNativeDrawdown(unittest.TestCase):
 
     def test_exact_native_parity(self):
         import numpy as np
-        from investing_algorithm_framework.services.metrics.native import (
+        from quantrig.services.metrics.native import (
             native_risk_metrics,
         )
-        from investing_algorithm_framework.services.metrics.drawdown import (
+        from quantrig.services.metrics.drawdown import (
             get_twr_drawdown_series, get_twr_max_drawdown,
             get_twr_max_drawdown_duration,
         )
-        from investing_algorithm_framework.services.metrics.equity_curve import (
+        from quantrig.services.metrics.equity_curve import (
             get_equity_curve, get_twr_equity_curve,
         )
         try:

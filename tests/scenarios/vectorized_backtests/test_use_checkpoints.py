@@ -1,4 +1,4 @@
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import shutil
 import tempfile
@@ -12,7 +12,7 @@ from typing import Dict, Any
 
 from pyindicators import ema, rsi, crossover, crossunder
 
-from investing_algorithm_framework import TradingStrategy, DataSource, \
+from quantrig import TradingStrategy, DataSource, \
     TimeUnit, DataType, create_app, BacktestDateRange, PositionSize, \
     TradeStatus, RESOURCE_DIRECTORY, DATA_DIRECTORY, SnapshotInterval, \
     generate_algorithm_id, Schedule, Study, Universe, BacktestWindow, \

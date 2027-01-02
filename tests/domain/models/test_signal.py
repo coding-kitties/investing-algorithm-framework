@@ -1,7 +1,7 @@
 """Unit tests for the v9.0 Signal / SignalSide types."""
 from unittest import TestCase
 
-from investing_algorithm_framework import Signal, SignalSide
+from quantrig import Signal, SignalSide
 
 
 class TestSignalSide(TestCase):

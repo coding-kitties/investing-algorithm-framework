@@ -8,12 +8,12 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestIndexRow,
     BUNDLE_EXT,
 )
-from investing_algorithm_framework.services.backtest_store import (
+from quantrig.services.backtest_store import (
     BacktestStore,
     LocalDirStore,
     LocalTieredStore,
@@ -34,7 +34,7 @@ _FIXTURE = os.path.join(
 
 class TestStreamingRuns(TestCase):
     def test_directory_sync_skips_unsupported_windows_open(self):
-        from investing_algorithm_framework.services.backtest_store \
+        from quantrig.services.backtest_store \
             import streaming
 
         with patch.object(streaming.os, 'name', 'nt'), patch.object(
@@ -45,7 +45,7 @@ class TestStreamingRuns(TestCase):
         sync.assert_not_called()
 
     def test_directory_sync_closes_posix_descriptor_on_failure(self):
-        from investing_algorithm_framework.services.backtest_store \
+        from quantrig.services.backtest_store \
             import streaming
 
         for error in (None, OSError('sync failed')):
@@ -69,9 +69,9 @@ class TestStreamingRuns(TestCase):
 
     def test_vector_engine_streams_identical_signals_and_results(self):
         from scripts.bench_vector_snapshot_events import workload, result_digest
-        from investing_algorithm_framework.services.backtest_store.recording \
+        from quantrig.services.backtest_store.recording \
             import SignalRecorder, iter_signal_reports
-        from investing_algorithm_framework.domain.backtesting.backtest_run \
+        from quantrig.domain.backtesting.backtest_run \
             import _deserialise_signal_events
 
         for backend in ('python', 'auto'):
@@ -89,7 +89,7 @@ class TestStreamingRuns(TestCase):
                 self.assertEqual(result_digest(expected), result_digest(result))
 
     def test_signal_adapter_bounds_and_roundtrip(self):
-        from investing_algorithm_framework.services.backtest_store.recording \
+        from quantrig.services.backtest_store.recording \
             import SignalRecorder, iter_signal_reports
 
         with SignalRecorder(self.directory.name, engine='vector',
@@ -123,7 +123,7 @@ class TestStreamingRuns(TestCase):
         ], schema=self.schema)
 
     def test_bounded_roundtrip_and_commit_visibility(self):
-        from investing_algorithm_framework.services.backtest_store import (
+        from quantrig.services.backtest_store import (
             SupportsStreamingRuns,
         )
         self.assertIsInstance(self.store, SupportsStreamingRuns)
@@ -260,7 +260,7 @@ class TestStreamingRuns(TestCase):
 
     def test_canonical_evidence_schema_and_invalid_nulls(self):
         import pyarrow as arrow
-        from investing_algorithm_framework.domain.backtesting.record_schemas import (
+        from quantrig.domain.backtesting.record_schemas import (
             record_batch, record_schema,
         )
         schema = record_schema('generic_trace')
@@ -290,7 +290,7 @@ class TestStreamingRuns(TestCase):
 import os
 import sys
 import pyarrow as arrow
-from investing_algorithm_framework.services.backtest_store import LocalTieredStore
+from quantrig.services.backtest_store import LocalTieredStore
 store = LocalTieredStore(sys.argv[1])
 schema = arrow.schema([('value', arrow.int64())])
 writer = store.begin_run('crash', 'attempt', {'data': schema})
@@ -353,10 +353,10 @@ os._exit(42)
 class TestRecordDefinitions(TestCase):
 
     def setUp(self):
-        from investing_algorithm_framework import (
+        from quantrig import (
             ConfluenceCard, PrimaryGroup, condition,
         )
-        from investing_algorithm_framework.domain.backtesting.records import (
+        from quantrig.domain.backtesting.records import (
             CardDefinition,
         )
 
@@ -574,7 +574,7 @@ class TestLocalTieredStore(TestCase):
             self.skipTest("pyarrow not installed")
 
         # Patch decomposers to yield deterministic synthetic records.
-        from investing_algorithm_framework.services.backtest_store \
+        from quantrig.services.backtest_store \
             import decompose
 
         original = decompose.DATASETS

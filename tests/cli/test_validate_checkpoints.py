@@ -2,15 +2,15 @@ import os
 import tempfile
 from unittest import TestCase
 from datetime import datetime, timezone
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import BacktestWindow, BacktestDateRange
 
-from investing_algorithm_framework import (
+from quantrig import (
     Backtest,
     BacktestRun,
     BacktestMetrics,
 )
-from investing_algorithm_framework.domain.backtesting.study import Study
-from investing_algorithm_framework.cli.validate_backtest_checkpoints import (
+from quantrig.domain.backtesting.study import Study
+from quantrig.cli.validate_backtest_checkpoints import (
     validate_and_create_checkpoints
 )
 

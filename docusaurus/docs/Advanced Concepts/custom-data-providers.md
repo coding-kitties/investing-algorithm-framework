@@ -76,9 +76,9 @@ which handles requests, authentication headers, caching, refresh intervals,
 and preprocessing/postprocessing. Provider selection still uses the format's
 provider identifier; the HTTP base itself is abstract.
 
-`HTTPDataProvider` is available from `investing_algorithm_framework`.
+`HTTPDataProvider` is available from `quantrig`.
 The old import
-`investing_algorithm_framework.infrastructure.data_providers.base_url.BaseURLDataProvider`
+`quantrig.infrastructure.data_providers.base_url.BaseURLDataProvider`
 remains an alias for compatibility. The original factory names
 `from_json()`, `from_csv()`, and `from_parquet()` also remain aliases.
 
@@ -144,8 +144,8 @@ import os
 from datetime import datetime, timedelta, timezone
 
 import polars as pl
-from investing_algorithm_framework import DataSource, JSONURLDataProvider
-from investing_algorithm_framework.domain.exceptions import (
+from quantrig import DataSource, JSONURLDataProvider
+from quantrig.domain.exceptions import (
     DataProviderValidationError,
 )
 
@@ -280,7 +280,7 @@ The easiest way to add a new data source is to extend `OHLCVDataProviderBase`. T
 ```python
 import polars as pl
 from datetime import datetime
-from investing_algorithm_framework import OHLCVDataProviderBase
+from quantrig import OHLCVDataProviderBase
 
 class MyBrokerOHLCVDataProvider(OHLCVDataProviderBase):
     # The market string that DataSources will use
@@ -343,7 +343,7 @@ class MyBrokerOHLCVDataProvider(OHLCVDataProviderBase):
 ### Using It
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     create_app,
     DataSource,
     MarketCredential,
@@ -445,7 +445,7 @@ These are handled automatically by the base class:
 If you need to provide non-OHLCV data or need complete control, extend `DataProvider` directly. You must implement all abstract methods:
 
 ```python
-from investing_algorithm_framework import DataProvider, DataType, DataSource
+from quantrig import DataProvider, DataType, DataSource
 
 class CustomSentimentDataProvider(DataProvider):
     data_type = DataType.CUSTOM_DATA
@@ -519,7 +519,7 @@ Custom providers added via `app.add_data_provider()` receive a default priority 
 Providers that require authentication use `MarketCredential`:
 
 ```python
-from investing_algorithm_framework import MarketCredential
+from quantrig import MarketCredential
 
 app.add_market_credential(
     MarketCredential(

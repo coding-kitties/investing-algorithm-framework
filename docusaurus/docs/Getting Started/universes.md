@@ -16,7 +16,7 @@ dynamically.
 ## Define a universe
 
 ```python
-from investing_algorithm_framework import Universe
+from quantrig import Universe
 
 crypto_majors = Universe(
     key="crypto_majors_eur",
@@ -42,7 +42,7 @@ you want a stable label in reports.
 ## Use a universe in a study
 
 ```python
-from investing_algorithm_framework import Study, StudySampleType
+from quantrig import Study, StudySampleType
 
 study = Study(
     name="momentum_majors",

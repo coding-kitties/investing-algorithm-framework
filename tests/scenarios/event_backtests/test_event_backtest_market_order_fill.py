@@ -7,12 +7,12 @@ from unittest import TestCase
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, BacktestEngine, BacktestWindow, DataSource, DataType,
     PandasOHLCVDataProvider, RESOURCE_DIRECTORY, Schedule, StrategyScenario,
     Study, TimeUnit, TradingStrategy, Universe, create_app,
 )
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
 
 START = datetime(2024, 1, 1, tzinfo=timezone.utc)

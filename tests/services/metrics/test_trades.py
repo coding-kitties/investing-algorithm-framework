@@ -25,7 +25,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework.services.metrics.trades import (
+from quantrig.services.metrics.trades import (
     get_directional_trade_statistics,
     get_positive_trades,
     get_negative_trades,

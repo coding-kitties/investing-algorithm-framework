@@ -7,7 +7,7 @@ sidebar_position: 3
 `StopLossRule` exits a position when the price drops a configured percentage from a reference point. The reference is either the **entry price** (fixed stop) or the **rolling peak since entry** (trailing stop).
 
 ```python
-from investing_algorithm_framework import StopLossRule
+from quantrig import StopLossRule
 ```
 
 ## Signature

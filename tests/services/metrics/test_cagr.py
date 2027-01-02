@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework.services.metrics import get_cagr
+from quantrig.services.metrics import get_cagr
 
 
 class MockSnapshot:

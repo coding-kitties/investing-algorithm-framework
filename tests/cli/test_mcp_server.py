@@ -11,20 +11,20 @@ import tempfile
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.cli.mcp_server import (
+from quantrig.cli.mcp_server import (
     BacktestMCPServer,
     _load_notes,
     _save_notes,
 )
-from investing_algorithm_framework.domain.backtesting.backtest import Backtest
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
-from investing_algorithm_framework.domain.backtesting.backtest_run import (
+from quantrig.domain.backtesting.backtest import Backtest
+from quantrig.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain.backtesting.backtest_run import (
     BacktestRun,
 )
-from investing_algorithm_framework.domain.backtesting.backtest_metrics import (
+from quantrig.domain.backtesting.backtest_metrics import (
     BacktestMetrics,
 )
-from investing_algorithm_framework.domain.backtesting.combine_backtests import (
+from quantrig.domain.backtesting.combine_backtests import (
     generate_backtest_summary_metrics,
 )
 

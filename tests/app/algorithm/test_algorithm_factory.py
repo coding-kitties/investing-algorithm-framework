@@ -1,7 +1,7 @@
 from unittest import TestCase
 
-from investing_algorithm_framework import Task, AppHook, Schedule, TimeUnit
-from investing_algorithm_framework.app.algorithm import AlgorithmFactory, \
+from quantrig import Task, AppHook, Schedule, TimeUnit
+from quantrig.app.algorithm import AlgorithmFactory, \
     Algorithm
 from tests.resources.strategies_for_testing.strategy_v1 import \
     CrossOverStrategyV1

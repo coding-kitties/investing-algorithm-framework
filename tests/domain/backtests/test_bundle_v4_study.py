@@ -17,16 +17,16 @@ import shutil
 import tempfile
 from unittest import TestCase
 
-from investing_algorithm_framework import Backtest, Universe
-from investing_algorithm_framework.domain.backtesting import (
+from quantrig import Backtest, Universe
+from quantrig.domain.backtesting import (
     BUNDLE_EXT,
     BUNDLE_FORMAT_VERSION,
     BacktestSummaryMetrics,
     save_bundle,
     open_bundle,
 )
-from investing_algorithm_framework.domain.backtesting.study import Study
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.domain.backtesting.study import Study
+from quantrig.domain.backtesting.bundle import (
     _MAGIC,
     _atomic_write_bytes,
     _encode_payload,

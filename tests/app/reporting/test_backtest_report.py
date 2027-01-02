@@ -3,11 +3,11 @@ import shutil
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.app import Algorithm
-from investing_algorithm_framework.domain import  BacktestRun, \
+from quantrig.app import Algorithm
+from quantrig.domain import  BacktestRun, \
     BacktestDateRange, PortfolioSnapshot, Backtest, BacktestMetrics
 from tests.resources.strategies_for_testing.strategy_one import StrategyOne
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import BacktestWindow, BacktestDateRange
 
 
 class Test(TestCase):

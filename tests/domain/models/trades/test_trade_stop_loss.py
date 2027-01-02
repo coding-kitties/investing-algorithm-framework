@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import json
 from unittest import TestCase
-from investing_algorithm_framework.domain import RunReport, TradeStopLoss
+from quantrig.domain import RunReport, TradeStopLoss
 
 
 class TestTradeStopLoss(TestCase):

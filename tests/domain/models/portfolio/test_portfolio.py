@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from investing_algorithm_framework import Portfolio
+from quantrig import Portfolio
 
 
 class TestPortfolioToDict(TestCase):

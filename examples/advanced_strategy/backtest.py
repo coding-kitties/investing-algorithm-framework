@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestWindow,

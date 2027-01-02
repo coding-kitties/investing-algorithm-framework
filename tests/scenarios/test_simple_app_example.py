@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestRunConfiguration,
@@ -17,7 +17,7 @@ from investing_algorithm_framework import (
     SnapshotInterval,
     create_app,
 )
-from investing_algorithm_framework.infrastructure.database import (
+from quantrig.infrastructure.database import (
     teardown_sqlalchemy,
 )
 

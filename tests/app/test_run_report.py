@@ -11,20 +11,20 @@ from unittest.mock import Mock, patch
 import pandas as pd
 from ccxt.binance import binance
 
-from investing_algorithm_framework import create_app, TradingStrategy, \
+from quantrig import create_app, TradingStrategy, \
     TimeUnit, PortfolioConfiguration, RESOURCE_DIRECTORY, \
     MarketCredential, Schedule, PositionSize, Signal, SignalSide, \
     ScoreCard, ScoreCardEntry, DecisionTrace, DecisionTraceEntry, RunReport, \
     DataSource, IndicatorConfig, ConfluenceScoringStrategy, \
     ConfluenceScoreConfig, IndicatorRule
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
 from tests.resources import random_string, OrderExecutorTest, \
     PortfolioProviderTest
-from investing_algorithm_framework.app.algorithm_runner import (
+from quantrig.app.algorithm_runner import (
     AlgorithmRunner, RUNNING,
 )
-from investing_algorithm_framework.domain import OperationalException
+from quantrig.domain import OperationalException
 
 
 class OpenLongOnceStrategy(TradingStrategy):
@@ -189,9 +189,9 @@ class TestDecisionTraceCompatibility(TestCase):
     def test_legacy_database_migration_reload_and_updates(self):
         from sqlalchemy import Column, MetaData, Table, create_engine, inspect
         from sqlalchemy.orm import Session
-        from investing_algorithm_framework.infrastructure.database \
+        from quantrig.infrastructure.database \
             .sql_alchemy import _apply_forward_only_migrations
-        from investing_algorithm_framework.infrastructure.models \
+        from quantrig.infrastructure.models \
             .run_report.run_report import SQLRunReport
 
         engine = create_engine("sqlite:///:memory:")
@@ -309,7 +309,7 @@ class TestRunReport(TestCase):
     def test_indicator_capture_without_signals_deduplicates_trace_values(self):
         app = self._create_app(IndicatorSnapshotStrategy)
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_data",
             return_value=self._indicator_prices(),
         ):
@@ -349,11 +349,11 @@ class TestRunReport(TestCase):
     def test_signal_attached_indicator_trace_is_captured(self):
         app = self._create_app(IndicatorSnapshotSignalStrategy)
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_data",
             return_value=self._indicator_prices(),
         ), patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_ticker_data", return_value=None,
         ):
             report = app.run(number_of_iterations=1)
@@ -368,7 +368,7 @@ class TestRunReport(TestCase):
     def test_confluence_cards_are_reported_without_any_emitted_signal(self):
         app = self._create_app(ConfluenceSnapshotStrategy)
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_data", return_value=self._indicator_prices(),
         ):
             report = app.run(number_of_iterations=1)
@@ -406,7 +406,7 @@ class TestRunReport(TestCase):
     def test_failed_confluence_strategy_keeps_all_already_evaluated_cards(self):
         app = self._create_app(ConfluenceSnapshotStrategy)
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_data", return_value=self._indicator_prices(),
         ), patch.object(
             ConfluenceSnapshotStrategy, "generate_signals",
@@ -428,7 +428,7 @@ class TestRunReport(TestCase):
     def test_warmup_confluence_cards_and_sources_are_not_dropped(self):
         app = self._create_app(ConfluenceSnapshotStrategy)
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_data",
             return_value=self._indicator_prices().iloc[:0],
         ):
@@ -459,15 +459,15 @@ class TestRunReport(TestCase):
         app = self._create_app(IndicatorSnapshotStrategy)
         app.add_strategy(IndicatorSnapshotSignalStrategy)
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_data",
             return_value=self._indicator_prices(),
         ), patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_ticker_data", return_value=None,
-        ), patch("investing_algorithm_framework.app.eventloop.sleep"):
+        ), patch("quantrig.app.eventloop.sleep"):
             with patch(
-                "investing_algorithm_framework.app.eventloop.EventLoopService."
+                "quantrig.app.eventloop.EventLoopService."
                 "_get_due_strategies",
                 new=lambda loop, now: loop.strategies,
             ):
@@ -492,12 +492,12 @@ class TestRunReport(TestCase):
                 loop._run_iteration(loop.strategies, tasks=[])
 
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_data",
             side_effect=[self._indicator_prices(100),
                          self._indicator_prices(200, "2020-01-01T02:00:00")],
         ), patch(
-            "investing_algorithm_framework.app.app.EventLoopService.start",
+            "quantrig.app.app.EventLoopService.start",
             new=run_then_fail,
         ):
             with self.assertRaisesRegex(RuntimeError, "Indicator failure"):
@@ -547,7 +547,7 @@ class TestRunReport(TestCase):
 
     def test_bounded_run_returns_report_and_failure_replaces_it(self):
         app = self._create_app(NoSignalDecisionTraceStrategy)
-        with patch("investing_algorithm_framework.app.eventloop.sleep"):
+        with patch("quantrig.app.eventloop.sleep"):
             report = app.run(number_of_iterations=1)
         self.assertEqual(report, app.get_last_run_report())
         self.assertEqual("completed", report["status"])
@@ -564,7 +564,7 @@ class TestRunReport(TestCase):
     def test_disabled_and_not_due_runs_return_skipped_reports(self):
         app = self._create_app(
             NoSignalDecisionTraceStrategy, paper_trading=True)
-        with patch("investing_algorithm_framework.app.eventloop.sleep"):
+        with patch("quantrig.app.eventloop.sleep"):
             report = app.run(number_of_iterations=1,
                              run_immediately_on_start=False)
         self.assertEqual("no_strategy_due", report["status"])
@@ -603,7 +603,7 @@ class TestRunReport(TestCase):
             for iteration in range(2):
                 loop._run_iteration(loop.strategies, tasks=[])
 
-        with patch("investing_algorithm_framework.app.app.EventLoopService."
+        with patch("quantrig.app.app.EventLoopService."
                    "start", new=run_two_ticks):
             report = app.run()
         reports = app.get_run_reports()
@@ -626,7 +626,7 @@ class TestRunReport(TestCase):
                               side_effect=RuntimeError("Tick failed")):
                 loop._run_iteration(loop.strategies, tasks=[])
 
-        with patch("investing_algorithm_framework.app.app.EventLoopService."
+        with patch("quantrig.app.app.EventLoopService."
                    "start", new=run_then_fail):
             with self.assertRaisesRegex(RuntimeError, "Tick failed"):
                 app.run()
@@ -669,7 +669,7 @@ class TestRunReport(TestCase):
             self.assertEqual("completed", report["status"])
             self.assertEqual([], report["signals"])
 
-        with patch("investing_algorithm_framework.app.app.EventLoopService."
+        with patch("quantrig.app.app.EventLoopService."
                    "_start", new=run_manual):
             app.run()
         self.assertEqual(2, len(app.get_run_reports()))
@@ -704,7 +704,7 @@ class TestRunReport(TestCase):
             self.assertEqual(report, app.get_last_run_report())
             self.assertEqual(1, len(app.get_run_reports()))
 
-        with patch("investing_algorithm_framework.app.app.EventLoopService."
+        with patch("quantrig.app.app.EventLoopService."
                    "_start", new=run_manual):
             app.run()
 
@@ -716,7 +716,7 @@ class TestRunReport(TestCase):
             requests.append(loop.request_immediate_run())
             loop.request_stop()
 
-        with patch("investing_algorithm_framework.app.app.EventLoopService."
+        with patch("quantrig.app.app.EventLoopService."
                    "_start", new=queue_then_stop):
             report = app.run()
         self.assertEqual(report, requests[0].result(timeout=1))
@@ -742,7 +742,7 @@ class TestRunReport(TestCase):
         self.assertIsNotNone(saved_reports[0][0]["algorithm_id"])
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data"
     )
     def test_run_report_includes_created_order_and_approved_signal(
@@ -804,7 +804,7 @@ class TestRunReport(TestCase):
         # None and SizePositionsPhase drops the signal with a clear
         # reason instead of sizing it into an order.
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_ticker_data",
             return_value=None,
         ):
@@ -822,7 +822,7 @@ class TestRunReport(TestCase):
         )
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data"
     )
     def test_score_card_survives_on_a_filled_order(self, mock_get_ticker):
@@ -850,7 +850,7 @@ class TestRunReport(TestCase):
 
     def test_score_card_survives_on_a_rejected_signal(self):
         with patch(
-            "investing_algorithm_framework.services.data_providers."
+            "quantrig.services.data_providers."
             "DataProviderService.get_ticker_data",
             return_value=None,
         ):
@@ -870,7 +870,7 @@ class TestRunReport(TestCase):
         self.assertEqual("rsi_14", score_card["entries"][0]["name"])
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data"
     )
     def test_score_card_recorded_when_no_signal_is_generated(
@@ -894,7 +894,7 @@ class TestRunReport(TestCase):
         )
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data"
     )
     def test_environment_is_paper_when_all_portfolios_are_paper_traded(
@@ -910,7 +910,7 @@ class TestRunReport(TestCase):
         self.assertEqual("PAPER", report["environment"])
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data"
     )
     def test_report_has_top_level_score_cards(self, mock_get_ticker):
@@ -931,11 +931,11 @@ class TestRunReport(TestCase):
         self.assertEqual("rsi_14", score_card["entries"][0]["name"])
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ohlcv_data"
     )
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data"
     )
     def test_run_report_includes_orders_updated_this_run(
@@ -969,11 +969,11 @@ class TestRunReport(TestCase):
         self.assertEqual("CLOSED", updated_order["status"])
 
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ohlcv_data"
     )
     @patch(
-        "investing_algorithm_framework.services.data_providers."
+        "quantrig.services.data_providers."
         "DataProviderService.get_ticker_data"
     )
     def test_run_report_includes_still_open_untouched_order(
@@ -998,7 +998,7 @@ class TestRunReport(TestCase):
         # It must still appear in the report solely because it is
         # still OPEN at the venue, not because anything changed.
         with patch(
-            "investing_algorithm_framework.services.order_service."
+            "quantrig.services.order_service."
             "order_service.OrderService.check_pending_orders"
         ):
             app.run(number_of_iterations=1)

@@ -27,7 +27,7 @@ These tests exercise:
    unallocated; when a short is open, total_value tracks
    ``proceeds - liability`` correctly.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -36,7 +36,7 @@ from unittest import TestCase
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     DataSource,
     DataType,
@@ -57,7 +57,7 @@ from investing_algorithm_framework import (
     BacktestWindow,
     BacktestEngine,
 )
-from investing_algorithm_framework.domain.models.order import OrderSide
+from quantrig.domain.models.order import OrderSide
 
 
 def _resource_directory():

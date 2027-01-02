@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from pyindicators import rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     RESOURCE_DIRECTORY,
     BacktestDateRange,
     BacktestEngine,
@@ -250,7 +250,7 @@ def main():
         help="Save dashboards without opening a browser (for headless runs).",
     )
     args = parser.parse_args()
-    logging.getLogger("investing_algorithm_framework").setLevel(
+    logging.getLogger("quantrig").setLevel(
         logging.WARNING
     )
     output = args.output.resolve()

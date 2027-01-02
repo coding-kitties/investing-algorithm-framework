@@ -6,11 +6,11 @@ authors:
   title: How to deploy a trading bot
   url: https://github.com/mduyn
   image_url: https://github.com/mduyn.png
-tags: [trading bot, deployment, azure functions, aws lambda, crypto, investing algorithm, investing algorithm framework]
+tags: [trading bot, deployment, azure functions, aws lambda, crypto, investing algorithm, QuantRig]
 ---
 
 Once you've built and backtested a strategy (see [How to build a trading bot in 5 steps](/blog/how-to-create-a-trading-bot-in-5-steps)),
-the last step is running it somewhere that isn't your laptop. The Investing Algorithm Framework ships a CLI
+the last step is running it somewhere that isn't your laptop. The QuantRig ships a CLI
 (`iaf`) that scaffolds and deploys your bot to either **AWS Lambda** or **Azure Functions** — both serverless,
 both billed per execution, and both a good fit for a bot that only needs to wake up every few hours to check
 the market.

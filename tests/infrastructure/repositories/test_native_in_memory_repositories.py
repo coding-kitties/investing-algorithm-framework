@@ -1,15 +1,15 @@
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import OperationalException
-from investing_algorithm_framework.infrastructure.repositories.order import (
+from quantrig.domain import OperationalException
+from quantrig.infrastructure.repositories.order import (
     InMemoryOrderRepository,
 )
-from investing_algorithm_framework.infrastructure.repositories.portfolio \
+from quantrig.infrastructure.repositories.portfolio \
     import InMemoryPortfolioRepository
-from investing_algorithm_framework.infrastructure.repositories.position \
+from quantrig.infrastructure.repositories.position \
     import InMemoryPositionRepository, InMemoryPositionSnapshotRepository
-from investing_algorithm_framework.infrastructure.repositories.trade import (
+from quantrig.infrastructure.repositories.trade import (
     InMemoryTradeRepository,
 )
 

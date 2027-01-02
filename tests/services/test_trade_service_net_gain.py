@@ -1,4 +1,4 @@
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, OrderStatus, TradeStatus
 from tests.resources import TestBase
 

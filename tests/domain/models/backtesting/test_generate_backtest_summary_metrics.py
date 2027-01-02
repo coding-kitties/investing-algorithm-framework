@@ -19,14 +19,14 @@ from unittest.mock import MagicMock
 
 import numpy as np
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     BacktestIndexRow, BacktestMetrics,
 )
-from investing_algorithm_framework.domain.backtesting.backtest import (
+from quantrig.domain.backtesting.backtest import (
     _regenerate_summary,
 )
 
-from investing_algorithm_framework.domain.backtesting.combine_backtests import (
+from quantrig.domain.backtesting.combine_backtests import (
     safe_weighted_mean,
     _compound_percentage_returns,
     generate_backtest_summary_metrics,

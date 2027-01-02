@@ -10,7 +10,7 @@ Learn how to deploy your trading algorithm to Azure Functions using the built-in
 
 - Azure CLI installed and authenticated (`az login`), or use `--skip_login` in CI/CD
 - Azure Functions Core Tools installed (`npm install -g azure-functions-core-tools@4`)
-- Python 3.10+ and the Azure SDK installed (`pip install investing-algorithm-framework[azure]`)
+- Python 3.10+ and the Azure SDK installed (`pip install quantrig[azure]`)
 
 ## Scaffolding a Project
 

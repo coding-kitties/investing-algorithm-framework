@@ -2,8 +2,8 @@ import logging
 import unittest
 from pathlib import Path
 
-from investing_algorithm_framework.domain.backtesting.backtest import Backtest
-from investing_algorithm_framework.domain.backtesting.backtest_utils import (
+from quantrig.domain.backtesting.backtest import Backtest
+from quantrig.domain.backtesting.backtest_utils import (
     load_backtests_from_directory
 )
 

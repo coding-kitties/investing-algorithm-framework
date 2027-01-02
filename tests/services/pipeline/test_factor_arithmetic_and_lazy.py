@@ -1,8 +1,8 @@
 """Phase 2c + 2d tests: factor arithmetic, cross-sectional transforms,
 and the optional lazy/streaming execution path.
 
-See ``investing_algorithm_framework/domain/pipeline/factor.py`` and
-``investing_algorithm_framework/services/pipeline/vector_pipeline_engine.py``.
+See ``quantrig/domain/pipeline/factor.py`` and
+``quantrig/services/pipeline/vector_pipeline_engine.py``.
 """
 from __future__ import annotations
 
@@ -11,13 +11,13 @@ from datetime import datetime, timedelta
 
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     Pipeline,
     Returns,
     SMA,
 )
-from investing_algorithm_framework.services.pipeline import (
+from quantrig.services.pipeline import (
     PipelineEngine,
     VectorPipelineEngine,
 )
@@ -269,7 +269,7 @@ class TestEvaluationCacheState(unittest.TestCase):
         a second invocation in the same process (e.g. an Azure Function or
         AWS Lambda warm container) sees a fresh cache.
         """
-        from investing_algorithm_framework.domain.pipeline.factor import (
+        from quantrig.domain.pipeline.factor import (
             _EVAL_CACHE,
         )
 

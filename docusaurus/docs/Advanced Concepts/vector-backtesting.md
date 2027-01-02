@@ -20,7 +20,7 @@ backtests are saved as `.obtf` bundles rather than accumulated in a list.
 
 ```python
 from datetime import datetime, timezone
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, BacktestEngine, BacktestRunConfiguration,
     BacktestWindow, Study, Universe,
 )
@@ -125,7 +125,7 @@ completed bundles from disk.
 ### Reopening a Sweep
 
 ```python
-from investing_algorithm_framework import BacktestIndex
+from quantrig import BacktestIndex
 
 results = BacktestIndex.open(
     "./backtest_storage",
@@ -162,7 +162,7 @@ checkpoints remain available after interruption.
 Set `n_workers` for either engine:
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 results = app.run_backtest(
     strategies=strategies,
     study=study,
@@ -193,7 +193,7 @@ put execution behind `if __name__ == "__main__":`.
 ### Parallel Event Backtests
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 event_study = study.copy_definition()
 event_study.engines = [BacktestEngine.EVENT_DRIVEN]
 
@@ -232,7 +232,7 @@ Worker count alone does not bound memory. Each process has its own data and
 execution state; a few large workers can exhaust a machine.
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 results = app.run_backtest(
     strategies=strategies,
     study=study,
@@ -305,7 +305,7 @@ evaluated windows; `window_*` columns describe the current window.
 Callbacks should explicitly handle missing metric values.
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import pandas as pd
 
 

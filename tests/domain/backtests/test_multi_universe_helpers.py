@@ -16,14 +16,14 @@ multi-universe envelope without going through the (deferred)
 """
 from datetime import datetime, timezone
 from unittest import TestCase
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import BacktestWindow, BacktestDateRange
 
-from investing_algorithm_framework import (
+from quantrig import (
     Backtest,
     Universe,
     combine_multi_universe_backtest,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     BacktestRun,
     BacktestMetrics,
     PortfolioSnapshot,

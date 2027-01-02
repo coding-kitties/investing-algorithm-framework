@@ -6,17 +6,17 @@ authors:
   title: How to create a trading bot for Binance
   url: https://github.com/mduyn
   image_url: https://github.com/mduyn.png
-tags: [trading bot, binance, crypto, investing algorithm, investing algorithm framework]
+tags: [trading bot, binance, crypto, investing algorithm, QuantRig]
 ---
 
-Binance is one of the largest cryptocurrency exchanges, and the Investing Algorithm Framework can connect to it
+Binance is one of the largest cryptocurrency exchanges, and the QuantRig can connect to it
 out of the box through [CCXT](https://github.com/ccxt/ccxt). This post walks through connecting to Binance,
 writing a simple strategy, backtesting it, and running it live.
 
 ## How to create a trading bot for Binance
 
 ```bash
-pip install investing-algorithm-framework
+pip install quantrig
 ```
 
 ## Connect to Binance
@@ -38,7 +38,7 @@ BINANCE_SECRET_KEY=<your_binance_secret_key>
 ```python
 from dotenv import load_dotenv
 
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 load_dotenv()
 
@@ -66,7 +66,7 @@ from typing import Any, Dict, Iterable
 
 from pyindicators import rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource, PositionSize,
     Signal, SignalSide, signals_from_column,
 )
@@ -123,7 +123,7 @@ class BinanceRSIStrategy(TradingStrategy):
 
 ```python
 # app.py
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 from strategy import BinanceRSIStrategy
 
@@ -138,7 +138,7 @@ app.add_market(market="binance", trading_symbol="USDT", initial_balance=1000)
 # backtest.py
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import BacktestDateRange, pretty_print_backtest
+from quantrig import BacktestDateRange, pretty_print_backtest
 
 from app import app
 

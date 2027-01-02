@@ -3,7 +3,7 @@ from datetime import datetime, date, timezone
 import tempfile
 from pathlib import Path
 
-from investing_algorithm_framework.domain import BacktestMetrics, Trade, \
+from quantrig.domain import BacktestMetrics, Trade, \
     BacktestRun, BacktestWindow, BacktestDateRange, PortfolioSnapshot, Order, \
     Position
 
@@ -24,7 +24,7 @@ class TestBacktestRunRejectionSummary(TestCase):
         result = subprocess.run(
             [sys.executable, '-W', 'always::ResourceWarning', '-c',
              'import pickle\n'
-             'from investing_algorithm_framework import BacktestHistory\n'
+             'from quantrig import BacktestHistory\n'
              'history = BacktestHistory(range(10))\n'
              'view = history[1:]\n'
              'restored = pickle.loads(pickle.dumps(history))\n'
@@ -38,10 +38,10 @@ class TestBacktestRunRejectionSummary(TestCase):
 
     def test_history_closes_files_when_construction_fails(self):
         from unittest.mock import patch
-        from investing_algorithm_framework import BacktestHistory
+        from quantrig import BacktestHistory
 
         data = tempfile.TemporaryFile()
-        with patch('investing_algorithm_framework.domain.backtesting.'
+        with patch('quantrig.domain.backtesting.'
                    'history.TemporaryFile',
                    side_effect=[data, OSError('Cannot create index')]):
             with self.assertRaisesRegex(OSError, 'Cannot create index'):
@@ -54,7 +54,7 @@ class TestBacktestRunRejectionSummary(TestCase):
             yield 1
             raise ValueError('Cannot read next record')
 
-        with patch('investing_algorithm_framework.domain.backtesting.'
+        with patch('quantrig.domain.backtesting.'
                    'history.TemporaryFile', side_effect=[data, index]):
             with self.assertRaisesRegex(ValueError, 'Cannot read next record'):
                 BacktestHistory(broken_records())
@@ -65,7 +65,7 @@ class TestBacktestRunRejectionSummary(TestCase):
         from copy import deepcopy
         import gc
         import pickle
-        from investing_algorithm_framework import BacktestHistory
+        from quantrig import BacktestHistory
 
         for restored in (False, True):
             with self.subTest(restored=restored):
@@ -86,7 +86,7 @@ class TestBacktestRunRejectionSummary(TestCase):
 
     def test_history_retained_allocation_does_not_scale_with_row_count(self):
         import tracemalloc
-        from investing_algorithm_framework import BacktestHistory
+        from quantrig import BacktestHistory
 
         tracemalloc.start()
         try:
@@ -106,7 +106,7 @@ class TestBacktestRunRejectionSummary(TestCase):
         import gc
         import weakref
         from unittest.mock import patch
-        from investing_algorithm_framework import BacktestHistory
+        from quantrig import BacktestHistory
 
         history = BacktestHistory(range(100))
         data = weakref.ref(history._data)
@@ -115,7 +115,7 @@ class TestBacktestRunRejectionSummary(TestCase):
         del history
         gc.collect()
         self.assertIsNotNone(data())
-        with patch('investing_algorithm_framework.domain.backtesting.'
+        with patch('quantrig.domain.backtesting.'
                    'history.os', spec=[]):
             self.assertEqual(list(view), list(range(10, 20)))
             self.assertEqual(view[-1], 19)
@@ -126,7 +126,7 @@ class TestBacktestRunRejectionSummary(TestCase):
         self.assertIsNone(BacktestHistory()._data)
 
     def test_assigning_raw_history_normalizes_domain_records(self):
-        from investing_algorithm_framework import BacktestHistory
+        from quantrig import BacktestHistory
 
         snapshot = PortfolioSnapshot(
             created_at=datetime(2024, 1, 1), total_value=100,
@@ -145,7 +145,7 @@ class TestBacktestRunRejectionSummary(TestCase):
         import gc
         import pickle
         import weakref
-        from investing_algorithm_framework.domain.backtesting.history import \
+        from quantrig.domain.backtesting.history import \
             BacktestHistory
 
         snapshots = [PortfolioSnapshot(
@@ -195,7 +195,7 @@ class TestBacktestRunRejectionSummary(TestCase):
 
     def test_history_stream_does_not_retain_decoded_records(self):
         import weakref
-        from investing_algorithm_framework.domain.backtesting.history import \
+        from quantrig.domain.backtesting.history import \
             BacktestHistory
 
         history = BacktestHistory((PortfolioSnapshot(
@@ -294,8 +294,8 @@ class TestBacktestRunRejectionSummary(TestCase):
 class TestBacktestMetrics(TestCase):
 
     def test_metric_histories_are_read_only_and_serialize_lazily(self):
-        from investing_algorithm_framework import BacktestHistory
-        from investing_algorithm_framework.domain.backtesting.history import (
+        from quantrig import BacktestHistory
+        from quantrig.domain.backtesting.history import (
             SerializedHistory,
         )
 

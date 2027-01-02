@@ -1,6 +1,6 @@
 # Repository guidance
 
-Investing Algorithm Framework is a Python/Poetry framework for developing,
+QuantRig is a Python/Poetry framework for developing,
 backtesting and deploying trading algorithms. Use
 [pyproject.toml](../pyproject.toml) for the current package version, supported
 Python versions and dependencies.
@@ -21,7 +21,7 @@ Poetry includes the test dependency group, including pytest.
 
 ```bash
 poetry install
-poetry run flake8 ./investing_algorithm_framework
+poetry run flake8 ./quantrig
 poetry run python -m unittest tests.services.test_order_backtest_service -v
 poetry run coverage run -m unittest discover -s tests -v
 ```
@@ -42,9 +42,9 @@ separately from failures introduced by the change.
   mention Flask or `.iafbt`; the current web layer uses FastAPI and bundles use
   `.obtf`.
 - Keep dependencies directed inward toward the domain. Extend the public API
-  through [package exports](../investing_algorithm_framework/__init__.py) and
+  through [package exports](../quantrig/__init__.py) and
   register injectable components in
-  [dependency_container.py](../investing_algorithm_framework/dependency_container.py).
+  [dependency_container.py](../quantrig/dependency_container.py).
 - Accounting, order and trade changes may affect both vector and event backtest
   engines. Check the [parity guidance](../docs/architecture/backtest/vector-vs-event-engine-parity.md)
   and relevant tests before declaring behavior preserved.

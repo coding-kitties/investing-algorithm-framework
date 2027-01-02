@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     RSI,
     Returns,

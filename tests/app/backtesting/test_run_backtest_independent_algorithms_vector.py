@@ -16,7 +16,7 @@ from typing import Dict, Any
 from unittest import TestCase
 from uuid import uuid4
 
-from investing_algorithm_framework import create_app, RESOURCE_DIRECTORY, \
+from quantrig import create_app, RESOURCE_DIRECTORY, \
     TradingStrategy, Algorithm, BacktestDateRange, Schedule, TimeUnit, \
     Study, Universe, BacktestWindow, BacktestEngine, Task, \
     OperationalException, CSVOHLCVDataProvider, DataSource, DataType

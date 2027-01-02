@@ -3,7 +3,7 @@
 import pandas as pd
 from pyindicators import ema, rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConfluenceScoreConfig,
     ConfluenceScoringStrategy as BaseConfluenceScoringStrategy,
     DataSource,

@@ -7,7 +7,7 @@ sidebar_position: 7
 `TradingCost` describes the **fees and slippage** that apply when an order fills. Per-symbol overrides are configured on `PortfolioConfiguration.trading_costs` (live/paper trading, via `app.add_market(trading_costs=[...])`) or on `Study.execution_config` (backtests, via `ExecutionConfig(trading_costs=[...])`). Market-wide defaults (one flat fee/slippage pair for every symbol) are set directly on `PortfolioConfiguration` via `fee_percentage`/`slippage_percentage`. Both backtest engines apply costs to fill prices and trade values; in live mode, the broker reports actual costs (paper trading falls back to the exchange's real, publicly advertised taker fee when no cost is configured).
 
 ```python
-from investing_algorithm_framework import TradingCost
+from quantrig import TradingCost
 ```
 
 ## Signature
@@ -82,7 +82,7 @@ app.add_market(
 ### Per-symbol fees and slippage (backtests)
 
 ```python
-from investing_algorithm_framework import ExecutionConfig, Study
+from quantrig import ExecutionConfig, Study
 
 study = Study(
     universe=Universe(market="BITVAVO", trading_symbol="EUR"),
@@ -153,7 +153,7 @@ PortfolioConfiguration(
 The `slippage_model` parameter lets you plug in sophisticated slippage behavior that goes beyond a flat percentage. When set, it **overrides** the `slippage_percentage` field.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingCost,
     VolumeShareSlippage,
     FixedSlippage,
@@ -230,7 +230,7 @@ TradingCost(
 Create your own by extending `SlippageModel`:
 
 ```python
-from investing_algorithm_framework import SlippageModel
+from quantrig import SlippageModel
 
 class MySlippageModel(SlippageModel):
     def __init__(self, price_impact=0.1, volume_limit=0.025):

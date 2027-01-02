@@ -15,7 +15,7 @@ import os
 from decimal import Decimal
 from unittest.mock import patch
 
-from investing_algorithm_framework import TradingStrategy, TimeUnit, Schedule, \
+from quantrig import TradingStrategy, TimeUnit, Schedule, \
     CSVOHLCVDataProvider
 from tests.resources import BitvavoTestBase, BinanceTestBase
 from tests.resources.strategies_for_testing import StrategyOne

@@ -2,7 +2,7 @@ import pickle
 
 import pytest
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource, OperationalException, PositionSize, ScalingRule, Schedule,
     StopLossRule, TakeProfitRule, TradingStrategy,
 )

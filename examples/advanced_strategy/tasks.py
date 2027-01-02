@@ -5,7 +5,7 @@ Tasks are useful for periodic work that isn't trading logic at all:
 housekeeping, alerting, reporting, health checks. Register with
 `app.add_task(...)`.
 """
-from investing_algorithm_framework import Schedule, Task, TimeUnit
+from quantrig import Schedule, Task, TimeUnit
 
 
 class PortfolioHeartbeatTask(Task):

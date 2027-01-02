@@ -18,13 +18,13 @@ from unittest.mock import patch
 
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     Pipeline,
     Returns,
     Volatility,
 )
-from investing_algorithm_framework.services.pipeline import (
+from quantrig.services.pipeline import (
     PipelineEngine,
     VectorPipelineEngine,
 )

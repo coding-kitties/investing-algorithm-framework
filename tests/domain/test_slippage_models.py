@@ -1,6 +1,6 @@
 import unittest
 
-from investing_algorithm_framework import (
+from quantrig import (
     SlippageModel,
     NoSlippage,
     PercentageSlippage,

@@ -8,14 +8,14 @@ the smallest OHLCV data source timeframe.
 """
 from unittest import TestCase
 
-from investing_algorithm_framework.app.strategy import TradingStrategy
-from investing_algorithm_framework.domain import (
+from quantrig.app.strategy import TradingStrategy
+from quantrig.domain import (
     OperationalException, TimeUnit, DataType, TimeFrame,
 )
-from investing_algorithm_framework.domain.models.data.data_source import (
+from quantrig.domain.models.data.data_source import (
     DataSource,
 )
-from investing_algorithm_framework import Schedule
+from quantrig import Schedule
 
 
 class _ConcreteStrategy(TradingStrategy):

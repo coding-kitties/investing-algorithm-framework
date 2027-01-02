@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from datetime import datetime, timedelta
 import numpy as np
 
-from investing_algorithm_framework import get_sortino_ratio
+from quantrig import get_sortino_ratio
 
 # Mock Snapshot class
 class Snapshot:

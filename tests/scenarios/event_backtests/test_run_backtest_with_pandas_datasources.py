@@ -13,7 +13,7 @@ from unittest import TestCase
 
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     create_app,
     BacktestDateRange,
     Algorithm,

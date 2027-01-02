@@ -9,7 +9,7 @@ When you trade across multiple markets that use different currencies, you need a
 ## Quick Start
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     create_app, StaticFXRateProvider
 )
 
@@ -70,7 +70,7 @@ If no base currency is set, `context.get_portfolio_value()` returns the value of
 An FX rate provider is any class that implements `FXRateProvider`:
 
 ```python
-from investing_algorithm_framework import FXRateProvider
+from quantrig import FXRateProvider
 
 class FXRateProvider(ABC):
     def get_rate(
@@ -90,7 +90,7 @@ The `date` parameter is passed automatically during backtesting (the current sim
 A built-in provider for fixed rates. Inverse rates are computed automatically.
 
 ```python
-from investing_algorithm_framework import StaticFXRateProvider
+from quantrig import StaticFXRateProvider
 
 provider = StaticFXRateProvider({
     ("USD", "EUR"): 0.92,
@@ -119,7 +119,7 @@ For production use you'll want live or historical rates. Implement `FXRateProvid
 
 ```python
 import requests
-from investing_algorithm_framework import FXRateProvider
+from quantrig import FXRateProvider
 
 
 class LiveFXRateProvider(FXRateProvider):

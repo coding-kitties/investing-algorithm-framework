@@ -3,7 +3,7 @@ from datetime import datetime, date
 import tempfile
 from pathlib import Path
 
-from investing_algorithm_framework.domain import BacktestSummaryMetrics, \
+from quantrig.domain import BacktestSummaryMetrics, \
     Trade, BacktestMetrics
 
 

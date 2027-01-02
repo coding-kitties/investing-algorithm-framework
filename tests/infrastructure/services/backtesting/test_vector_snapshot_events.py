@@ -8,13 +8,13 @@ from unittest.mock import patch
 import pandas as pd
 import numpy as np
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration, PositionMode, SignalSeries, SignalSide,
     PositionSize, TradingCost,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     import vector_backtest_service as vector_module
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .vector_backtest_service import _index_snapshot_trade_events
 from scripts.bench_vector_snapshot_events import (
     LegacyScan, result_digest, workload,
@@ -168,7 +168,7 @@ class TestLoopInputs(TestCase):
 
 class TestNativeLoopFallback(TestCase):
     def test_unsupported_inputs_are_rejected_before_native_execution(self):
-        from investing_algorithm_framework.infrastructure.services \
+        from quantrig.infrastructure.services \
             .backtesting.vector_native import (
                 NativeExecutionUnsupported, native_events,
             )
@@ -219,7 +219,7 @@ class TestNativeLoopFallback(TestCase):
 
     def test_missing_extension_and_runtime_errors(self):
         target = (
-            'investing_algorithm_framework.infrastructure.services.'
+            'quantrig.infrastructure.services.'
             'backtesting.vector_native.native_events'
         )
         service, arguments = workload(32, 1)
@@ -283,7 +283,7 @@ class TestNativeRunLoop(TestCase):
                 self.assertEqual(digests[0], digests[2])
 
     def test_unsupported_modes_fail_or_fall_back(self):
-        from investing_algorithm_framework.infrastructure.services \
+        from quantrig.infrastructure.services \
             .backtesting.vector_native import NativeExecutionUnsupported
 
         variants = ('hedge',) if sys.version_info >= (3, 12) else (
@@ -415,7 +415,7 @@ class TestNativeRunLoop(TestCase):
                                  result_digest(results[1]))
 
     def test_cooldown_scope_and_sides_match_python(self):
-        from investing_algorithm_framework.domain import CooldownRule
+        from quantrig.domain import CooldownRule
 
         for scope in (None, 'ASSET0'):
             for trigger in ('buy', 'sell', 'any'):
@@ -440,7 +440,7 @@ class TestNativeRunLoop(TestCase):
                                          result_digest(results[1]))
 
     def test_fixed_risk_exits_match_python(self):
-        from investing_algorithm_framework.domain import (
+        from quantrig.domain import (
             CooldownRule, TakeProfitRule, StopLossRule,
         )
 
@@ -480,7 +480,7 @@ class TestNativeRunLoop(TestCase):
                                          result_digest(results[1]))
 
     def test_combined_controls_match_python(self):
-        from investing_algorithm_framework.domain import (
+        from quantrig.domain import (
             CooldownRule, TakeProfitRule, StopLossRule,
         )
 

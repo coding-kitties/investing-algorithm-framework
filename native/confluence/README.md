@@ -193,7 +193,7 @@ mark. Fractional and currency losses are negative, including losses beyond
 not rewritten in Rust.
 
 ```python
-from investing_algorithm_framework.services.metrics.generate import create_backtest_metrics
+from quantrig.services.metrics.generate import create_backtest_metrics
 
 metrics = create_backtest_metrics(
   run, risk_free_rate=0.027, metrics_backend="rust",
@@ -226,7 +226,7 @@ Rebuild the wheel after updating native sources. With an existing strategy and
 study configured for the event engine:
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 
 results = app.run_backtest(
   strategy=strategy,
@@ -395,7 +395,7 @@ poetry run python -m pip install --force-reinstall ./native/confluence
 Service-level usage with an existing configured data provider:
 
 ```python
-from investing_algorithm_framework.infrastructure.services.backtesting.vector_backtest_service import VectorBacktestService
+from quantrig.infrastructure.services.backtesting.vector_backtest_service import VectorBacktestService
 
 service = VectorBacktestService(data_provider_service)
 result = service.run(

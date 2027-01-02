@@ -16,11 +16,11 @@ import tempfile
 from typing import Callable, List
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BUNDLE_EXT,
 )
-from investing_algorithm_framework.services.backtest_store import (
+from quantrig.services.backtest_store import (
     BacktestStore,
     LocalDirStore,
     LocalTieredStore,

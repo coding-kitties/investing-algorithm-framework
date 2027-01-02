@@ -3,7 +3,7 @@ from importlib.util import find_spec
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration, PositionSize, ScalingRule, SignalSeries,
     SignalSide, TradingCost,
 )

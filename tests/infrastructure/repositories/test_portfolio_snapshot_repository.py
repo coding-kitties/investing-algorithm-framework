@@ -1,16 +1,16 @@
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     PositionSnapshot, portfolio_snapshot_repository as contract,
 )
-from investing_algorithm_framework.infrastructure.repositories import (
+from quantrig.infrastructure.repositories import (
     SQLPortfolioSnapshotRepository as LegacyExport,
     portfolio,
     position,
     position_snapshot_repository as legacy_position_module,
 )
-from investing_algorithm_framework.infrastructure.repositories import (
+from quantrig.infrastructure.repositories import (
     portfolio_snapshot_repository as legacy_module,
 )
 from tests.resources.test_base import TestBase

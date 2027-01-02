@@ -15,12 +15,12 @@ Covers:
   SHORT/COVER + ``execute=True`` and SHORT/COVER + ``sync=True``.
 """
 
-from investing_algorithm_framework import (
+from quantrig import (
     PortfolioConfiguration,
     MarketCredential,
     OrderStatus,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     OperationalException,
     OrderSide,
 )

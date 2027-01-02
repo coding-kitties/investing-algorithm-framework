@@ -2,7 +2,7 @@
 
 from unittest import TestCase
 
-from investing_algorithm_framework import StopLossRule, TakeProfitRule
+from quantrig import StopLossRule, TakeProfitRule
 
 
 class StopLossRuleMirrorOnExchangeTest(TestCase):

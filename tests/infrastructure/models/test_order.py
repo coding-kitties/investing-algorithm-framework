@@ -1,6 +1,6 @@
-from investing_algorithm_framework import \
+from quantrig import \
     PortfolioConfiguration, MarketCredential
-from investing_algorithm_framework.infrastructure.models import SQLOrder
+from quantrig.infrastructure.models import SQLOrder
 from tests.resources import TestBase
 
 

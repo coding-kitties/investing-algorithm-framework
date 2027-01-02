@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import Mock, patch
 import pandas as pd
-from investing_algorithm_framework import Algorithm, TradingStrategy, \
+from quantrig import Algorithm, TradingStrategy, \
     DataSource, DataType, OperationalException, TimeUnit, Schedule, \
     create_app, PositionSize, ScalingRule, ConfluenceCard, PrimaryGroup, \
     Condition, ConditionExpression, Operator, EvaluationContext, SignalSide, \
@@ -93,7 +93,7 @@ class TestSignalCards(TestCase):
             self.assertEqual(expected, {(item.symbol, item.side)
                                         for item in events})
         self.assertTrue(all(not batch.metadata for batch in batches))
-        from investing_algorithm_framework.infrastructure.services \
+        from quantrig.infrastructure.services \
             .backtesting.backtest_service import BacktestService
         BacktestService.validate_strategy_for_vector_backtest(strategy)
 
@@ -113,7 +113,7 @@ class TestSignalCards(TestCase):
         self.assertEqual([], list(empty.generate_signal_series({})))
 
     def test_default_vector_admission_and_existing_override(self):
-        from investing_algorithm_framework.infrastructure.services \
+        from quantrig.infrastructure.services \
             .backtesting.backtest_service import BacktestService
 
         for strategy in (self.strategy({}), self.strategy({
@@ -245,7 +245,7 @@ class TestSignalCards(TestCase):
         self.assertEqual([], list(signals))
 
     def test_rejected_card_traces_reset_between_strategy_ticks(self):
-        from investing_algorithm_framework.domain import INDEX_DATETIME
+        from quantrig.domain import INDEX_DATETIME
 
         phase = Mock()
 

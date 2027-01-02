@@ -20,7 +20,7 @@ A typical workflow looks like this:
 3. **Production** — running the strategy live, deployed somewhere stable, with
    secrets, logging and a single entry point.
 
-The Investing Algorithm Framework is designed to support all three from the
+The QuantRig is designed to support all three from the
 **same** strategy code. To make that work, we recommend the following
 project layout for any non-trivial bot.
 
@@ -55,7 +55,7 @@ A working example of this layout lives in
 You can scaffold this structure with the framework's CLI:
 
 ```bash
-investing-algorithm-framework init --path ./my_trading_bot
+quantrig init --path ./my_trading_bot
 ```
 
 This generates `app.py`, `run_backtest.py`, `strategies/`, `data_providers.py`,
@@ -83,7 +83,7 @@ by `app.py`, `run_backtest.py` and your notebooks alike.
 ```python
 from pyindicators import crossover, crossunder, ema, rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
   ConfluenceCard,
   DataSource,
   DataType,
@@ -194,7 +194,7 @@ import logging.config
 
 from dotenv import load_dotenv
 
-from investing_algorithm_framework import create_app, DEFAULT_LOGGING_CONFIG
+from quantrig import create_app, DEFAULT_LOGGING_CONFIG
 
 from strategies.my_strategy import MyStrategy
 
@@ -234,7 +234,7 @@ the engine from the strategy instead.
 ```python
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import (
+from quantrig import (
   BacktestDateRange,
   BacktestEngine,
   BacktestRunConfiguration,

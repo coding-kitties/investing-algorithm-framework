@@ -5,11 +5,11 @@ slug: /
 
 # Introduction
 
-Welcome to the Investing Algorithm Framework documentation! This framework provides a comprehensive platform for creating, testing, and deploying algorithmic trading strategies.
+Welcome to the QuantRig documentation! This framework provides a comprehensive platform for creating, testing, and deploying algorithmic trading strategies.
 
-## What is the Investing Algorithm Framework?
+## What is the QuantRig?
 
-The Investing Algorithm Framework is a Python-based library designed to help developers and traders build sophisticated algorithmic trading systems. It provides:
+The QuantRig is a Python-based library designed to help developers and traders build sophisticated algorithmic trading systems. It provides:
 
 - **Strategy Development**: Tools for creating and implementing trading strategies
 - **Backtesting**: Comprehensive backtesting capabilities with both event-based and vector-based approaches
@@ -44,7 +44,7 @@ Ready to start building your first trading algorithm? Head over to our [Installa
 
 ## Community & Support
 
-- **GitHub**: [investing-algorithm-framework](https://github.com/coding-kitties/investing-algorithm-framework)
+- **GitHub**: [quantrig](https://github.com/coding-kitties/investing-algorithm-framework)
 - **Issues**: Report bugs or request features on GitHub Issues
 - **Discussions**: Join the community discussions
 

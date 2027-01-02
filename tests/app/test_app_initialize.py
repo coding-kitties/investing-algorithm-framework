@@ -1,7 +1,7 @@
 import os
 from unittest import TestCase
 
-from investing_algorithm_framework import create_app, PortfolioConfiguration, \
+from quantrig import create_app, PortfolioConfiguration, \
     MarketCredential, Algorithm, AppMode, APP_MODE, RESOURCE_DIRECTORY, \
     AppHook
 from tests.resources import PortfolioProviderTest, OrderExecutorTest

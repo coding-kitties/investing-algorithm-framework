@@ -21,15 +21,15 @@ import pandas as pd
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, BacktestEngine, BacktestRunConfiguration,
     BacktestWindow, CSVOHLCVDataProvider, RESOURCE_DIRECTORY, Study,
     Universe, create_app,
 )
-from investing_algorithm_framework.app.eventloop import EventLoopService
-from investing_algorithm_framework.infrastructure.repositories.event_memory \
+from quantrig.app.eventloop import EventLoopService
+from quantrig.infrastructure.repositories.event_memory \
     import EventMemoryState
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .event_backtest_service import EventBacktestService
 from scripts.bench_confluence_strategy import workload
 from scripts.bench_vector_snapshot_events import result_digest, result_payload
