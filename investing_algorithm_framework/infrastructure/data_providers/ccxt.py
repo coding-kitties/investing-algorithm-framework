@@ -603,9 +603,11 @@ class CCXTOHLCVDataProvider(DataProvider):
                     try:
                         # Return the key in the cache that is closest to the
                         # backtest_index_date but not after it.
-                        closest_key = min(
-                            [k for k in self.window_cache.keys()
-                             if k >= backtest_index_date]
+                        if backtest_index_date > max(self.window_cache):
+                            raise ValueError
+                        closest_key = max(
+                            k for k in self.window_cache
+                            if k <= backtest_index_date
                         )
                         data = self.window_cache[closest_key]
                     except ValueError:
