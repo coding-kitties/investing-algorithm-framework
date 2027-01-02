@@ -118,7 +118,11 @@ class ConfluenceIndicatorEngine:
                 if identifier is not None:
                     if identifier not in self.data_sources:
                         raise ValueError(f"Unknown data source: {identifier}")
-                    if self.data_sources[identifier].symbol != pairs[symbol]:
+                    source = self.data_sources[identifier]
+                    if config.source_column is not None:
+                        if source.symbol not in (None, symbol, pairs[symbol]):
+                            continue
+                    elif source.symbol != pairs[symbol]:
                         continue
                 bound_configs.append(replace(
                     config, symbol=pairs[symbol], data_source=identifier,

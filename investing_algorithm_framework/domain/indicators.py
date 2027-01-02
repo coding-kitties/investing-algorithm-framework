@@ -71,6 +71,8 @@ def _validate_match_expression(expression, names):
 
 @dataclass(frozen=True)
 class IndicatorConfig:
+    """Read a published CUSTOM series directly with ``source_column``."""
+
     id: str
     indicator: str | None = None
     period: int = 14
@@ -89,6 +91,7 @@ class IndicatorConfig:
     minimum_history: int = 1
     history: str = "continuous"
     execution: str = "per_decision"
+    source_column: str | None = field(default=None, kw_only=True)
     data_sources: (
         list[str | DataSource] | tuple[str | DataSource, ...] | None
     ) = field(default=None, kw_only=True)
@@ -99,7 +102,20 @@ class IndicatorConfig:
     def __post_init__(self):
         if not isinstance(self.id, str) or not self.id.strip():
             raise ValueError("Indicator id must be non-empty")
-        if self.calculate is not None or self.indicator is None:
+        if self.source_column is not None:
+            if (not isinstance(self.source_column, str)
+                    or not self.source_column.strip()):
+                raise ValueError("source_column must be a non-empty name")
+            if self.data_source is None:
+                raise ValueError("source_column requires a data_source")
+            if (self.indicator is not None or self.calculate is not None
+                    or self.output_columns is not None or self.parameters
+                    or self.timeframe is not None):
+                raise ValueError(
+                    "source_column reads published values directly; do not "
+                    "specify a calculation, outputs, parameters or timeframe"
+                )
+        elif self.calculate is not None or self.indicator is None:
             if not callable(self.calculate):
                 raise TypeError("calculate must be callable")
             if self.indicator is not None:
@@ -132,7 +148,7 @@ class IndicatorConfig:
         if self.execution not in ("per_decision", "precompute"):
             raise ValueError("execution must be per_decision or precompute")
         _positive_int(self.minimum_history, "minimum_history")
-        if self.timeframe is not None or self.calculate is None:
+        if self.timeframe is not None or self.indicator is not None:
             timeframe = TimeFrame.from_value(self.timeframe or "2h")
             if timeframe is TimeFrame.CURRENT:
                 raise ValueError(
@@ -237,6 +253,8 @@ class IndicatorConfig:
         }
         if self.data_sources is not None:
             definition["data_sources"] = list(self.source_identifiers)
+        if self.source_column is not None:
+            definition["source_column"] = self.source_column
         return definition
 
     @classmethod
@@ -245,7 +263,7 @@ class IndicatorConfig:
 
     def required_window(self, output=None):
         """Minimum contiguous observations for a finite selected output."""
-        if self.calculate is not None:
+        if self.calculate is not None or self.source_column is not None:
             return self.minimum_history
         if self.indicator in ("rsi", "wilders_rsi"):
             return self.period + 1
@@ -263,6 +281,8 @@ class IndicatorConfig:
 
     @property
     def outputs(self):
+        if self.source_column is not None:
+            return ("value",)
         return (
             self.output_columns
             if self.calculate is not None

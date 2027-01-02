@@ -423,7 +423,13 @@ class ConfluenceScoreCard:
         return _inspection_value_key((
             self.to_dict(), replace(config, symbols=()),
             {
-                name: replace(indicator, symbol=None, data_source=None)
+                name: replace(
+                    indicator, symbol=None,
+                    data_source=(
+                        indicator.data_source if indicator.source_column
+                        else None
+                    ),
+                )
                 for name, indicator in indicators.items()
             },
             source_definitions,
@@ -839,17 +845,29 @@ class ConfluenceScoreCard:
                 identifier = bound_indicators[rule.indicator_id].data_source
                 assert isinstance(identifier, str)
                 source = sources[identifier]
-                assert source.time_frame is not None
                 source_label = (
                     f"Source ({inspection.symbol})"
                     if len(inspections) > 1
                     else "Source"
                 )
+                if indicator.source_column is not None:
+                    published = (
+                        source.availability_column or source.date_column
+                    )
+                    details.append(
+                        f"    {source_label}: {identifier} | "
+                        f"column={indicator.source_column} | available at "
+                        f"{published or 'index'}"
+                    )
+                    continue
                 details.append(
                     f"    {source_label}: {source.get_identifier()} | "
                     f"{source.symbol} | {source.market} | "
                     f"{source.time_frame.value}"
                 )
+            if indicator.source_column is not None:
+                rule_lines[name] = details
+                continue
             if indicator.calculate is not None:
                 details.append(f"    Parameters: {dict(indicator.parameters)}")
             else:

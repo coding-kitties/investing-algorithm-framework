@@ -4,11 +4,12 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import pandas as pd
+import polars as pl
 import pytest
 
 from investing_algorithm_framework import (
     BacktestDateRange, BacktestEngine, BacktestRunConfiguration, BacktestWindow,
-    CSVOHLCVDataProvider,
+    CSVOHLCVDataProvider, JSONURLDataProvider,
     ConfluenceScoreCard, ConfluenceScoringStrategy, ConfluenceScoreConfig, CooldownRule, DataSource,
     ExposureRule, IndicatorConfig, IndicatorRule, PortfolioConfiguration,
     PositionSize, RESOURCE_DIRECTORY, ScalingRule, Schedule, SignalSide, StopLossRule, Study,
@@ -80,7 +81,9 @@ def test_rsi_ema_fixture_indicators_and_warmup(bars):
         )
         if signal.source
     }
-    values = rsi(data.copy(), source_column="Close", period=14)["rsi"]
+    values = rsi(
+        data.copy(), source_column="Close", period=14, result_column="rsi",
+    )["rsi"]
     spread = (
         data["Close"].ewm(span=20, adjust=False).mean()
         - data["Close"].ewm(span=50, adjust=False).mean()
@@ -155,6 +158,94 @@ def frame(scores):
         "Open": 100., "High": 100., "Low": 100., "Close": 100.,
         "Volume": 1000., "score": scores,
     }, index=index)
+
+
+def external_strategy():
+    feed = DataSource.from_json_url(
+        identifier="news", url="https://example.com/news", cache=False,
+        date_column="observed", availability_column="released",
+    )
+    entry = card("entry", SignalSide.OPEN_LONG)
+    return strategy(
+        symbols=["ASSET0"], data_sources=[source(), feed],
+        indicator_configs=[config()] + [
+            IndicatorConfig(
+                id=name, data_source="news", source_column=name, symbol="ASSET0",
+            ) for name in ("sentiment", "mentions")
+        ],
+        confluence_cards=[replace(
+            entry, group_thresholds={"primary": 3},
+            rules={
+                **entry.rules,
+                "bullish": IndicatorRule("sentiment", 60, {"primary": 1}, comparison="ge"),
+                "active": IndicatorRule("mentions", 100, {"primary": 1}, comparison="ge"),
+            },
+        )], scaling_rules=[],
+    )
+
+
+def test_external_columns_use_publication_time_for_events_and_masks():
+    instance = external_strategy()
+    prices = frame([-3.] * 5)
+    data = {
+        "ASSET0/EUR": prices,
+        "news": pl.DataFrame({
+            "observed": ["2025-01-01T00:00Z", "2025-01-01T01:00Z"],
+            "released": ["2025-01-01T01:30Z", "2025-01-01T03:00Z"],
+            "sentiment": [65, 65], "mentions": [110, 50],
+        }),
+    }
+    expected = [False, False, True, False, False]
+    mask = next(signal.series for signal in instance.generate_signal_series(data)
+                if signal.source == "entry")
+    assert mask.reindex(prices.index).tolist() == expected
+    engine = instance.create_indicator_engine()
+    for stamp, passed in zip(prices.index, expected):
+        result = engine.evaluate(data, stamp)
+        assert result["ASSET0"].cards["entry"]["ready"] == (stamp >= prices.index[2])
+        assert result["ASSET0"].cards["entry"]["passed"] == passed
+        engine.confluence_snapshot(result)
+    assert "column=sentiment" in str(instance.get_confluence_score_cards()[0])
+    indicator = instance.indicator_configs[1]
+    assert IndicatorConfig.from_dict(indicator.to_dict()) == indicator
+    with pytest.raises(ValueError, match="released"):
+        engine.prepare({**data, "news": data["news"].drop("released")})
+
+
+@pytest.mark.parametrize("engine", [BacktestEngine.EVENT_DRIVEN, BacktestEngine.VECTOR])
+def test_external_release_enters_at_next_scheduled_decision(tmp_path, engine):
+    prices = frame([-3.] * 60)
+    app = create_app(name="external", config={RESOURCE_DIRECTORY: str(tmp_path)})
+    app.add_market(market="BITVAVO", trading_symbol="EUR", initial_balance=10000)
+    csv = tmp_path / "prices.csv"
+    prices.rename_axis("Datetime").reset_index().to_csv(csv, index=False)
+    app.add_data_provider(CSVOHLCVDataProvider(
+        storage_path=str(csv), symbol="ASSET0/EUR", time_frame="1h",
+        market="BITVAVO", warmup_window=40,
+    ), priority=1)
+    app.add_data_provider(JSONURLDataProvider())
+    window = BacktestDateRange(prices.index[40].to_pydatetime(),
+                               prices.index[56].to_pydatetime())
+    with patch("urllib.request.urlopen") as request:
+        request.return_value.__enter__.return_value.read.return_value = (
+            b'[{"observed":"2025-01-01","released":"2025-01-02T00:00:00Z",'
+            b'"sentiment":15,"mentions":90},'
+            b'{"observed":"2025-01-02T16:00:00","released":"2025-01-02T18:30:00Z",'
+            b'"sentiment":65,"mentions":110}]'
+        )
+        results = app.run_backtest(
+            strategy=external_strategy(),
+            study=Study(
+                universe=Universe(market="BITVAVO", trading_symbol="EUR"),
+                backtest_windows=[BacktestWindow(train_range=window)], engines=[engine],
+            ),
+            run_configuration=BacktestRunConfiguration(
+                n_workers=0, show_progress=False, continue_on_error=False,
+            ),
+        )
+    run = next(results.iter_backtests()).get_backtest_run(window)
+    trade, = run.get_trades()
+    assert pd.Timestamp(trade.orders[0].created_at) == prices.index[43]
 
 
 def position_exit_card(scope="position", side=SignalSide.CLOSE_LONG):

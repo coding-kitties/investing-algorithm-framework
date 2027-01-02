@@ -69,6 +69,34 @@ fills. Cooldown rules retain priority. After cooldown expires the current
 threshold is evaluated again; previously blocked signals are not queued.
 Partial lot exits do not rewind progression; becoming fully flat resets it.
 
+### Scoring published data alongside prices
+
+Use `source_column` to read a numeric column from a `CUSTOM` source without
+writing a calculation function. Keep the OHLCV source for the trading pair.
+For example, add this source and indicator to a BTC strategy and use the
+rule alongside an existing price rule:
+
+```python
+feed = DataSource.from_json_url(
+    identifier="news", url="https://example.com/news.json",
+    date_column="observed", availability_column="released",
+)
+sentiment = IndicatorConfig(
+    id="sentiment", data_source="news", source_column="score", symbol="BTC",
+)
+bullish = IndicatorRule(
+    indicator_id="sentiment", comparison="ge", threshold=60,
+    group_weights={"entry": 1},
+)
+```
+
+At each scheduled decision, the latest release at or before that time is
+eligible. For example, a 09:30 release is invisible at 09:00 and available
+at 10:00. Lookbacks count releases, not candles. Release timestamps must
+be unique and increasing. Without `availability_column`, the engine uses
+the configured date column or the frame's datetime index. Omit `symbol`
+on the indicator to share a symbol-less feed across targets.
+
 ### Named required and blocking rules
 
 Use `required_rules` and `gates` on `ConfluenceScoreConfig` to gate a
