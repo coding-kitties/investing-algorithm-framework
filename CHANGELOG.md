@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of the unfinished candle's closing price.
 - SQLite portfolio snapshot queries now use the correct inclusive lower
   timestamp bound (`created_at_gte`).
+- Pipelines return the newest completed bar in event backtests. Since event
+  strategies only receive completed candles, no bar matched the current
+  time and every pipeline output was empty.
 - Profit factor, gross profit and loss, and best and worst trade now use
   only realized P&L from closed trades. Open positions no longer affect
   these metrics.

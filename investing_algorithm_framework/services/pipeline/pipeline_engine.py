@@ -109,9 +109,13 @@ class PipelineEngine:
     ) -> pl.DataFrame:
         """Return a wide ``(symbol → factor columns)`` frame for ``as_of``.
 
+        The frame holds the newest bar in ``panel`` at or before
+        ``as_of``. Bars are stamped with their opening time, so the last
+        completed bar is older than ``as_of``.
+
         Symbols masked out by the pipeline universe are dropped.
-        Symbols with no data at ``as_of`` are dropped (NaN row is
-        considered "no data").
+        Symbols without that bar are dropped (NaN row is considered
+        "no data").
         """
         if panel.is_empty():
             return self._empty_output(pipeline_cls)
@@ -133,8 +137,16 @@ class PipelineEngine:
         finally:
             _EVAL_CACHE.reset(token)
 
-        # Slice to as_of bar
-        result = result.filter(pl.col("datetime") == pl.lit(as_of))
+        # Take the newest bar from the panel and not from the result, where
+        # the universe may have removed every symbol of that bar.
+        if panel.schema["datetime"].time_zone is None \
+                and as_of.tzinfo is not None:
+            as_of = as_of.replace(tzinfo=None)
+        bars = pl.col("datetime")
+        newest = panel.select(bars.filter(bars <= pl.lit(as_of)).max()).item()
+        if newest is None:
+            return self._empty_output(pipeline_cls)
+        result = result.filter(pl.col("datetime") == pl.lit(newest))
         # Drop datetime column from final output (one row per symbol)
         return result.drop("datetime")
 
