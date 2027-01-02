@@ -214,7 +214,7 @@ try:
         study=study,
     )
     table = backtest_table(
-        backtests=backtest_index, engine="vector", level="summary", precision=2,
+        backtests=backtest_index, engine="event", level="summary", precision=2,
     )
 
     # Print the table
