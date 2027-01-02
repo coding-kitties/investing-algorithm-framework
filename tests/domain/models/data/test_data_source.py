@@ -184,6 +184,20 @@ class TestDataSource(TestCase):
         hash_value = hash(data_source)
         self.assertIsInstance(hash_value, int)
 
+    def test_json_sources_with_dict_headers_deduplicate_in_sets(self):
+        sources = [
+            DataSource.from_json_url(
+                identifier=series,
+                url=f"https://example.com/{series}",
+                headers={"Accept": "application/json"},
+                date_column="date",
+            )
+            for series in ("sentiment", "mentions", "sentiment")
+        ]
+
+        self.assertEqual(len(set(sources)), 2)
+        self.assertEqual(sources[0].headers, {"Accept": "application/json"})
+
     def test_data_source_as_dict_key(self):
         """Test that DataSource can be used as dictionary keys"""
         data_source1 = DataSource(

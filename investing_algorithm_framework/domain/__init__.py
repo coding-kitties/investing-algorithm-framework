@@ -16,6 +16,7 @@ from .data_provider import DataProvider
 from .data_structures import PeekableQueue
 from .decimal_parsing import parse_decimal_to_string, parse_string_to_decimal
 from .exceptions import OperationalException, ApiException, DataError, \
+    DataProviderValidationError, \
     PermissionDeniedApiException, ImproperlyConfigured, NetworkError, \
     PortfolioOutOfSyncError, ScenarioSetupError, ScenarioStateError
 from .models import OrderStatus, OrderSide, OrderType, TimeInterval, \
@@ -268,6 +269,7 @@ __all__ = [
     'PositionSize',
     'generate_backtest_summary_metrics',
     'DataError',
+    'DataProviderValidationError',
     'TakeProfitRule',
     'StopLossRule',
     'ScalingRule',

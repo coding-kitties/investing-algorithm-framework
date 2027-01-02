@@ -50,7 +50,7 @@ class DataSource:
     date_format: Optional[str] = None
     cache: bool = True
     refresh_interval: Optional[str] = None
-    headers: Optional[dict] = None
+    headers: Optional[dict] = field(default=None, hash=False)
     pre_process: Optional[Callable] = field(
         default=None, repr=False, compare=False
     )

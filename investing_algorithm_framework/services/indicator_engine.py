@@ -283,7 +283,7 @@ def _completion(index, timeframe):
     return index + pd.Timedelta(minutes=minutes)
 
 
-def _normalize(raw, source, *, preserve=False):
+def _normalize(raw, source, *, preserve=False, timestamp_column=None):
     if isinstance(raw, pl.DataFrame):
         raw = raw.to_pandas()
     if not isinstance(raw, pd.DataFrame):
@@ -291,7 +291,15 @@ def _normalize(raw, source, *, preserve=False):
             f"Source {source} must be a pandas or polars DataFrame"
         )
     frame = raw.copy(deep=True)
-    if not isinstance(frame.index, pd.DatetimeIndex):
+    if timestamp_column is not None:
+        if timestamp_column not in frame:
+            raise ValueError(
+                f"Source {source} missing timestamp column {timestamp_column}"
+            )
+        frame.index = pd.DatetimeIndex(
+            pd.to_datetime(frame[timestamp_column], utc=True)
+        )
+    elif not isinstance(frame.index, pd.DatetimeIndex):
         columns = {str(column).lower(): column for column in frame.columns}
         timestamp = next(
             (
@@ -459,11 +467,15 @@ class IndicatorEngine:
             for rule in config.rules.values():
                 identifier = self._sources[rule.indicator_id]
                 source = self.data_sources[identifier]
-                assert source.time_frame is not None
+                indicator = self.configs[rule.indicator_id]
+                if indicator.source_column and source.symbol is None:
+                    source = replace(source, symbol=indicator.symbol or symbol)
                 indicators[rule.indicator_id] = replace(
-                    self.configs[rule.indicator_id],
+                    indicator,
                     data_source=identifier, data_sources=None,
-                    symbol=source.symbol, timeframe=source.time_frame.value,
+                    symbol=source.symbol,
+                    timeframe=(None if indicator.source_column is not None
+                               else source.time_frame.value),
                 )
                 sources[identifier] = source
             cards.append(replace(
@@ -509,6 +521,14 @@ class IndicatorEngine:
                 raise ValueError(
                     f"Indicator {config.id} has no data source for {symbol}"
                 )
+        if config.source_column is not None:
+            source = self.data_sources.get(identifier)
+            if source is None or not DataType.CUSTOM.equals(source.data_type):
+                raise ValueError(
+                    f"Indicator {config.id} requires a CUSTOM source: "
+                    f"{identifier}"
+                )
+            return source
         candidates = [
             source
             for key, source in self.data_sources.items()
@@ -533,6 +553,10 @@ class IndicatorEngine:
 
     @staticmethod
     def _calculation_key(source, config):
+        if config.source_column is not None:
+            return (
+                source, "column", config.source_column, config.minimum_history
+            )
         if config.calculate is not None:
             # Arbitrary callables can carry state; even identical declarations
             # must not implicitly share a calculation.
@@ -568,6 +592,23 @@ class IndicatorEngine:
             for config in self.configs.values()
             if self._sources[config.id] == identifier
         ]
+        source = self.data_sources[identifier]
+        if DataType.CUSTOM.equals(source.data_type):
+            # A release is one observation, not a candle waiting to close.
+            frame = _normalize(
+                raw, identifier, preserve=True,
+                timestamp_column=(
+                    source.availability_column or source.date_column
+                ),
+            )
+            columns = sorted({config.source_column for config in configs})
+            missing = set(columns) - set(frame.columns)
+            if missing:
+                raise ValueError(
+                    f"Source {identifier} missing columns {sorted(missing)}"
+                )
+            values = frame[columns].astype(float)
+            return values.replace([np.inf, -np.inf], np.nan)
         if any(config.calculate is not None for config in configs):
             existing = self._history.get(identifier)
             if (
@@ -626,6 +667,12 @@ class IndicatorEngine:
         return self
 
     def _compute(self, frame, config):
+        if config.source_column is not None:
+            output = frame[[config.source_column]].rename(
+                columns={config.source_column: "value"}
+            )
+            output.iloc[:config.minimum_history - 1] = np.nan
+            return output
         if config.calculate is None:
             native = _normalize(frame, self._sources[config.id])
             required = ["Close"]
@@ -685,6 +732,12 @@ class IndicatorEngine:
                 f"Indicator {config.id} source {identifier}: {exc}"
             ) from exc
 
+    def _available_at(self, identifier, index):
+        source = self.data_sources[identifier]
+        if DataType.CUSTOM.equals(source.data_type):
+            return index
+        return _completion(index, source.time_frame.value)
+
     def _recompute(self, changed, *, preparing=False, as_of=None):
         recomputed = set()
         for key, config in self._computations.items():
@@ -700,13 +753,13 @@ class IndicatorEngine:
                 frame = self._history.get(
                     key[0], pd.DataFrame(index=pd.DatetimeIndex([], tz="UTC"))
                 )
-                timeframe = self.data_sources[key[0]].time_frame.value
+                available = self._available_at(key[0], frame.index)
                 if per_decision:
-                    frame = frame.loc[
-                        _completion(frame.index, timeframe) <= as_of
-                    ]
+                    visible = available <= as_of
+                    frame = frame.loc[visible]
+                    available = available[visible]
                 self._outputs[key] = self._compute(frame, config)
-                self._available[key] = _completion(frame.index, timeframe)
+                self._available[key] = available
                 recomputed.add(key)
         for card_name, card in self.cards.items():
             for rule_name, rule in card.rules.items():
@@ -758,6 +811,7 @@ class IndicatorEngine:
                     continue
                 output = rule.selected_output or "value"
                 value = evaluation.values[rule.indicator_id][output]
+                source = self.data_sources[self._sources[rule.indicator_id]]
                 item.update(
                     indicator_id=rule.indicator_id,
                     output_column=output,
@@ -768,9 +822,9 @@ class IndicatorEngine:
                     upper_bound=rule.upper_bound,
                     lookback_period=rule.lookback_period,
                     lookback_scope=rule.lookback_scope,
-                    time_frame=self.data_sources[
-                        self._sources[rule.indicator_id]
-                    ].time_frame.value,
+                    time_frame=(
+                        source.time_frame.value if source.time_frame else None
+                    ),
                     condition=(
                         f"{rule.indicator_id}.{output} "
                         f"needs {_COMPARISON_LABELS[rule.comparison]} "
@@ -957,8 +1011,8 @@ class IndicatorEngine:
                 rule_name: self._rule_outputs[name, rule_name][
                     ["matched", "ready", "lookback_ready"]
                 ].reindex(
-                    timeline, method="ffill",
-                ).fillna(False).to_numpy(dtype=bool)
+                    timeline, method="ffill", fill_value=False,
+                ).to_numpy(dtype=bool)
                 for rule_name in card.rules
             }
             if timeline.empty:
@@ -1008,10 +1062,15 @@ class IndicatorEngine:
         for identifier in self.required_windows:
             if identifier not in data:
                 continue
+            # HTTP ticks can include observations before the requested window.
+            # Prepared releases already cover the run and are gated by as_of.
+            if self._prepared and DataType.CUSTOM.equals(
+                self.data_sources[identifier].data_type
+            ):
+                continue
             frame = self._frame(data[identifier], identifier)
-            source = self.data_sources[identifier]
             frame = frame.loc[
-                _completion(frame.index, source.time_frame.value) <= as_of
+                self._available_at(identifier, frame.index) <= as_of
             ]
             existing = self._history.get(identifier)
             if existing is None:

@@ -235,6 +235,13 @@ class ConfluenceScoringStrategy(TradingStrategy):
                     metadata=metadata,
                 ).with_decision_trace(trace)
 
+    @property
+    def uses_external_indicators(self):
+        return any(
+            config.source_column is not None
+            for config in self._indicator_engine.configs.values()
+        )
+
     def generate_signal_series(
         self, data: Dict[str, Any]
     ) -> Iterable[SignalSeries]:
@@ -247,7 +254,7 @@ class ConfluenceScoringStrategy(TradingStrategy):
         )
         for symbol, native in engine.engines.items():
             index = native.decision_index
-            if any(
+            if self.uses_external_indicators or any(
                 card.initial_delay
                 or any(rule.initial_delay for rule in card.rules.values())
                 for card in native.cards.values()

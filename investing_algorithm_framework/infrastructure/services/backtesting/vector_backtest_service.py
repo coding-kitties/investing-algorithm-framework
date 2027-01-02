@@ -164,7 +164,7 @@ class VectorBacktestService:
         declarations = (
             cards.values() if isinstance(cards, dict) else cards or ()
         )
-        if any(
+        if getattr(strategy, "uses_external_indicators", False) or any(
             card.initial_delay
             or any(rule.initial_delay for rule in card.rules.values())
             for card in declarations
