@@ -81,23 +81,31 @@ class Factor:
     def evaluate(self, panel: pl.DataFrame) -> pl.Series:
         """Compute and cache this factor's values on ``panel``.
 
-        Identical to :meth:`compute_panel` when called outside an
-        engine context. When a pipeline engine has installed an
-        evaluation cache (via the ``_EVAL_CACHE`` context var), the
-        result is memoised by ``(id(panel), id(self))`` so that the
-        same factor instance reused as both a column and a filter is
-        only computed once per panel.
+        Returns the values of :meth:`compute_panel` with ``NaN``
+        converted to null. Polars orders ``NaN`` above every number and
+        propagates it through aggregations, so one undefined value (e.g.
+        ``0 / 0``) would otherwise win ``top(n)`` and turn the whole
+        bar's cross-sectional statistics into ``NaN``.
+
+        When a pipeline engine has installed an evaluation cache (via the
+        ``_EVAL_CACHE`` context var), the result is memoised by
+        ``(id(panel), id(self))`` so that the same factor instance reused
+        as both a column and a filter is only computed once per panel.
         """
         cache = _EVAL_CACHE.get()
         if cache is None:
-            return self.compute_panel(panel)
+            return self._compute_without_nan(panel)
         key = (id(panel), id(self))
         cached = cache.get(key)
         if cached is not None:
             return cached
-        values = self.compute_panel(panel)
+        values = self._compute_without_nan(panel)
         cache[key] = values
         return values
+
+    def _compute_without_nan(self, panel: pl.DataFrame) -> pl.Series:
+        values = self.compute_panel(panel)
+        return values.fill_nan(None) if values.dtype.is_float() else values
 
     # ------------------------------------------------------------------ #
     # Cross-sectional ops (Phase 1 surface)

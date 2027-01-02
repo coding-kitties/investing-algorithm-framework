@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   order repository was added.
 - OHLCV-derived backtest quotes use the opening price at a candle boundary
   instead of the unfinished candle's closing price.
+- Pipeline factors return null instead of `NaN` for undefined values such as
+  `0 / 0`. A symbol with a `NaN` factor was selected first by `top(n)`,
+  received the highest `rank()` and turned `zscore()` and `demean()` into
+  `NaN` for every symbol in the bar.
 - SQLite portfolio snapshot queries now use the correct inclusive lower
   timestamp bound (`created_at_gte`).
 - Profit factor, gross profit and loss, and best and worst trade now use

@@ -198,8 +198,9 @@ class MyScreener(Pipeline):
 Supported operators: `+`, `-`, `*`, `/`, unary `-`. Both operands may
 be `Factor` instances; either may be a Python `int` or `float`.
 Division by zero leaves `inf` in place (downstream filters can drop
-it) — for safe normalisation prefer `zscore`, which guards against
-zero dispersion.
+it). An undefined result such as `0 / 0` is `null`, so `rank`, `top`,
+`bottom` and the transforms skip that symbol. For safe normalisation
+prefer `zscore`, which guards against zero dispersion.
 
 ## Execution modes
 
