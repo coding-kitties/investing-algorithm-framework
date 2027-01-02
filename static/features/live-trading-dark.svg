@@ -141,7 +141,7 @@
 <g transform="translate(56,360)">
 <rect width="608" height="42" rx="6" fill="#000" stroke="#1c1c27"/>
 <text x="14" y="20" font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#5a5a72">$</text>
-<text x="28" y="20" font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#10b981">investing-algorithm-framework</text>
+<text x="28" y="20" font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#10b981">quantrig</text>
 <text x="218" y="20" font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#d8d8e8">init --type aws_lambda</text>
 <text x="14" y="36" font-family="ui-monospace,Menlo,monospace" font-size="9.5" fill="#5a5a72">→</text>
 <text x="28" y="36" font-family="ui-monospace,Menlo,monospace" font-size="9.5" fill="#9898b0">scaffolding strategy + IaC + CI/CD pipeline</text>

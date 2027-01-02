@@ -6,12 +6,12 @@ from unittest import TestCase
 
 from fastapi.testclient import TestClient
 
-from investing_algorithm_framework import create_app, App, \
+from quantrig import create_app, App, \
     TradingStrategy, TimeUnit, OrderStatus, PortfolioConfiguration, \
     MarketCredential, Schedule
-from investing_algorithm_framework.domain import RESOURCE_DIRECTORY, \
+from quantrig.domain import RESOURCE_DIRECTORY, \
     ENVIRONMENT, Environment, BACKTEST_DATA_DIRECTORY_NAME
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.infrastructure.database import \
     Session, teardown_sqlalchemy
 from tests.resources.stubs import OrderExecutorTest, PortfolioProviderTest
 

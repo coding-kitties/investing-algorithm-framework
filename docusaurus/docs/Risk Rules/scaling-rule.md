@@ -7,7 +7,7 @@ sidebar_position: 5
 `ScalingRule` enables **pyramiding** (scaling into winners) and **partial exits** (scaling out) on a per-symbol basis. Without it, every entry is a single full-size buy and every exit is a single full close.
 
 ```python
-from investing_algorithm_framework import ScalingRule
+from quantrig import ScalingRule
 ```
 
 ## Signature

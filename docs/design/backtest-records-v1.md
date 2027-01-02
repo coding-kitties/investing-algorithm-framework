@@ -9,7 +9,7 @@ unchanged. These are internal storage APIs, imported from
 
 ## Scope and Physical Schemas
 
-[record_schemas.py](../../investing_algorithm_framework/domain/backtesting/record_schemas.py)
+[record_schemas.py](../../quantrig/domain/backtesting/record_schemas.py)
 is the executable Arrow schema specification. `record_schema(kind)` returns its
 fields, nullability and metadata; `record_batch(kind, rows)` constructs one
 caller-bounded batch. It does not chunk an unbounded iterator. No pandas objects,
@@ -324,8 +324,8 @@ ranking below is based on code structure, not a profile:
 
 | Candidate | Boundary and prerequisite |
 | --- | --- |
-| Built-in confluence batch expressions | Implemented opt-in for float64/Float64 columns: cached compilation, copied numeric arrays, score/availability/qualification outputs, GIL release and exact pandas parity tests. Callers supply crossing overlap when chunking. Stable rule IDs, per-rule bitsets, evidence-record emission and Arrow zero-copy remain pending. Oracle: [confluence_frame.py](../../investing_algorithm_framework/domain/models/confluence_frame.py) |
-| Vector portfolio snapshot replay | [Vector engine](../../investing_algorithm_framework/infrastructure/services/backtesting/vector_backtest_service.py) now indexes lifecycle events instead of scanning all trades per timestamp; the Python optimization is measured in the [Phase 1 progress notes](backtest-streaming-storage-todo.md#measured-vector-snapshot-optimization). Price-history slicing and position aggregation remain candidates. Profile those before a native port; preserve deposits, short liabilities and partial fills |
+| Built-in confluence batch expressions | Implemented opt-in for float64/Float64 columns: cached compilation, copied numeric arrays, score/availability/qualification outputs, GIL release and exact pandas parity tests. Callers supply crossing overlap when chunking. Stable rule IDs, per-rule bitsets, evidence-record emission and Arrow zero-copy remain pending. Oracle: [confluence_frame.py](../../quantrig/domain/models/confluence_frame.py) |
+| Vector portfolio snapshot replay | [Vector engine](../../quantrig/infrastructure/services/backtesting/vector_backtest_service.py) now indexes lifecycle events instead of scanning all trades per timestamp; the Python optimization is measured in the [Phase 1 progress notes](backtest-streaming-storage-todo.md#measured-vector-snapshot-optimization). Price-history slicing and position aggregation remain candidates. Profile those before a native port; preserve deposits, short liabilities and partial fills |
 | Vector execution and fixed TP/SL | A strict opt-in static, zero-cost netting loop now executes bars in Rust and emits ordered events for Python order/trade reconstruction; see the [native README](../../native/confluence/README.md#experimental-vector-execution-loop). TP/SL, hedge, dynamic sizing, scaling, cooldowns, costs and deposits remain Python-only; `_evaluate_tp_sl` has take-profit-winning ties that future ports must preserve |
 | Compression and serialization | Arrow, Parquet, MessagePack and Zstandard already have native implementations. Measure conversion/allocation and compression settings before adding another native wrapper |
 

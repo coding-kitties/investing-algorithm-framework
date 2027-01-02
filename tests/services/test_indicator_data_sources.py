@@ -5,7 +5,7 @@ import pickle
 import pandas as pd
 import pytest
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource, IndicatorConfig, IndicatorEngine,
 )
 

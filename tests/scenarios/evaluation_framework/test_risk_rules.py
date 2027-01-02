@@ -1,6 +1,6 @@
 """Declared/manual risk rules and historical trailing high-water marks."""
 
-from investing_algorithm_framework import (
+from quantrig import (
     PositionMode,
     ScenarioSetupError,
     SignalSide,

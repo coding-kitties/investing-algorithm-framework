@@ -4,9 +4,9 @@
 # from unittest import TestCase
 #
 # from tests.resources.utils import random_string
-# from investing_algorithm_framework.utils.csv import remove_row, csv_to_list,\
+# from quantrig.utils.csv import remove_row, csv_to_list,\
 #     append_dict_as_row_to_csv, get_total_amount_of_rows
-# from investing_algorithm_framework.core.exceptions
+# from quantrig.core.exceptions
 # import OperationalException
 #
 #

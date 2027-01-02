@@ -1,8 +1,8 @@
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import Trade
-from investing_algorithm_framework.services.metrics.trades import (
+from quantrig.domain import Trade
+from quantrig.services.metrics.trades import (
     get_average_trade_gain, get_current_average_trade_gain,
 )
 

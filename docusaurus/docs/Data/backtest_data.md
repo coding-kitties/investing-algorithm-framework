@@ -87,7 +87,7 @@ Before running a full backtest, you can inspect the data to:
 ### Simple Example
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     create_app, TradingStrategy, BacktestDateRange,
     DataSource, TimeUnit, PortfolioConfiguration
 )
@@ -330,7 +330,7 @@ The `get_backtest_data` method is particularly useful in Jupyter notebooks for i
 
 ```python
 # In a Jupyter notebook cell
-from investing_algorithm_framework import create_app, BacktestDateRange
+from quantrig import create_app, BacktestDateRange
 from datetime import datetime, timezone
 
 # Setup
@@ -356,7 +356,7 @@ df.describe()
 A powerful use case is comparing your backtest results with the underlying data:
 
 ```python
-from investing_algorithm_framework import Study, Universe, BacktestWindow
+from quantrig import Study, Universe, BacktestWindow
 
 # Run backtest
 study = Study(
@@ -461,7 +461,7 @@ The method will raise an `OperationalException` if:
 - Data cannot be retrieved for a data source
 
 ```python
-from investing_algorithm_framework import OperationalException
+from quantrig import OperationalException
 
 try:
     data = app.get_backtest_data(

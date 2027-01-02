@@ -4,7 +4,7 @@ import os
 import tempfile
 import time
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     load_backtests_from_directory,
     save_backtests_to_directory,
 )

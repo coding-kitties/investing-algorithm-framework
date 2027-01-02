@@ -23,8 +23,8 @@ this guide's scenario APIs.
 ## Quick start: seed an existing trade
 
 Both public import paths are supported:
-`from investing_algorithm_framework import StrategyScenario` and
-`from investing_algorithm_framework.testing import StrategyScenario`.
+`from quantrig import StrategyScenario` and
+`from quantrig.testing import StrategyScenario`.
 
 This minimal test needs no credentials, exchange connection, or market data:
 
@@ -32,7 +32,7 @@ This minimal test needs no credentials, exchange connection, or market data:
 from datetime import datetime, timedelta, timezone
 import unittest
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource, PositionSize, Schedule, StrategyScenario,
     TimeUnit, TradingStrategy,
 )
@@ -103,7 +103,7 @@ after it has already evaluated bars.
 For example, to retain independent long and short legs:
 
 ```python
-from investing_algorithm_framework import PortfolioConfiguration, PositionMode
+from quantrig import PortfolioConfiguration, PositionMode
 
 configuration = PortfolioConfiguration(
     market="BITVAVO", trading_symbol="EUR",
@@ -149,7 +149,7 @@ Seeding deliberately arranges state without requiring an indicator signal or
 applying the next decision's eligibility gates.
 
 ```python
-from investing_algorithm_framework import CooldownRule, SignalSide
+from quantrig import CooldownRule, SignalSide
 
 with StrategyScenario(
     ReferenceStrategy(cooldowns=[
@@ -280,7 +280,7 @@ to demonstrate emission and later fills:
 
 ```python
 import pandas as pd
-from investing_algorithm_framework import Signal
+from quantrig import Signal
 
 
 class ReplayStrategy(ReferenceStrategy):

@@ -851,7 +851,7 @@ acceptance or a new Rust-versus-Python speed comparison.
 
 ### Validation and Release Gates
 
-The full CI command `flake8 ./investing_algorithm_framework --statistics --count`
+The full CI command `flake8 ./quantrig --statistics --count`
 now reports zero findings; all 28 previous findings are fixed. Local validation
 passed 728 metric/history/bundle/store/worker-resume tests and 59 subtests,
 plus the native parity selection (70 tests, 215 subtests), 20 Rust tests,
@@ -1283,12 +1283,12 @@ Observed in the current code; not performance measurements:
 
 Relevant code:
 
-- [Event loop](../../investing_algorithm_framework/app/eventloop.py)
-- [Event workers](../../investing_algorithm_framework/infrastructure/services/backtesting/event_workers.py)
-- [Resource guards](../../investing_algorithm_framework/infrastructure/services/backtesting/vector_resources.py)
-- [Bundle encoding and loading](../../investing_algorithm_framework/domain/backtesting/bundle.py)
-- [BacktestStore protocol](../../investing_algorithm_framework/services/backtest_store/base.py)
-- [Existing tiered store](../../investing_algorithm_framework/services/backtest_store/local_tiered_store.py)
+- [Event loop](../../quantrig/app/eventloop.py)
+- [Event workers](../../quantrig/infrastructure/services/backtesting/event_workers.py)
+- [Resource guards](../../quantrig/infrastructure/services/backtesting/vector_resources.py)
+- [Bundle encoding and loading](../../quantrig/domain/backtesting/bundle.py)
+- [BacktestStore protocol](../../quantrig/services/backtest_store/base.py)
+- [Existing tiered store](../../quantrig/services/backtest_store/local_tiered_store.py)
 
 ## Phase 0: Finish the Naming Change
 
@@ -1635,10 +1635,10 @@ as complete Backtest objects. Explicit schemas allow snapshot/order adapters
 later, while Phase 2 evidence schemas work now.
 
 ```python
-from investing_algorithm_framework.domain.backtesting.record_schemas import (
+from quantrig.domain.backtesting.record_schemas import (
     record_batch, record_schema,
 )
-from investing_algorithm_framework.services.backtest_store import LocalTieredStore
+from quantrig.services.backtest_store import LocalTieredStore
 
 store = LocalTieredStore("./durable-results")
 with store.begin_run(

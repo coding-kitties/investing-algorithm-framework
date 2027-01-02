@@ -3,12 +3,12 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from investing_algorithm_framework.analysis.backtest_window_analysis import (
+from quantrig.analysis.backtest_window_analysis import (
     analyze_backtest_windows,
     plot_backtest_windows,
     plot_window_correlation_matrix,
 )
-from investing_algorithm_framework.domain import BacktestDateRange, BacktestWindow
+from quantrig.domain import BacktestDateRange, BacktestWindow
 
 
 class TestPlotBacktestWindows(unittest.TestCase):

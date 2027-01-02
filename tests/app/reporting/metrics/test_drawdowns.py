@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock
-from investing_algorithm_framework import get_drawdown_series, \
+from quantrig import get_drawdown_series, \
     get_max_drawdown, get_max_drawdown_absolute
 
 

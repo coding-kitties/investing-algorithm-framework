@@ -36,7 +36,7 @@ so both can coexist in the same study without being confused or overwritten.
 Set a storage directory when running a backtest:
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 
 results = app.run_backtest(
     strategy=strategy,
@@ -56,7 +56,7 @@ result from another study or engine as complete.
 Use the public backtest helpers to load one bundle or discover a directory:
 
 ```python
-from investing_algorithm_framework import get_backtest, get_backtests
+from quantrig import get_backtest, get_backtests
 
 backtest = get_backtest("./my-backtests/my_algorithm.obtf")
 collection = get_backtests("./my-backtests")

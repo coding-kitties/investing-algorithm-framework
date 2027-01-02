@@ -6,7 +6,7 @@ from typing import Any, Dict, Iterable
 import pandas as pd
 from pyindicators import bollinger_bands, rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource,
     DataType,
     Schedule,

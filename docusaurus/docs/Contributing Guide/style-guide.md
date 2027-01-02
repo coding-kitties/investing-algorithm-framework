@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Style Guide
 
-This style guide ensures consistency and readability across the Investing Algorithm Framework codebase.
+This style guide ensures consistency and readability across the QuantRig codebase.
 
 ## Python Style Guidelines
 
@@ -57,23 +57,23 @@ import ccxt
 from sqlalchemy import Column, Integer, String
 
 # Local
-from investing_algorithm_framework.domain import TradingStrategy
-from investing_algorithm_framework.infrastructure import CCXTOrderExecutor
-from investing_algorithm_framework.services import PortfolioService
+from quantrig.domain import TradingStrategy
+from quantrig.infrastructure import CCXTOrderExecutor
+from quantrig.services import PortfolioService
 ```
 
 #### Import Guidelines
 
 ```python
 # Good: Explicit imports
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     TradingStrategy,
     BacktestDateRange,
     PortfolioConfiguration
 )
 
 # Avoid: Wildcard imports
-from investing_algorithm_framework.domain import *
+from quantrig.domain import *
 
 # Good: Relative imports for same package
 from .portfolio_service import PortfolioService
@@ -350,12 +350,12 @@ def calculate_sharpe_ratio(
 
 ```python
 # Base framework exception
-class InvestingAlgorithmFrameworkError(Exception):
+class QuantRigError(Exception):
     """Base exception for all framework-related errors."""
     pass
 
 # Domain-specific exceptions
-class TradingError(InvestingAlgorithmFrameworkError):
+class TradingError(QuantRigError):
     """Base exception for trading-related errors."""
     pass
 
@@ -367,7 +367,7 @@ class InsufficientFundsError(OrderError):
     """Exception raised when insufficient funds for order."""
     pass
 
-class DataError(InvestingAlgorithmFrameworkError):
+class DataError(QuantRigError):
     """Exception raised for data-related errors."""
     pass
 
@@ -505,7 +505,7 @@ logger.info("Order executed", extra={
 # tests/test_trading_strategy.py
 import pytest
 from unittest.mock import Mock, patch
-from investing_algorithm_framework import TradingStrategy
+from quantrig import TradingStrategy
 
 class TestTradingStrategy:
     """Test suite for TradingStrategy class."""
@@ -707,7 +707,7 @@ logging:
 ### Directory Structure
 
 ```
-investing_algorithm_framework/
+quantrig/
 ├── __init__.py
 ├── app/                    # Application layer
 │   ├── __init__.py
@@ -754,7 +754,7 @@ examples/
 ### Module Structure
 
 ```python
-# investing_algorithm_framework/domain/models/order.py
+# quantrig/domain/models/order.py
 """
 Order domain model.
 

@@ -1,89 +1,356 @@
-<h1 align="center">
-  Investing Algorithm Framework
-</h1>
+![QuantRig — modular trading framework. From research to execution.](static/branding/quantrig-ceramic-banner.svg)
 
 <p align="center">
-  <i>Build strategies, backtest at scale, compare results, and deploy the winner without rewriting your strategy.</i>
+  <a href="https://pypi.org/project/investing-algorithm-framework/"><img src="https://img.shields.io/pypi/v/investing-algorithm-framework?style=flat-square&amp;labelColor=242D43&amp;color=634DCC&amp;label=pypi" alt="PyPI version"></a>
+  <a href="https://github.com/coding-kitties/investing-algorithm-framework/actions/workflows/test.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/coding-kitties/investing-algorithm-framework/test.yml?branch=main&amp;label=build&amp;style=flat-square&amp;labelColor=242D43" alt="Build status on main"></a>
+  <a href="https://pypi.org/project/investing-algorithm-framework/"><img src="https://img.shields.io/badge/python-%3E%3D3.10%2C%3C4.0-634DCC?style=flat-square&amp;labelColor=242D43" alt="Python &gt;=3.10,&lt;4.0"></a>
+  <a href="https://opensource.org/licenses/Apache-2.0"><img src="https://img.shields.io/badge/license-Apache_2.0-634DCC?style=flat-square&amp;labelColor=242D43" alt="Apache 2.0 license"></a>
+  <a href="https://coding-kitties.github.io/investing-algorithm-framework/"><img src="https://img.shields.io/badge/docs-getting_started-634DCC?style=flat-square&amp;labelColor=242D43" alt="Documentation"></a>
+  <a href="https://github.com/coding-kitties/investing-algorithm-framework/stargazers"><img src="https://img.shields.io/github/stars/coding-kitties/investing-algorithm-framework?style=flat-square&amp;labelColor=242D43&amp;color=634DCC&amp;label=stars" alt="GitHub stars"></a>
+  <a href="https://finterion.com"><img src="static/integrations/deploy-on-finterion-badge.svg" alt="Deploy on Finterion"></a>
+  <a href="https://finterion.com/community/forum"><img src="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Ffinterion.com%2Fapi%2Fforum-badge.svg&amp;query=%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%20and%20contains%28.%2C%20%27%20members%27%29%5D&amp;label=forum&amp;style=flat-square&amp;labelColor=242D43&amp;color=634DCC" alt="Forum member count"></a>
 </p>
 
-<h4 align="center">
-  <a href="https://github.com/coding-kitties/investing-algorithm-framework/actions/workflows/test.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/coding-kitties/investing-algorithm-framework/test.yml?branch=main&label=linux&style=flat-square&logo=linux&logoColor=white" alt="Linux build"></a>
-  <a href="https://github.com/coding-kitties/investing-algorithm-framework/actions/workflows/test.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/coding-kitties/investing-algorithm-framework/test.yml?branch=main&label=macos&style=flat-square&logo=apple&logoColor=white" alt="macOS build"></a>
-  <a href="https://github.com/coding-kitties/investing-algorithm-framework/actions/workflows/test.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/coding-kitties/investing-algorithm-framework/test.yml?branch=main&label=windows&style=flat-square&logo=windows&logoColor=white" alt="Windows build"></a>
-  <a href="https://pypi.org/project/investing-algorithm-framework/"><img src="https://img.shields.io/pypi/v/investing-algorithm-framework.svg?style=flat-square" alt="PyPI version"></a>
-  <a href="https://opensource.org/licenses/Apache-2.0"><img src="https://img.shields.io/badge/apache%202.0-blue.svg?style=flat-square&label=license" alt="Apache 2.0 license"></a>
-</h4>
+# QuantRig
 
-<a href="https://finterion.com/community/forum"><img src="https://finterion.com/api/forum-badge.svg" alt="Finterion forum" height="30"></a>
+**The open-source foundation for quantitative trading, from signal research to live execution.**
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="static/features/hero-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="static/features/hero-light.svg">
-    <img src="static/features/hero-dark.svg" alt="Investing Algorithm Framework features overview" style="max-width: 100%;">
-  </picture>
-</p>
+QuantRig is a modular, open-source framework for researching, backtesting, and executing trading strategies in **Python and Rust**.
 
-<p align="center">
-  <sub>Proudly sponsored by</sub>
-  <br>
-  <a href="https://www.finterion.com/" target="_blank">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="static/sponsors/finterion-dark.png">
-      <source media="(prefers-color-scheme: light)" srcset="static/sponsors/finterion-light.png">
-      <img src="static/sponsors/finterion-light.png" alt="Finterion" width="180">
-    </picture>
-  </a>
-</p>
+| Implementation | Language | Repository |
+| --- | --- | --- |
+| QuantRig | Python | [investing-algorithm-framework](https://github.com/coding-kitties/investing-algorithm-framework) (this repository) |
+| QuantRig-rs | Rust | [quantrig-rs](https://github.com/coding-kitties/quantrig-rs) |
 
-Investing Algorithm Framework is a Python framework for the complete quantitative
-trading workflow. Define a strategy once, explore it with vector backtests,
-validate it in an event-driven simulation, inspect the results in an interactive
-dashboard, and run the same strategy in paper or live trading.
+Both implementations follow the same design principles, with APIs tailored to each language.
+They share a goal of making backtest results portable between Python and Rust through the [Open Backtest Format (OBTF)](#backtest-storage).
 
-> **v9.1 is now available.**
->
-> ```bash
-> pip install investing-algorithm-framework==9.1.1
-> ```
->
-> See the [v9.1 changelog](CHANGELOG.md#910---2026-11-28)
-> and [v9.0 migration notes](docusaurus/blog/2026-08-02-v9.0-release.md).
-> This README targets **v9 and later**;
-> its APIs and examples may not work with earlier versions.
+**Write your strategy once. Backtest it. Validate it. Trade it.**
 
-### Feature Highlights
+- **Research** — Explore trading signals, combine custom indicators, and build strategies using weighted confluence scoring.
+- **Backtest** — Evaluate strategy variations with high-performance vectorized backtesting or simulate realistic order execution with event-driven backtesting.
+- **Validate** — Assess robustness through walk-forward validation, out-of-sample testing, and Monte Carlo permutation tests.
+- **Analyze** — Explore performance across 80+ metrics with interactive dashboards, charts, and detailed backtest reports.
+- **Execute** — Deploy the same strategy to paper or live trading with configurable position sizing, risk controls, and execution models.
 
-- 🧠 **[Advanced strategy definitions](#3-confluence-scoring-declare-indicators-and-decisions):** Combine declarative indicators and data streams, confluence-scored entry and exit decisions, and position sizing and risk rules.
-- 🔁 **[Long and short trading](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/orders):** Define entry and exit signals once and run the same strategy in vector backtests, event-driven backtests, paper trading, and live trading.
-- ⚡ **[Vector backtesting](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/vector-backtesting):** Evaluate signals and sweep thousands of strategy variants quickly with Polars-powered execution.
-- 🏃 **[Event-driven backtesting](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/event-backtesting):** Validate candidates bar by bar with realistic orders, fills, costs, and portfolio management.
-- 🧪 **[A first-class, scenario-based strategy testing framework](docusaurus/docs/Getting%20Started/testing-framework.md):** Seed portfolio and market conditions, advance scheduled bars, and assert signals, orders, fills, sizing, risk rules, and cooldowns with Python testing frameworks. See the [runnable reference](examples/testing_framework/example.py).
-- 🪟 **[Studies, universes, and backtest windows](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/studies):** Define the assets, assumptions, and rolling, anchored, holdout, walk-forward, time-OOS, or universe-OOS periods for each experiment.
-- 🗂️ **[Open Backtest Format](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/open-backtest-format):** Keep complete vector and event results in portable, versioned `.obtf` bundles.
-- 🗄️ **[Tiered storage and indexing](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/backtest-storage):** Rank and filter 10,000+ backtests through SQLite without decoding full result bundles.
-- 📊 **[80+ performance metrics](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/metrics):** Analyze CAGR, Sharpe, Sortino, Calmar, VaR/CVaR, drawdown, recovery, and benchmark-relative returns.
-- 📈 **[Interactive dashboard](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/backtest-reports):** Compare strategies, inspect trades and charts, review window coverage, and save a self-contained HTML report.
-- 🔀 **[Monte Carlo testing](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/permutation-testing):** Measure how often randomized market paths match or outperform a strategy's observed results.
-- 🧮 **[Cross-sectional pipelines](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/pipelines):** Rank, filter, and score entire universes of symbols during each strategy iteration.
-- 🧠 **[Confluence scoring cards](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/confluence-cards):** Build explainable decisions from requirements, weighted evidence, vetoes, and score thresholds.
-- 🛡️ **[Declarative risk rules](https://coding-kitties.github.io/investing-algorithm-framework/Risk%20Rules/overview):** Configure sizing, exposure limits, scaling, stop losses, take profits, and signal cooldowns.
-- 💸 **[Execution cost models](https://coding-kitties.github.io/investing-algorithm-framework/Risk%20Rules/trading-cost):** Apply percentage, fixed, basis-point, or volume-aware commission and slippage assumptions.
-- 🔐 **[Portfolio and credentials management](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/portfolio-configuration):** Configure markets, balances, fees, paper trading, and environment-based credentials without hardcoding secrets.
-- 🚀 **[Flexible deployment](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/deployment):** Run locally, self-host, deploy to AWS Lambda or Azure Functions, or publish through Finterion.
-- 🌐 **[Extensible integrations](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/custom-data-providers):** Add custom data providers, order executors, storage adapters, metrics, strategies, and optimizers.
-- 🤖 **[Built-in MCP server](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/mcp-server):** Let compatible AI tools query backtests, compare strategies, inspect trades, and manage research notes.
-- ↔️ **[Position modes: NETTING vs. HEDGE](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/position-modes):** Choose one net direction per symbol or maintain independent long and short legs with separate risk controls and P&L.
+From a single trading idea to a production trading system, QuantRig gives you control over every step.
+
+> **Previously Investing Algorithm Framework.** QuantRig is the new name as of v9. Legacy references are scheduled for removal in v10. Repository and documentation URLs remain unchanged for now.
+
+> **Note:** The documentation website does not yet reflect all the changes in QuantRig v9. If you need guidance or have questions, please reach out on the [forum](https://finterion.com/community/forum).
+
+[Get started](#getting-started) · [Core capabilities](#core-capabilities) · [Platforms & hosting](#platforms-integrations--hosting) · [Guides & examples](#guides--examples) · [Forum](#join-the-forum)
+
+## Extensions and Plugins
+
+| Extension / Plugin | Description |
+| --- | --- |
+| [QuantRig-Viz](https://github.com/coding-kitties/quantrig-viz) | Visualization library for QuantRig that provides interactive charts, tables, and dashboards for strategy analysis. |
+| [PyIndicators](https://github.com/coding-kitties/pyindicators) | Financial indicator library with native support for Pandas and Polars. |
+
+## Join the Forum
+
+[![Join the Finterion forum — current member count](https://finterion.com/api/forum-badge.svg)](https://finterion.com/community/forum)
+
+**[Join the forum](https://finterion.com/community/forum)** to ask a question,
+share a strategy, or start a discussion.
+
+## Sponsors, Infrastructure Partners, and Data Providers
+
+[![Sponsors / Infrastructure partners — Finterion supports QuantRig open-source development.](static/sponsors/finterion-console-credit.png)](https://finterion.com)
+
+[![Become an officially supported data provider. Provide historical or live market data and insights. Get in touch on the forum.](static/sponsors/data-provider-invitation.svg)](https://finterion.com/community/forum)
+
+## Getting started
+
+### Installation
+
+Install QuantRig v9 and [PyIndicators](https://github.com/coding-kitties/pyindicators):
+
+```bash
+python -m pip install quantrig pyindicators quantrig-viz
+```
+
+### Run your first Python backtest
+
+Backtest BTC/EUR, ETH/EUR, and DOT/EUR over 2025 with a shared €10,000 portfolio.
+QuantRig downloads two-hour candles from Bitvavo through CCXT, including
+100 warmup candles before the test period. You need internet access but no API keys.
+
+The strategy scores two conditions, worth one point each: the relative strength
+index (RSI) and the closing price relative to the exponential moving average (EMA).
+
+- **Required rule (`required_rules`):** EMA(20) must be above EMA(100) for entry.
+- **Blocking gate (`gates`):** RSI(14) at or above 70 blocks entry even if both points are earned.
+- **Enter** with 25% of the portfolio when the required rule passes, the gate does not block entry, and both scored conditions hold: RSI(14) is above 55 and the close is above EMA(20).
+- **Exit** when RSI(14) falls below 45 **or** the close falls below EMA(20).
+- **Cool down** after each fill: block new buys for that asset for two bars after a buy or three bars after a sell. Exits and other assets remain unaffected.
+
+<details>
+<summary><strong>Show the complete Python backtest example</strong></summary>
+
+Save this as `quickstart.py` and run `python quickstart.py`.
+
+```python
+from datetime import datetime, timezone
+
+from pyindicators import ema, rsi
+from quantrig import (
+    BacktestDateRange, BacktestEngine, BacktestWindow,
+    ConfluenceScoreConfig, ConfluenceScoringStrategy, CooldownRule, DataSource,
+    IndicatorConfig, IndicatorRule, PositionSize, Schedule, SignalSide,
+    Study, TimeUnit, Universe, create_app,
+)
+from quantrig_viz import backtest_table
+
+ASSETS = ["BTC", "ETH", "DOT"]
+SOURCES = {symbol: f"{symbol}_2h" for symbol in ASSETS}
+
+
+def ema_gaps(data):
+    data = ema(data, source_column="Close", period=20, result_column="ema_short")
+    data = ema(data, source_column="Close", period=100, result_column="ema_long")
+    data["ema_spread"] = data["ema_short"] - data["ema_long"]
+    data["close_gap"] = data["Close"] - data["ema_short"]
+    return data
+
+
+class RsiEmaStrategy(ConfluenceScoringStrategy):
+    symbols = ASSETS
+    schedule = Schedule.every(2, TimeUnit.HOUR)
+    data_sources = [
+        DataSource(
+            identifier=SOURCES[symbol],
+            symbol=f"{symbol}/EUR",
+            market="BITVAVO",
+            data_type="OHLCV",
+            time_frame="2h",
+            warmup_window=100,
+            pandas=True,
+        )
+        for symbol in ASSETS
+    ]
+    indicator_configs = [
+        IndicatorConfig(
+            id="rsi",
+            calculate=rsi,
+            parameters={"source_column": "Close", "period": 14, "result_column": "rsi"},
+            data_source=SOURCES,
+            timeframe="2h",
+            output_columns=["rsi"],
+            minimum_history=15,
+            execution="precompute",
+        ),
+        IndicatorConfig(
+            id="ema_gaps",
+            calculate=ema_gaps,
+            data_source=SOURCES,
+            timeframe="2h",
+            output_columns=["ema_spread", "close_gap"],
+            minimum_history=100,
+            execution="precompute",
+        ),
+    ]
+    confluence_cards = [
+        ConfluenceScoreConfig(
+            id="entry",
+            side=SignalSide.OPEN_LONG,
+            symbols=ASSETS,
+            rules={
+                "rsi_above_55": IndicatorRule(
+                    indicator_id="rsi", output_column="rsi",
+                    comparison="gt", threshold=55,
+                    group_weights={"primary": 1},
+                ),
+                "rsi_overbought": IndicatorRule(
+                    indicator_id="rsi", output_column="rsi",
+                    comparison="ge", threshold=70,
+                ),
+                "ema_short_above_ema_long": IndicatorRule(
+                    indicator_id="ema_gaps",
+                    output_column="ema_spread",
+                    comparison="gt",
+                    threshold=0,
+                ),
+                "close_above_ema": IndicatorRule(
+                    indicator_id="ema_gaps", output_column="close_gap",
+                    comparison="gt", threshold=0,
+                    group_weights={"primary": 1},
+                ),
+            },
+            required_rules=["ema_short_above_ema_long"],
+            gates=("rsi_overbought",),
+            group_thresholds={"primary": 2},  # Both scored conditions must hold.
+        ),
+        ConfluenceScoreConfig(
+            id="exit",
+            side=SignalSide.CLOSE_LONG,
+            symbols=ASSETS,
+            rules={
+                "rsi_below_45": IndicatorRule(
+                    indicator_id="rsi", output_column="rsi",
+                    comparison="lt", threshold=45,
+                    group_weights={"primary": 1},
+                ),
+                "close_below_ema": IndicatorRule(
+                    indicator_id="ema_gaps", output_column="close_gap",
+                    comparison="lt", threshold=0,
+                    group_weights={"primary": 1},
+                ),
+            },
+            group_thresholds={"primary": 1},  # Either condition is enough.
+        ),
+    ]
+    position_sizes = [
+        PositionSize(symbol=symbol, percentage_of_portfolio=25)
+        for symbol in ASSETS
+    ]
+    cooldowns = [
+        CooldownRule(symbol=symbol, trigger=trigger, blocks="buy", bars=bars)
+        for symbol in ASSETS
+        for trigger, bars in (("buy", 2), ("sell", 3))
+    ]
+
+
+if __name__ == "__main__":
+    app = create_app(name="Quickstart")
+    app.add_market(
+        market="BITVAVO",
+        trading_symbol="EUR",
+        initial_balance=10000
+    )
+    backtest_window = BacktestDateRange(
+        datetime(2025, 1, 1, tzinfo=timezone.utc),
+        datetime(2025, 12, 31, 22, tzinfo=timezone.utc),
+    )
+    study = Study(
+        universe=Universe(
+            symbols=ASSETS,
+            market="BITVAVO",
+            trading_symbol="EUR",
+        ),
+        backtest_windows=[
+            BacktestWindow(train_range=backtest_window)
+        ],
+        engines=[BacktestEngine.EVENT_DRIVEN],
+    )
+    backtest_index = app.run_backtest(
+        strategy=RsiEmaStrategy(), study=study
+    )
+    table = backtest_table(
+        backtests=backtest_index,
+        engine="event",
+        level="summary",
+        precision=2,
+    )
+
+    # Print the table
+    table.display()
+```
+
+</details>
+
+<a id="feature-highlights"></a>
+## Core capabilities
+
+### Strategy development
+
+| Capability | Description |
+| --- | --- |
+| [Confluence scoring strategies](#3-confluence-scoring-declare-indicators-and-decisions) | Define entry and exit rules with [scoring cards](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/confluence-cards) that combine weighted evidence, required conditions, vetoes, and score thresholds. |
+| [Strategy definitions](#strategy-definition) | Combine custom indicators and multiple data streams with position sizing and risk rules. |
+| [Cross-sectional pipelines](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/pipelines) | Filter, rank, and score assets across an investment universe at each strategy iteration. |
+| [Long and short strategies](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/orders) | Set independent entry and exit conditions for long and short positions. |
+
+### Backtesting and validation
+
+| Capability | Description |
+| --- | --- |
+| [Open Backtest Format (OBTF)](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/open-backtest-format) | Save and share study definitions, execution settings, and results from both engines in portable, versioned `.obtf` bundles. |
+| [Vectorized backtesting](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/vector-backtesting) | Evaluate signals across historical data and compare strategy variants using Polars. |
+| [Event-driven backtesting](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/event-backtesting) | Simulate orders, fills, trading costs, and portfolio changes bar by bar. |
+| [Studies](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/studies) | Define the market universe, training and test windows, backtest engines, and starting capital for each experiment. |
+| [Run configuration](#backtesting) | Set the number of parallel workers, memory limits, and where to save results without changing the study. |
+| [Execution costs](https://coding-kitties.github.io/investing-algorithm-framework/Risk%20Rules/trading-cost) | Model commissions and slippage using fixed, percentage, basis-point, or volume-based assumptions. |
+| [Strategy and parameter optimization](docusaurus/docs/Advanced%20Concepts/backtest-optimization.md) | Plug in your own optimizer to select strategies or parameter combinations to backtest, set an evaluation budget, and resume saved searches. |
+| [Walk-forward and out-of-sample validation](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/studies) | Compare rolling and anchored windows, then test on held-out periods or assets. |
+| [Monte Carlo testing](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/permutation-testing) | Measure how often a strategy matches or beats its observed performance on randomized market paths. |
+| [Fast backtest indexing and filtering](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/backtest-storage) | Use the built-in index to filter and rank thousands of backtests by performance metrics without opening individual `.obtf` files. |
+
+### Analytics and research
+
+| Capability | Description |
+| --- | --- |
+| [Performance analytics](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/metrics) | Compare strategies across 80+ metrics, including risk-adjusted returns, drawdowns, and recovery times. |
+| [Interactive reports](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/backtest-reports) | Explore equity curves, inspect individual trades, and export a self-contained HTML dashboard. |
+
+### Execution and risk management
+
+| Capability | Description |
+| --- | --- |
+| [Position management](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/position-modes) | Net positions by symbol or manage long and short positions independently. |
+| [Risk controls](https://coding-kitties.github.io/investing-algorithm-framework/Risk%20Rules/overview) | Configure position sizes, scaling, exposure limits, stop losses, and take profits. |
+| [Signal cooldowns](https://coding-kitties.github.io/investing-algorithm-framework/Risk%20Rules/cooldown-rule) | After an order fills, block new buy or sell signals for a set number of bars per symbol or across the portfolio. |
+| [Paper and live trading](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/portfolio-configuration) | Run the same strategy with simulated or real funds. Configure markets, balances, and credentials separately. |
+
+### Infrastructure and integrations
+
+| Capability | Description |
+| --- | --- |
+| [Deployment](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/deployment) | Run locally, self-host with Docker, deploy to AWS Lambda or Azure Functions, or publish through managed hosting on Finterion. |
+| [Extensibility](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/custom-data-providers) | Add custom data providers, order executors, storage adapters, metrics, and optimizers. |
+| [Built-in MCP server](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/mcp-server) | Connect AI tools to query backtests, compare strategies, inspect trades, and manage research notes. |
+| [Finterion](https://finterion.com) | Managed hosting for analytics, strategy releases, paper or live deployment, monitoring, and distribution through the integration plugin. |
+
+<a id="integrations--ecosystem"></a>
+## Platforms, integrations & hosting
+
+You can run QuantRig strategies on your own infrastructure, deploy them to a serverless platform, or use managed hosting on Finterion.
+
+| Platform or hosting option | How it fits |
+| --- | --- |
+| Local / self-hosted | Run research, backtests, dashboards, and paper or live strategies on your own machine or infrastructure, including Docker. |
+| AWS Lambda | Scaffold a serverless application with `quantrig init --type aws_lambda`. |
+| Azure Functions | Scaffold a serverless application with `quantrig init --type azure_function`. |
+| [Finterion](https://finterion.com) | Infrastructure for hosting, analytics, strategy releases, paper or live deployment, monitoring, and marketplace distribution. |
+
+### Finterion - quantitative trading infrastructure
+
+[![Explore Finterion: Research signals, backtest at scale, manage releases, deploy strategies, and monitor live trading.](static/integrations/finterion-workflow.svg)](https://finterion.com)
+
+[Finterion](https://finterion.com) is a quantitative trading platform for
+researching, running, and sharing trading strategies. Explore signals, compare
+backtest results, and track strategy versions. When you're ready, publish a
+release on the marketplace or use managed hosting to deploy and monitor your
+strategy in paper or live trading.
+
+| Finterion capabilities | What you can do |
+| --- | --- |
+| Signal research | Design experiments with millions of signal combinations and use confluence scoring to shortlist the most promising ones for backtesting. |
+| Backtesting | Run batches of vectorized and event-driven backtests in parallel on Finterion's compute infrastructure. |
+| Backtesting analytics | Analyze results from Finterion runs or uploaded `.obtf` files and compare strategy performance across experiments. |
+| Strategy versioning | Create named releases from immutable source versions and trace each deployment back to its code. |
+| Managed hosting & monitoring | Run paper or live strategies on Finterion and monitor orders, trades, and execution activity. |
+| Publishing & marketplace | Share your research and distribute QuantRig strategies through the Finterion marketplace. |
+
+## Guides & examples
+
+Expand a guide for implementation details, code examples, and execution-mode
+limitations. Start with **Strategy Definition** for the recommended confluence
+scoring approach.
+
+[Strategy definition](#strategy-definition) · [Backtesting](#backtesting) · [Storage](#backtest-storage) · [Portfolio & credentials](#portfolio-and-credentials-management) · [Position modes](#position-modes) · [Pipelines](#pipelines) · [Monte Carlo](#monte-carlo-testing)
 
 <a id="strategy-definition"></a>
 <details>
 <summary><strong>Strategy Definition</strong></summary>
 <br>
 
-There are three ways to define a strategy: use `TradingStrategy` for direct
-orders or custom signals, or its `ConfluenceScoringStrategy` subclass for
-declarative indicator-driven decisions. All declare their data and schedule;
-choose how much of the trading logic you want to manage yourself:
+There are three ways to define a strategy. Use `TradingStrategy` for direct
+orders or custom signals, or use its `ConfluenceScoringStrategy` subclass for
+declarative, indicator-driven decisions. All three approaches require you to
+declare your data and schedule. They differ in how much trading logic you
+manage yourself.
 
 > **Recommended: start with `ConfluenceScoringStrategy`.** We recommend it over
 > the other two approaches because it:
@@ -104,17 +371,16 @@ choose how much of the trading logic you want to manage yourself:
 ### 1. Direct orders: control the event loop
 
 > **No vector backtesting:** this approach supports event-driven backtests,
-> paper trading, and live trading only. Use custom signals or confluence cards
-> below if you need vector backtesting.
+> paper trading, and live trading only. If you need vector backtesting, use
+> custom signals or confluence cards as described below.
 
 Use `run_strategy` when you need direct control over order conditions, sizing,
 and routing. This replaces the default signal-processing pipeline: declaring
 strategy risk rules alone does not apply that pipeline to your custom orders.
 
 ```python
-from investing_algorithm_framework import (
-    DataSource, OrderSide, Schedule, TimeUnit, TradingStrategy,
-)
+from quantrig import DataSource, OrderSide, Schedule, TimeUnit, TradingStrategy
+
 
 
 class DirectOrderStrategy(TradingStrategy):
@@ -151,10 +417,10 @@ Emit trading intent rather than orders. The framework applies its normal
 conflict resolution, sizing, risk, execution, and cooldown phases.
 
 ```python
-from investing_algorithm_framework import (
-    DataSource, PositionSize, Schedule, SignalSide, TimeUnit, TradingStrategy,
-    signal_series_from_column, signals_from_column,
-)
+from quantrig import DataSource, PositionSize, Schedule, \
+    SignalSide, TimeUnit, TradingStrategy, \
+    signal_series_from_column, signals_from_column
+
 
 
 class MovingAverageSignalStrategy(TradingStrategy):
@@ -194,8 +460,8 @@ class MovingAverageSignalStrategy(TradingStrategy):
 
 `generate_signals` evaluates the latest bar for event backtests, paper trading,
 and live trading. `generate_signal_series` evaluates the full window for vector
-backtests. Implement both to support both engines, sharing indicator logic to
-keep their decisions consistent.
+backtests. To support both engines, implement both methods and share the
+indicator logic between them to keep their decisions consistent.
 
 ### 3. Confluence scoring: declare indicators and decisions
 
@@ -211,7 +477,7 @@ Precomputation is appropriate here because RSI uses only present and past data.
 ```python
 from pyindicators import rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConfluenceScoringStrategy, ConfluenceScoreConfig, CooldownRule,
     DataSource, IndicatorConfig, IndicatorRule, PositionSize, Schedule,
     SignalSide, StopLossRule, TakeProfitRule, TimeUnit,
@@ -293,7 +559,7 @@ class RSIConfluenceStrategy(ConfluenceScoringStrategy):
 The framework evaluates each card's explicit `side` and score threshold, then
 routes qualifying signals through the same sizing, risk, execution, and cooldown
 pipeline as custom signals. Event mode also records decision traces. The four
-cards above cover long entry and exit plus short entry and cover.
+cards above define when to open and close long and short positions.
 
 See the [declarative confluence strategy example](examples/framework_features/two_hour_confluence_strategy.py)
 for callable indicators, staged scale-ins, and execution-engine limitations.
@@ -316,7 +582,7 @@ Backtests use a `Study` to describe the experiment and a
 `BacktestRunConfiguration` to control execution and persistence.
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 
 results = app.run_backtests(
     strategies=strategies,
@@ -436,30 +702,15 @@ Run the application on your own machine or infrastructure, package it in Docker,
 or scaffold AWS Lambda and Azure Functions projects from the CLI:
 
 ```bash
-pip install investing-algorithm-framework
-investing-algorithm-framework init
-investing-algorithm-framework init --type aws_lambda
-investing-algorithm-framework init --type azure_function
+pip install quantrig
+quantrig init
+quantrig init --type aws_lambda
+quantrig init --type azure_function
 ```
 
-### Finterion
-
-Publish validated strategies to the
-[Finterion marketplace](https://www.finterion.com/) so investors can subscribe
-to them. The Finterion plugin handles the framework integration.
-
-<p align="center">
-  <a href="https://www.finterion.com/" target="_blank">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="static/features/marketplace-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="static/features/marketplace-light.svg">
-      <img src="static/features/marketplace-dark.svg" alt="Finterion marketplace integration" style="max-width: 100%;">
-    </picture>
-  </a>
-</p>
-
 See the [deployment guide](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/deployment)
-and [Finterion plugin](https://github.com/Finterion/finterion-investing-algorithm-framework-plugin).
+for setup details, or [Platforms & hosting](#platforms-integrations--hosting)
+for optional hosted integrations.
 
 </details>
 
@@ -523,7 +774,7 @@ running a separate server.
 </p>
 
 ```python
-from investing_algorithm_framework import BacktestReport
+from quantrig import BacktestReport
 
 # Materialize only the selected results when working with a large index.
 BacktestReport(
@@ -540,7 +791,7 @@ BacktestReport.open(
 
 The built-in MCP server lets compatible AI tools query stored backtests, compare
 strategies, inspect trades, and work with report notes through
-`investing-algorithm-framework mcp`.
+`quantrig mcp`.
 
 See the [report guide](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/backtest-reports)
 and [MCP server guide](https://coding-kitties.github.io/investing-algorithm-framework/Advanced%20Concepts/mcp-server).
@@ -575,13 +826,13 @@ and [backtest optimization guide](docusaurus/docs/Advanced%20Concepts/backtest-o
 <summary><strong>Position Modes: NETTING vs. HEDGE</strong></summary>
 <br>
 
-Portfolios use `PositionMode.NETTING` by default: each symbol has one net
-direction, so a long and short cannot coexist. Enable `PositionMode.HEDGE` to
+Portfolios use `PositionMode.NETTING` by default, so you cannot hold both
+long and short positions for the same symbol. Enable `PositionMode.HEDGE` to
 maintain independent long and short legs for the same symbol, each with its own
 entry, scaling, stop-loss, take-profit, cooldown, and P&L.
 
 ```python
-from investing_algorithm_framework import PositionMode
+from quantrig import PositionMode
 
 app.add_market(
   market="BITVAVO",
@@ -596,7 +847,7 @@ Both backtest engines support `OPEN_LONG`, `CLOSE_LONG`, `OPEN_SHORT`, and
 `flip_on_opposite_signal=True` can close the current direction and open the
 opposite direction on the same bar.
 
-Live HEDGE trading requires an `OrderExecutor` and `PortfolioProvider` that
+Live HEDGE trading requires an `OrderExecutor` and a `PortfolioProvider` that
 explicitly support it. The built-in CCXT adapters support NETTING only, so use
 custom HEDGE-capable adapters for live execution.
 
@@ -615,7 +866,7 @@ universe, rank candidates, normalize factors, and construct multi-factor or
 risk-neutral signals without manually looping over symbols.
 
 ```python
-from investing_algorithm_framework import AverageDollarVolume, Pipeline, Returns
+from quantrig import AverageDollarVolume, Pipeline, Returns
 
 
 class MomentumScreener(Pipeline):
@@ -700,12 +951,36 @@ and optimizers can be added without replacing the core workflow.
 
 ## Development & Contributing
 
+[![Build the next chapter of QuantRig. Explore the GitHub project boards and find a way to contribute.](static/community/quantrig-contribute.svg)](https://github.com/coding-kitties/investing-algorithm-framework/projects)
+
+### What we're working on
+
+Follow the GitHub project boards for tracked work and its latest status.
+Open a card for context, then join the discussion before starting a larger change.
+
+**[Planned features](https://github.com/orgs/coding-kitties/projects/3)** · **[Bug tracking](https://github.com/orgs/coding-kitties/projects/5)** · [Source repository](https://github.com/coding-kitties/investing-algorithm-framework)
+
+### Find your way in
+
+| Contribution | Start here |
+| --- | --- |
+| **Fix a bug** | Check the [Bugs board](https://github.com/orgs/coding-kitties/projects/5), or [report a reproducible issue](https://github.com/coding-kitties/investing-algorithm-framework/issues/new). |
+| **Build a feature** | Explore [planned features](https://github.com/orgs/coding-kitties/projects/3) and discuss the approach on the linked issue. |
+| **Improve the docs** | Follow the [contributing guide](https://coding-kitties.github.io/investing-algorithm-framework/Contributing%20Guide/contributing) to help with explanations, examples, and tutorials. |
+| **Share an idea** | [Open an issue](https://github.com/coding-kitties/investing-algorithm-framework/issues/new) with your use case, or [talk it through on the forum](https://finterion.com/community/forum). |
+
+### From idea to pull request
+
+Fork the repository, agree on the scope in an issue, and make a focused change
+with relevant tests and documentation. Link the issue in your pull request and
+use the contributing guide for the full setup and review workflow.
+
 Contributions are welcome. Open an issue, choose an existing one, or submit a
 pull request against the `dev` branch.
 
 ```bash
-git clone https://github.com/coding-kitties/investing-algorithm-framework.git
-cd investing-algorithm-framework
+git clone https://github.com/coding-kitties/investing-algorithm-framework.git quantrig
+cd quantrig
 poetry install
 python -m unittest discover -s tests
 ```
@@ -720,8 +995,6 @@ python -m unittest discover -s tests
 - [Quick start](https://coding-kitties.github.io/investing-algorithm-framework/Getting%20Started/installation)
 - [Tutorial notebooks](examples/tutorial/README.md)
 - [Strategy showcase](examples/algorithm_examples/strategies_showcase/README.md)
-- [Discord](https://discord.gg/dQsRmGZP)
-- [Reddit](https://www.reddit.com/r/InvestingBots/)
 
 ## Risk Disclaimer
 
@@ -734,18 +1007,3 @@ project and its contributors assume no responsibility for investment results.
 
 Thank you to everyone who has contributed code, documentation, testing, ideas,
 and feedback. See [AUTHORS.md](AUTHORS.md) for the contributor list.
-
-## Sponsors
-
-<p align="center">
-  <a href="https://www.finterion.com/" target="_blank">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="static/sponsors/finterion-dark.png">
-      <source media="(prefers-color-scheme: light)" srcset="static/sponsors/finterion-light.png">
-      <img src="static/sponsors/finterion-light.png" alt="Finterion" width="180">
-    </picture>
-  </a>
-</p>
-
-[Finterion](https://www.finterion.com/) is a marketplace for trading bots where
-strategy creators can publish and monetize their work.

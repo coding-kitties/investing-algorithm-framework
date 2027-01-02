@@ -2,8 +2,8 @@
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework import ScheduledDeposit, TimeUnit
-from investing_algorithm_framework.services.portfolios \
+from quantrig import ScheduledDeposit, TimeUnit
+from quantrig.services.portfolios \
     .broker_balance_tracker import BrokerBalanceTracker
 
 

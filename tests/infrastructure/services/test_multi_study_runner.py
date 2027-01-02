@@ -15,14 +15,14 @@ the resulting bundle and assert that:
   range merges the new run into the same study slot (preserving the
   pre-Phase-3c multi-window aggregation behaviour).
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import shutil
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestWindow,
@@ -33,8 +33,8 @@ from investing_algorithm_framework import (
     Universe,
     create_app,
 )
-from investing_algorithm_framework.domain.backtesting.backtest import Backtest
-from investing_algorithm_framework.domain import BUNDLE_EXT
+from quantrig.domain.backtesting.backtest import Backtest
+from quantrig.domain import BUNDLE_EXT
 
 from tests.infrastructure.services.test_backtest_service import (
     SimpleVectorStrategy,

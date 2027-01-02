@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework.services.metrics import get_ulcer_index
+from quantrig.services.metrics import get_ulcer_index
 
 
 class MockSnapshot:

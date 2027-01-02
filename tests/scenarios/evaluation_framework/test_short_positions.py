@@ -1,6 +1,6 @@
 """Hedged long/short lots and pending SHORT/COVER reservations."""
 
-from investing_algorithm_framework import PositionMode, SignalSide
+from quantrig import PositionMode, SignalSide
 from tests.resources.strategies_for_testing.confluence_strategy import (
     ConfluenceScoringStrategy,
 )

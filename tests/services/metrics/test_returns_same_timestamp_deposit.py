@@ -11,11 +11,11 @@ from unittest import TestCase
 
 import numpy as np
 
-from investing_algorithm_framework.domain import PortfolioSnapshot
-from investing_algorithm_framework.services.metrics import (
+from quantrig.domain import PortfolioSnapshot
+from quantrig.services.metrics import (
     get_annual_volatility, get_monthly_returns, get_yearly_returns,
 )
-from investing_algorithm_framework.services.metrics._returns_helper import (
+from quantrig.services.metrics._returns_helper import (
     daily_twr_returns, snapshots_to_dataframe,
 )
 

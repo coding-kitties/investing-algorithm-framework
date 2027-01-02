@@ -93,7 +93,7 @@ To display performance for a particular study/window, pass the index
 directly to the existing run-table utility:
 
 ```python
-from investing_algorithm_framework import show_backtest_runs
+from quantrig import show_backtest_runs
 
 show_backtest_runs(
     backtest_index=result,

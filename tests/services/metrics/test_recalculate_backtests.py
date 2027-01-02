@@ -2,7 +2,7 @@ import os
 import warnings
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     Backtest, recalculate_backtests,
 )
 
@@ -255,7 +255,7 @@ class TestRecalculateBacktests(TestCase):
             summary = bt.vector_summary
 
             # Regenerate summary independently from per-run metrics
-            from investing_algorithm_framework.domain.backtesting \
+            from quantrig.domain.backtesting \
                 .combine_backtests import generate_backtest_summary_metrics
             run_metrics = [
                 r.backtest_metrics for r in runs

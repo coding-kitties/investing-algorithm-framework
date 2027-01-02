@@ -2,7 +2,7 @@ import json
 import os
 import shutil
 
-from investing_algorithm_framework import MarketCredential, \
+from quantrig import MarketCredential, \
     PortfolioConfiguration
 from tests.resources import WebTestBase
 

@@ -2,9 +2,9 @@ import os
 
 from sqlalchemy import create_engine
 
-from investing_algorithm_framework import create_app, RESOURCE_DIRECTORY, \
+from quantrig import create_app, RESOURCE_DIRECTORY, \
     PortfolioConfiguration, MarketCredential, Algorithm
-from investing_algorithm_framework.infrastructure.database.sql_alchemy \
+from quantrig.infrastructure.database.sql_alchemy \
     import _apply_forward_only_migrations
 from tests.resources import TestBase
 

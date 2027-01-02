@@ -27,7 +27,7 @@ from typing import Any, Dict
 
 from dotenv import load_dotenv
 
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     BacktestDateRange,
     Context,

@@ -13,7 +13,7 @@ These tests verify the fixes applied to the vector backtest engine:
     7. (Removed — SL/TP does not belong in vectorized backtests.)
     8. Raw signals exposed on BacktestRun.signals.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -23,7 +23,7 @@ from unittest import TestCase
 import pandas as pd
 from pyindicators import ema, rsi, crossover, crossunder
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy,
     DataSource,
     TimeUnit,

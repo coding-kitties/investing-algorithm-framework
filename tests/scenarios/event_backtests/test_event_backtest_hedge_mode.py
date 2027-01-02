@@ -1,4 +1,4 @@
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import TestCase
@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestWindow,

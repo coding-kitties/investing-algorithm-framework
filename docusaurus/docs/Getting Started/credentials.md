@@ -24,7 +24,7 @@ any credentials at all:
 
 ```python
 from dotenv import load_dotenv
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 load_dotenv()
 
@@ -56,7 +56,7 @@ a config file, etc.), register a `MarketCredential` yourself with
 `app.add_market_credential(...)`:
 
 ```python
-from investing_algorithm_framework import MarketCredential
+from quantrig import MarketCredential
 
 app.add_market_credential(
     MarketCredential(
@@ -72,7 +72,7 @@ Credentials are looked up by market identifier, so this is independent of
 credential separately if you need to pass the credential explicitly:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     MarketCredential, PortfolioConfiguration,
 )
 
@@ -96,7 +96,7 @@ custom `DataProvider` needs authenticated access, attach one or more
 `MarketCredential` instances to it via the `market_credentials` property:
 
 ```python
-from investing_algorithm_framework import MarketCredential
+from quantrig import MarketCredential
 
 data_provider = MyDataProvider(market="bitvavo", data_type="OHLCV")
 data_provider.market_credentials = [

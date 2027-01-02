@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from unittest import TestCase
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConflictPolicy,
     CooldownRule,
     CooldownTracker,
@@ -19,7 +19,7 @@ from investing_algorithm_framework import (
     TimeUnit,
     TradingStrategy,
 )
-from investing_algorithm_framework.services.strategy_phases import (
+from quantrig.services.strategy_phases import (
     PhaseState,
     ResolveConflictsPhase,
 )

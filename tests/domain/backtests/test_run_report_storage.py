@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from investing_algorithm_framework import BacktestIndex, OperationalException
-from investing_algorithm_framework.domain.backtesting.run_report_storage \
+from quantrig import BacktestIndex, OperationalException
+from quantrig.domain.backtesting.run_report_storage \
     import iter_run_reports, save_run_reports
 
 
@@ -187,7 +187,7 @@ class TestRunReportStorage(TestCase):
             save_run_reports(self.directory, [invalid])
         self.assertEqual(list((self.directory / "run_reports").iterdir()), [])
         with patch(
-            "investing_algorithm_framework.domain.backtesting."
+            "quantrig.domain.backtesting."
             "run_report_storage.os.replace",
             side_effect=OSError("Cannot publish"),
         ):
@@ -203,7 +203,7 @@ class TestRunReportStorage(TestCase):
             fsync(descriptor)
 
         with patch(
-            "investing_algorithm_framework.domain.backtesting."
+            "quantrig.domain.backtesting."
             "run_report_storage.os.fsync",
             side_effect=sync_writable,
         ):
@@ -226,7 +226,7 @@ class TestRunReportStorage(TestCase):
             r"\\server\share\outside.jsonl.gz",
         ):
             with self.subTest(reference=reference), patch(
-                "investing_algorithm_framework.domain.backtesting."
+                "quantrig.domain.backtesting."
                 "run_report_storage.Path",
                 return_value=PureWindowsPath(reference),
             ), self.assertRaisesRegex(OperationalException, "relative"):

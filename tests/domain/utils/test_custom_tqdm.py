@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 
 progress_module = importlib.import_module(
-    "investing_algorithm_framework.domain.utils.custom_tqdm"
+    "quantrig.domain.utils.custom_tqdm"
 )
 
 
@@ -46,7 +46,7 @@ class TestProgressBackend(TestCase):
                 patch.object(progress_module, "is_jupyter_notebook", return_value=True), \
                 patch.object(progress_module.notebook_backend, "IProgress", None), \
                 patch.object(progress_module, "tqdm_notebook") as widget, \
-                self.assertLogs("investing_algorithm_framework", level="WARNING") as logs:
+                self.assertLogs("quantrig", level="WARNING") as logs:
             with progress_module.tqdm(
                 total=3, file=output, mininterval=0,
             ) as progress:
@@ -61,7 +61,7 @@ class TestProgressBackend(TestCase):
         with patch.dict("os.environ", {"IAF_PROGRESS_BACKEND": "auto"}), \
                 patch.object(progress_module, "is_jupyter_notebook", return_value=True), \
                 patch.object(progress_module.notebook_backend, "IProgress", None), \
-                self.assertNoLogs("investing_algorithm_framework", level="WARNING"):
+                self.assertNoLogs("quantrig", level="WARNING"):
             with progress_module.tqdm(
                 total=3, file=output, disable=True,
             ) as progress:

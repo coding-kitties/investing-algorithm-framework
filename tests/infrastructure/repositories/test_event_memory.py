@@ -8,23 +8,23 @@ import weakref
 
 from sqlalchemy import inspect
 
-from investing_algorithm_framework.domain import OperationalException, \
+from quantrig.domain import OperationalException, \
     OrderSide, OrderStatus, OrderType
-from investing_algorithm_framework.domain.portfolio_repository import \
+from quantrig.domain.portfolio_repository import \
     PortfolioRepository
-from investing_algorithm_framework.domain.position_repository import \
+from quantrig.domain.position_repository import \
     PositionRepository
-from investing_algorithm_framework.domain.trade_repository import TradeRepository
-from investing_algorithm_framework.infrastructure.models import \
+from quantrig.domain.trade_repository import TradeRepository
+from quantrig.infrastructure.models import \
     SQLOrder, SQLTrade, SQLTradeAllocation
-from investing_algorithm_framework.infrastructure.repositories.event_memory \
+from quantrig.infrastructure.repositories.event_memory \
     import event_memory_scope
-from investing_algorithm_framework.infrastructure.repositories.order.sqllite_order_repository import SQLOrderRepository
-from investing_algorithm_framework.infrastructure.repositories.portfolio \
+from quantrig.infrastructure.repositories.order.sqllite_order_repository import SQLOrderRepository
+from quantrig.infrastructure.repositories.portfolio \
     import SQLPortfolioRepository
-from investing_algorithm_framework.infrastructure.repositories.position \
+from quantrig.infrastructure.repositories.position \
     import SQLPositionRepository
-from investing_algorithm_framework.infrastructure.repositories.trade \
+from quantrig.infrastructure.repositories.trade \
     import SQLTradeRepository
 
 
@@ -149,11 +149,11 @@ class TestEventMemoryState(TestCase):
                     self.assertEqual(table.resident, {})
 
     def test_active_rules_and_pending_allocations_archive_on_settlement(self):
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .trade_allocation_repository import SQLTradeAllocationRepository
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .trade_stop_loss_repository import SQLTradeStopLossRepository
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .trade_take_profit_repository import SQLTradeTakeProfitRepository
 
         with event_memory_scope() as state:
@@ -207,14 +207,14 @@ class TestEventMemoryState(TestCase):
         self.assertTrue(table.records.closed)
 
     def test_created_after_filters_before_decode_in_both_archives(self):
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_snapshot_archive import EventAccountingArchive
 
         watermark = datetime(2026, 1, 2, tzinfo=timezone.utc)
         for backend in ('python', 'rust'):
             with self.subTest(backend=backend):
                 if backend == 'rust':
-                    from investing_algorithm_framework.domain.native_event \
+                    from quantrig.domain.native_event \
                         import load_native_event_accounting
                     try:
                         load_native_event_accounting()
@@ -274,7 +274,7 @@ class TestEventMemoryState(TestCase):
             self.assertFalse(inspect(saved).attrs.price.history.has_changes())
 
     def test_native_index_filters_streams_and_observes_updates(self):
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             load_native_event_accounting
 
         try:
@@ -382,7 +382,7 @@ class TestEventMemoryState(TestCase):
             self.assertEqual(restored.short_cost, 45.0)
 
     def test_order_archive_filters_before_decode_and_streams_portfolio(self):
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_snapshot_archive import EventAccountingArchive
 
         orders = SQLOrderRepository()
@@ -515,7 +515,7 @@ class TestEventMemoryState(TestCase):
             self.assertEqual(orders.count(), 2)
 
     def test_allocation_archive_releases_rows_and_preserves_late_updates(self):
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .trade_allocation_repository import SQLTradeAllocationRepository
 
         orders = SQLOrderRepository()
@@ -563,15 +563,15 @@ class TestEventMemoryState(TestCase):
         self.assertTrue(table.index.closed)
 
     def test_snapshot_archive_releases_rows_and_preserves_updates(self):
-        from investing_algorithm_framework.infrastructure.models import \
+        from quantrig.infrastructure.models import \
             SQLPortfolioSnapshot, SQLPositionSnapshot
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .portfolio_snapshot_repository import (
                 SQLPortfolioSnapshotRepository,
             )
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .position_snapshot_repository import SQLPositionSnapshotRepository
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .event_snapshot_archive import EventSnapshotArchive
 
         snapshots = SQLPortfolioSnapshotRepository()
@@ -638,7 +638,7 @@ class TestEventMemoryState(TestCase):
         self.assertTrue(table.index.closed)
 
     def test_snapshot_archive_scope_closes_after_failure(self):
-        from investing_algorithm_framework.infrastructure.models import \
+        from quantrig.infrastructure.models import \
             SQLPortfolioSnapshot
 
         with self.assertRaisesRegex(RuntimeError, 'abort'):
@@ -649,9 +649,9 @@ class TestEventMemoryState(TestCase):
         self.assertTrue(table.index.closed)
 
     def test_snapshot_archive_queries_do_not_retain_scanned_rows(self):
-        from investing_algorithm_framework.infrastructure.models import \
+        from quantrig.infrastructure.models import \
             SQLPortfolioSnapshot
-        from investing_algorithm_framework.infrastructure.repositories \
+        from quantrig.infrastructure.repositories \
             .portfolio_snapshot_repository import (
                 SQLPortfolioSnapshotRepository,
             )
@@ -774,7 +774,7 @@ class TestEventMemoryState(TestCase):
     def test_shared_detached_state_and_scope_cleanup(self):
         first = SQLPositionRepository()
         second = SQLPositionRepository()
-        target = 'investing_algorithm_framework.infrastructure.repositories.' \
+        target = 'quantrig.infrastructure.repositories.' \
             'repository.Session'
         with patch(target, side_effect=AssertionError('SQL was used')):
             with event_memory_scope():

@@ -1,6 +1,6 @@
 import os
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential
 from tests.resources import TestBase
 

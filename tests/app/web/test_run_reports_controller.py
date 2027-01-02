@@ -1,7 +1,7 @@
 import json
 from unittest.mock import patch
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential
 from tests.resources import WebTestBase
 from tests.resources.strategies_for_testing import StrategyOne
@@ -43,7 +43,7 @@ class TestRunReportsController(WebTestBase):
             invoke.assert_not_called()
 
     def test_api_exposes_canonical_and_legacy_trace_fields(self):
-        from investing_algorithm_framework import DecisionTrace
+        from quantrig import DecisionTrace
 
         self.iaf_app.add_strategy(StrategyOne)
         self.iaf_app.run(number_of_iterations=1)

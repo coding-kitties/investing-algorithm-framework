@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from investing_algorithm_framework import Position
+from quantrig import Position
 
 
 class TestPosition(TestCase):

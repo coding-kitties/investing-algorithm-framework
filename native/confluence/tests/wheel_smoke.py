@@ -4,14 +4,14 @@ from pathlib import Path
 import unittest
 
 import iaf_confluence_native as native
-import investing_algorithm_framework as framework
+import quantrig as framework
 
 
 class TestInstalledWheels(unittest.TestCase):
     def test_imports_come_from_installed_distributions(self):
         for name, module in (
             ('iaf-confluence-native', native),
-            ('investing-algorithm-framework', framework),
+            ('quantrig', framework),
         ):
             installed = distribution(name)
             files = {
@@ -51,7 +51,7 @@ class TestInstalledWheels(unittest.TestCase):
             index.close()
 
     def test_native_event_adapter(self):
-        from investing_algorithm_framework.domain.native_event import \
+        from quantrig.domain.native_event import \
             native_event_scope, native_event_engine
 
         with native_event_scope('rust'):

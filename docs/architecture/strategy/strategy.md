@@ -21,7 +21,7 @@ symbols. Existing `symbol="BTC"` declarations and positional arguments remain
 supported.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     PositionSize, ScalingRule, StopLossRule, TakeProfitRule,
 )
 
@@ -134,7 +134,7 @@ remain supported. Built-in declarations round-trip plural identifiers through
 `to_dict()` / `from_dict()`; callable declarations remain Python-only.
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, DataSource, IndicatorConfig, IndicatorRule,
     ConfluenceScoreConfig,
 )
@@ -652,7 +652,7 @@ generate_signal[_series]
 ```
 
 The canonical ordering lives in
-[`services/strategy_phases/default.py`](../../investing_algorithm_framework/services/strategy_phases/default.py)
+[`services/strategy_phases/default.py`](../../quantrig/services/strategy_phases/default.py)
 as `DEFAULT_PHASES`. `TradingStrategy.__init__` calls
 `build_default_phases()` when the user hasn't supplied a custom
 `phases = [...]` override.
@@ -671,7 +671,7 @@ class StrategyPhase:
 
 `PhaseState` is the mutable per-iteration scratchpad threaded
 through the pipeline. The relevant fields (see
-[`phase_state.py`](../../investing_algorithm_framework/services/strategy_phases/phase_state.py)):
+[`phase_state.py`](../../quantrig/services/strategy_phases/phase_state.py)):
 
 | Field | Populated by | Consumed by |
 |---|---|---|
@@ -875,15 +875,15 @@ at which the rules are enforced, not the rules themselves.
 
 | Concern | File |
 |---|---|
-| `TradingStrategy` base class | `investing_algorithm_framework/app/strategy.py` |
-| `Signal`, `SignalSeries`, `SignalSide` | `investing_algorithm_framework/domain/models/signal*.py` |
-| `signals_from_column`, `signal_series_from_column` | `investing_algorithm_framework/domain/models/signal_helpers.py` |
-| Phase pipeline base + state | `investing_algorithm_framework/services/strategy_phases/base.py`, `phase_state.py` |
-| Default phase ordering | `investing_algorithm_framework/services/strategy_phases/default.py` |
+| `TradingStrategy` base class | `quantrig/app/strategy.py` |
+| `Signal`, `SignalSeries`, `SignalSide` | `quantrig/domain/models/signal*.py` |
+| `signals_from_column`, `signal_series_from_column` | `quantrig/domain/models/signal_helpers.py` |
+| Phase pipeline base + state | `quantrig/services/strategy_phases/base.py`, `phase_state.py` |
+| Default phase ordering | `quantrig/services/strategy_phases/default.py` |
 | Individual phases | `services/strategy_phases/{evaluate_pipelines,collect_signals,resolve_conflicts,size_positions,apply_risk_budget,emit_orders,attach_risk_rules,record_cooldown}.py` |
-| `ConflictPolicy`, `CooldownTracker` | `investing_algorithm_framework/domain/models/{conflict_policy,risk_rules/cooldown_rule}.py` |
-| `Executor` interface + `LimitOrderExecutor` | `investing_algorithm_framework/services/executors/` |
-| Vector validator | `investing_algorithm_framework/infrastructure/services/backtesting/backtest_service.py` |
-| Vector simulation loop | `investing_algorithm_framework/infrastructure/services/backtesting/vector_backtest_service.py` |
-| Event loop entry point | `investing_algorithm_framework/app/eventloop.py` |
+| `ConflictPolicy`, `CooldownTracker` | `quantrig/domain/models/{conflict_policy,risk_rules/cooldown_rule}.py` |
+| `Executor` interface + `LimitOrderExecutor` | `quantrig/services/executors/` |
+| Vector validator | `quantrig/infrastructure/services/backtesting/backtest_service.py` |
+| Vector simulation loop | `quantrig/infrastructure/services/backtesting/vector_backtest_service.py` |
+| Event loop entry point | `quantrig/app/eventloop.py` |
 | Pipeline customisation guide | `docs/architecture/strategy/pipeline-api.md` |

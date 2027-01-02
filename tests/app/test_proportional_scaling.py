@@ -12,11 +12,11 @@ from unittest import TestCase
 from unittest.mock import Mock, MagicMock, patch
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, PositionSize, TimeUnit, DataSource, DataType,
     Schedule, SignalSide, signals_from_column,
 )
-from investing_algorithm_framework.domain import OrderSide, INDEX_DATETIME
+from quantrig.domain import OrderSide, INDEX_DATETIME
 
 
 class MultiSymbolStrategy(TradingStrategy):

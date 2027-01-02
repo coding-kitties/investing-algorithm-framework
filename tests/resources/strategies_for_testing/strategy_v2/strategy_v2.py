@@ -1,5 +1,5 @@
 from pyindicators import ema, is_crossover, is_above, is_below, is_crossunder
-from investing_algorithm_framework import TradingStrategy, TimeUnit, Schedule, Context, \
+from quantrig import TradingStrategy, TimeUnit, Schedule, Context, \
     OrderSide, DataSource
 
 
@@ -11,7 +11,7 @@ class CrossOverStrategyV2(TradingStrategy):
     to detect golden and death crosses. It also uses a 200-period EMA to
     determine the overall trend direction. The strategy trades BTC/EUR
     on a 2-hour timeframe. The strategy is designed to be used with the
-    Investing Algorithm Framework and uses the PyIndicators library
+    QuantRig and uses the PyIndicators library
     to calculate the EMAs and crossover signals.
 
     The strategy uses a trailing stop loss and take profit to manage

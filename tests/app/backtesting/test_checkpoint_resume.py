@@ -8,15 +8,15 @@ from uuid import uuid4
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, BacktestEngine, BacktestIndex,
     BacktestRunConfiguration, BacktestWindow, CSVOHLCVDataProvider,
     RESOURCE_DIRECTORY,
     Study, Universe, create_app,
 )
-from investing_algorithm_framework.infrastructure import BacktestService
-from investing_algorithm_framework.app.eventloop import EventLoopService
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure import BacktestService
+from quantrig.app.eventloop import EventLoopService
+from quantrig.infrastructure.services.backtesting \
     import backtest_service as service_module
 from tests.scenarios.vector_vs_event_backtests.test_event_vs_vector_backtest \
     import CSV_FILENAME, LongCycleStrategy
@@ -27,7 +27,7 @@ class TestVectorCheckpointResume(TestCase):
     engine_name = "vector"
 
     def setUp(self):
-        from investing_algorithm_framework.infrastructure.database \
+        from quantrig.infrastructure.database \
             .sql_alchemy import teardown_sqlalchemy
 
         temporary = TemporaryDirectory()

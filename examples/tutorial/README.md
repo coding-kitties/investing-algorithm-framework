@@ -1,6 +1,6 @@
-# Investing Algorithm Framework Tutorial
+# QuantRig Tutorial
 
-This tutorial demonstrates main capabilities of the **Investing Algorithm Framework**
+This tutorial demonstrates main capabilities of the **QuantRig**
 through a series of Jupyter notebooks. Each notebook focuses on a specific aspect of
 the framework, from data handling to advanced backtesting and analysis.
 
@@ -21,7 +21,7 @@ the framework, from data handling to advanced backtesting and analysis.
 
 ## 🎯 Overview
 
-The Investing Algorithm Framework is a comprehensive Python library for building,
+The QuantRig is a comprehensive Python library for building,
 testing, and deploying algorithmic trading strategies. This tutorial showcases:
 
 - **Data Management** - Download, validate, and fill missing market data
@@ -69,7 +69,7 @@ tutorial/
 
 ```bash
 # Install the framework
-pip install investing-algorithm-framework
+pip install quantrig
 
 # Install additional dependencies
 pip install plotly pyindicators
@@ -103,7 +103,7 @@ Learn how to download and manage market data:
 - **`DownloadResult`** - Access both data and file path
 
 ```python
-from investing_algorithm_framework import download_v2
+from quantrig import download_v2
 
 result = download_v2(
     symbol="BTC/EUR",
@@ -143,9 +143,9 @@ Define a grid of strategy variants and screen all of them with the fast vectoriz
 - **`promote_backtests()`** - Copy just the top-N winners into a dedicated `top_selection/` folder for the next notebooks
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 from datetime import datetime, timezone
-from investing_algorithm_framework import (
+from quantrig import (
     generate_rolling_backtest_windows, Study, Universe, BacktestEngine,
     WindowPart, StudySampleType,
 )
@@ -188,8 +188,8 @@ Before spending the (slower) out-of-sample vector budget on the whole `top_selec
 - `app.run_backtest(..., backtest_storage_directory=<same dir>)` merges the new engine's results into the **same** `<algorithm_id>.obtf` bundle automatically
 
 ```python
-from investing_algorithm_framework import BacktestRunConfiguration
-from investing_algorithm_framework import BacktestEngine, get_backtest, get_backtests
+from quantrig import BacktestRunConfiguration
+from quantrig import BacktestEngine, get_backtest, get_backtests
 
 top_10_backtests = get_backtests(str(top_selection_path), top_10_ids)
 
@@ -249,7 +249,7 @@ Generate final reports and analysis:
 - Compare top strategies
 
 ```python
-from investing_algorithm_framework import create_markdown_table
+from quantrig import create_markdown_table
 
 # Create summary table
 table = create_markdown_table(

@@ -1,8 +1,8 @@
 from decimal import Decimal
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, OrderStatus, TradeStatus
-from investing_algorithm_framework.domain import OperationalException
+from quantrig.domain import OperationalException
 from tests.resources import TestBase
 
 

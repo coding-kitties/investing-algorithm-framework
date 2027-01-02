@@ -11,12 +11,12 @@ from unittest import TestCase
 import pandas as pd
 from click.testing import CliRunner
 
-from investing_algorithm_framework.cli.cli import migrate_store_cmd
-from investing_algorithm_framework.cli.migrate_store_command import (
+from quantrig.cli.cli import migrate_store_cmd
+from quantrig.cli.migrate_store_command import (
     migrate_store,
 )
-from investing_algorithm_framework.domain import Backtest
-from investing_algorithm_framework.services.backtest_store import (
+from quantrig.domain import Backtest
+from quantrig.services.backtest_store import (
     LocalDirStore,
     LocalTieredStore,
 )

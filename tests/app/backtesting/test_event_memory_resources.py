@@ -6,8 +6,8 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 import weakref
 
-from investing_algorithm_framework.app.eventloop import EventLoopService
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.app.eventloop import EventLoopService
+from quantrig.infrastructure.services.backtesting \
     .vector_resources import BacktestResourceError, MemoryGuard
 
 
@@ -53,7 +53,7 @@ class TestEventMemoryResources(TestCase):
 
     def assert_rendered_progress(self, notebook):
         progress_module = import_module(
-            "investing_algorithm_framework.domain.utils.custom_tqdm"
+            "quantrig.domain.utils.custom_tqdm"
         )
         notebook_module = import_module("tqdm.notebook")
         if notebook and notebook_module.IProgress is None:
@@ -141,7 +141,7 @@ class TestEventMemoryResources(TestCase):
     def test_periodic_guard_polls_at_most_four_times_per_second(self):
         guard = MemoryGuard(memory_budget_mb=1024)
         with patch(
-            "investing_algorithm_framework.infrastructure.services."
+            "quantrig.infrastructure.services."
             "backtesting.vector_resources.monotonic",
             side_effect=[1, 1.1, 1.24, 1.25],
         ), patch.object(guard, "require") as require:

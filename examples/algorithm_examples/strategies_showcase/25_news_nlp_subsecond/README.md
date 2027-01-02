@@ -44,7 +44,7 @@ from 🟡 to 🟢.
 ## Sketch of the future strategy
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, EventTrigger, IntervalTrigger,
     PolledNewsDataProvider, TimeUnit,
 )

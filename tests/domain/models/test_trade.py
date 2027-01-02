@@ -4,8 +4,8 @@ from unittest import TestCase
 
 
 
-from investing_algorithm_framework import Order
-from investing_algorithm_framework.domain import Trade
+from quantrig import Order
+from quantrig.domain import Trade
 
 
 class Test(TestCase):

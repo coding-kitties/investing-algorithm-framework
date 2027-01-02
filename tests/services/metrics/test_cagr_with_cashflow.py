@@ -8,7 +8,7 @@ provided the snapshots correctly populate ``cash_flow``.
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework.services.metrics import (
+from quantrig.services.metrics import (
     get_cagr,
     get_daily_returns_std,
     get_sharpe_ratio,

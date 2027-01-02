@@ -6,11 +6,11 @@ case-insensitive market normalization, error-mode storage, and
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework import ScheduledDeposit, TimeUnit
-from investing_algorithm_framework.domain.exceptions import (
+from quantrig import ScheduledDeposit, TimeUnit
+from quantrig.domain.exceptions import (
     OperationalException,
 )
-from investing_algorithm_framework.services.portfolios \
+from quantrig.services.portfolios \
     .broker_balance_tracker import BrokerBalanceTracker
 
 

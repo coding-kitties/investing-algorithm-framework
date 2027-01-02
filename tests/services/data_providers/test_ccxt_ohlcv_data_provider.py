@@ -2,11 +2,11 @@
 # from datetime import datetime, timedelta, timezone
 # from unittest import TestCase
 #
-# from investing_algorithm_framework.domain import DATETIME_FORMAT, DataSource, \
+# from quantrig.domain import DATETIME_FORMAT, DataSource, \
 #     TimeFrame, BacktestDateRange
-# from investing_algorithm_framework.infrastructure import \
+# from quantrig.infrastructure import \
 #     CCXTOHLCVDataProvider
-# from investing_algorithm_framework.services import ConfigurationService
+# from quantrig.services import ConfigurationService
 #
 #
 # class TestCCXTOHLCVDataProvider(TestCase):

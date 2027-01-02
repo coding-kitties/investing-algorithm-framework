@@ -5,7 +5,7 @@ This test dynamically extracts the Python code from README.md and executes it
 to verify that the documented examples actually work. This ensures the README
 stays in sync with the actual codebase.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import re
 import unittest
@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestWindow,

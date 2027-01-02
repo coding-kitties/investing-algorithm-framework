@@ -6,7 +6,7 @@ import pandas as pd
 import polars as pl
 from polars import DataFrame
 from pandas import Timestamp
-from investing_algorithm_framework import convert_polars_to_pandas
+from quantrig import convert_polars_to_pandas
 
 
 class TestConvertPandasToPolars(TestCase):

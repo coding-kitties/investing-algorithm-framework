@@ -1,6 +1,6 @@
 """
 Python benchmark — runs a parameter sweep through the
-investing-algorithm-framework's vectorized backtest engine
+quantrig's vectorized backtest engine
 (`app.run_backtests(..., study=Study(engines=[BacktestEngine.VECTOR]))`).
 
 This represents the *current* end-user code path: framework data
@@ -15,7 +15,7 @@ Usage::
 """
 from __future__ import annotations
 
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import argparse
 import json
 import time
@@ -26,7 +26,7 @@ from typing import Any, Dict
 import numpy as np
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestWindow,
@@ -44,7 +44,7 @@ from investing_algorithm_framework import (
     Universe,
     create_app,
 )
-from investing_algorithm_framework.infrastructure import (
+from quantrig.infrastructure import (
     CSVOHLCVDataProvider,
 )
 

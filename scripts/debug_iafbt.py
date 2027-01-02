@@ -173,7 +173,7 @@ def _study_breakdown(doc: dict):
 def _open_via_framework(path: Path):
     try:
         sys.path.insert(0, str(path.parents[1]))  # repo root
-        from investing_algorithm_framework.domain.backtesting.bundle import open_bundle
+        from quantrig.domain.backtesting.bundle import open_bundle
         return open_bundle(path)
     except Exception as e:
         return f"(framework decode failed: {e})"

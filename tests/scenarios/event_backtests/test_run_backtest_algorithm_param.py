@@ -7,13 +7,13 @@ Verifies that ``app.run_backtest(algorithm=...)`` produces a valid
 
 Uses a short (30-day) date range so this test runs well under 30s on CI.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import time
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     create_app,
     BacktestDateRange,
     Algorithm,

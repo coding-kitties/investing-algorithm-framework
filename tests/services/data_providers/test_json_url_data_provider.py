@@ -7,22 +7,22 @@ from unittest.mock import patch, MagicMock
 
 import polars as pl
 
-from investing_algorithm_framework import (
+from quantrig import (
     DataSource, HTTPDataProvider, JSONURLDataProvider,
 )
-from investing_algorithm_framework.domain import BacktestDateRange
-from investing_algorithm_framework.domain.exceptions import (
+from quantrig.domain import BacktestDateRange
+from quantrig.domain.exceptions import (
     DataProviderValidationError,
 )
-from investing_algorithm_framework.infrastructure.data_providers import (
+from quantrig.infrastructure.data_providers import (
     base_url,
 )
-from investing_algorithm_framework.services.data_providers \
+from quantrig.services.data_providers \
     .data_provider_service import DataProviderIndex, DataProviderService
 
 
 MOCK_TARGET = (
-    "investing_algorithm_framework.infrastructure.data_providers"
+    "quantrig.infrastructure.data_providers"
     ".base_url.urllib.request.urlopen"
 )
 
@@ -160,7 +160,7 @@ class TestJSONURLDataProvider(unittest.TestCase):
         self.assertEqual(request.headers["X-api-key"], "test-key")
         self.assertEqual(
             request.headers["User-agent"],
-            "investing-algorithm-framework"
+            "quantrig"
         )
 
     def test_cache_path_includes_headers(self):
@@ -390,7 +390,7 @@ class TestHTTPTemporalData(unittest.TestCase):
         self.assertEqual(frame["value"].to_list(), [58])
 
     def test_csv_and_typed_parquet_share_temporal_slicing(self):
-        from investing_algorithm_framework import (
+        from quantrig import (
             CSVURLDataProvider, ParquetURLDataProvider,
         )
         from io import BytesIO
@@ -595,7 +595,7 @@ class TestHTTPTemporalData(unittest.TestCase):
             self.assertEqual(self.urlopen.call_count, 1)
 
     def test_all_url_factories_copy_temporal_settings(self):
-        from investing_algorithm_framework import (
+        from quantrig import (
             CSVURLDataProvider, ParquetURLDataProvider,
         )
         for factory, provider_type in (

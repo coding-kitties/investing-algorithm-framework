@@ -4,11 +4,11 @@ from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 from typing import Dict, Any
 
-from investing_algorithm_framework import create_app, RESOURCE_DIRECTORY, \
+from quantrig import create_app, RESOURCE_DIRECTORY, \
     TradingStrategy, PortfolioConfiguration, TimeUnit, Algorithm, \
     BacktestDateRange, Schedule, Study, Universe, BacktestWindow, \
     BacktestEngine
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
 
 

@@ -15,9 +15,9 @@ Merged from:
 from decimal import Decimal
 from unittest.mock import patch
 
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     OrderStatus, MarketCredential, Order
-from investing_algorithm_framework.services import PortfolioService
+from quantrig.services import PortfolioService
 from tests.resources import BitvavoTestBase, BinanceTestBase, TestBase
 from tests.resources.strategies_for_testing import StrategyOne
 
@@ -52,7 +52,7 @@ class TestCreateLimitBuyOrder(BitvavoTestBase):
         self.assertEqual(OrderStatus.OPEN.value, order.status)
 
     @patch(
-        "investing_algorithm_framework.services.data_providers"
+        "quantrig.services.data_providers"
         ".DataProviderService.get_ticker_data"
     )
     def test_create_limit_buy_order_with_percentage_of_portfolio(
@@ -86,7 +86,7 @@ class TestCreateLimitBuyOrder(BitvavoTestBase):
 class TestCreateLimitSellOrder(BitvavoTestBase):
 
     @patch(
-        "investing_algorithm_framework.services.data_providers"
+        "quantrig.services.data_providers"
         ".DataProviderService.get_ticker_data"
     )
     def test_create_limit_sell_order(self, mock_get_ticker):
@@ -126,7 +126,7 @@ class TestCreateLimitSellOrder(BitvavoTestBase):
         self.assertEqual(20, order.get_amount())
 
     @patch(
-        "investing_algorithm_framework.services.data_providers"
+        "quantrig.services.data_providers"
         ".DataProviderService.get_ticker_data"
     )
     def test_create_limit_sell_order_with_percentage_position(

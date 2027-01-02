@@ -7,7 +7,7 @@ sidebar_position: 4
 `TakeProfitRule` exits a position when the price rises a configured percentage from a reference point — the **entry price** (fixed) or a **rolling peak that is only set after the first profit threshold is hit** (trailing).
 
 ```python
-from investing_algorithm_framework import TakeProfitRule
+from quantrig import TakeProfitRule
 ```
 
 ## Signature

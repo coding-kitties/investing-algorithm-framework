@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional
 from unittest import TestCase
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConflictPolicy,
     ConflictResolution,
     CooldownRule,
@@ -23,13 +23,13 @@ from investing_algorithm_framework import (
     Signal,
     SignalSide,
 )
-from investing_algorithm_framework.domain.exceptions import (
+from quantrig.domain.exceptions import (
     OperationalException,
 )
-from investing_algorithm_framework.domain.models.risk_rules import (
+from quantrig.domain.models.risk_rules import (
     CooldownTracker,
 )
-from investing_algorithm_framework.services.strategy_phases import (
+from quantrig.services.strategy_phases import (
     ApplyRiskBudgetPhase,
     AttachRiskRulesPhase,
     CollectSignalsPhase,
@@ -295,10 +295,10 @@ class TestCollectSignalsPhase(TestCase):
             CollectSignalsPhase().run(state)
 
     def test_merges_pipeline_to_signals_with_strategy_signals(self):
-        from investing_algorithm_framework.domain.pipeline.pipeline import (
+        from quantrig.domain.pipeline.pipeline import (
             Pipeline,
         )
-        from investing_algorithm_framework.domain.pipeline.factors.builtin \
+        from quantrig.domain.pipeline.factors.builtin \
             import SMA
 
         class _SignalingPipe(Pipeline):
@@ -324,10 +324,10 @@ class TestCollectSignalsPhase(TestCase):
         self.assertEqual(state.raw_signals[1].symbol, "ETH")
 
     def test_pipeline_with_missing_frame_is_skipped(self):
-        from investing_algorithm_framework.domain.pipeline.pipeline import (
+        from quantrig.domain.pipeline.pipeline import (
             Pipeline,
         )
-        from investing_algorithm_framework.domain.pipeline.factors.builtin \
+        from quantrig.domain.pipeline.factors.builtin \
             import SMA
 
         class _PipeNoFrame(Pipeline):
@@ -350,7 +350,7 @@ class TestCollectSignalsPhase(TestCase):
 # --------------------------------------------------------------------- #
 class TestResolveConflictsPhase(TestCase):
     def test_cooldown_rejection_reports_configured_and_remaining_bars(self):
-        from investing_algorithm_framework.app.eventloop import _build_signal_report
+        from quantrig.app.eventloop import _build_signal_report
 
         for scaling in (False, True):
             with self.subTest(scaling=scaling):
@@ -876,7 +876,7 @@ class TestAttachRiskRulesPhase(TestCase):
 class TestRecordCooldownPhase(TestCase):
 
     def test_system_exit_watermark_filters_without_changing_scope(self):
-        from investing_algorithm_framework.domain import CooldownRule
+        from quantrig.domain import CooldownRule
 
         watermark = datetime(2026, 1, 1, tzinfo=timezone.utc)
         strategy = _StubStrategy(symbols=['BTC'])
@@ -960,7 +960,7 @@ class TestRecordCooldownPhase(TestCase):
         # Tracker keyed by (None, ANY) and (symbol, BUY) and so on.
         # Use the public API: a CooldownRule with bars>0 on the same
         # side should report blocked on the very next bar_index.
-        from investing_algorithm_framework.domain.models.risk_rules import (
+        from quantrig.domain.models.risk_rules import (
             CooldownRule, CooldownTrigger,
         )
         rule = CooldownRule(
@@ -975,8 +975,8 @@ class TestRecordCooldownPhase(TestCase):
         self.assertTrue(blocked)
 
     def test_record_emission_keys_state_per_side_in_hedge_mode(self):
-        from investing_algorithm_framework import PositionMode
-        from investing_algorithm_framework.services.strategy_phases \
+        from quantrig import PositionMode
+        from quantrig.services.strategy_phases \
             .record_cooldown import record_emission
 
         strategy = _StubStrategy(

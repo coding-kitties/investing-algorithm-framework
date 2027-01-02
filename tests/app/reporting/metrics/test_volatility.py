@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from datetime import datetime, timedelta
 import numpy as np
 
-from investing_algorithm_framework import get_annual_volatility
+from quantrig import get_annual_volatility
 
 # Mock snapshot class
 class Snapshot:

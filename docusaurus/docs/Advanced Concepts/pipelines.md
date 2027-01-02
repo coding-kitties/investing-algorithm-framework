@@ -24,7 +24,7 @@ If you have ever written a strategy that:
 ## What you get
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     AverageDollarVolume,
     Pipeline,
     Returns,
@@ -144,7 +144,7 @@ class SectorNeutralMomentum(Pipeline):
 `Neutralize`:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     Returns, RollingBeta, CrossSectionalMean, Neutralize,
 )
 

@@ -2,10 +2,10 @@ import os
 import shutil
 from unittest import TestCase
 
-from investing_algorithm_framework import create_app, TradingStrategy, \
+from quantrig import create_app, TradingStrategy, \
     TimeUnit, RESOURCE_DIRECTORY, PortfolioConfiguration, Algorithm, \
     MarketCredential, Schedule
-from investing_algorithm_framework.infrastructure.database import \
+from quantrig.infrastructure.database import \
     teardown_sqlalchemy
 from tests.resources import OrderExecutorTest, PortfolioProviderTest
 

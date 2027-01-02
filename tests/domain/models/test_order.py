@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import Order
+from quantrig.domain import Order
 
 
 class Test(TestCase):

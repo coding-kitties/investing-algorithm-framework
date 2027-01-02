@@ -8,13 +8,13 @@
 """
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import (
+from quantrig import (
     MarketCredential,
     PortfolioConfiguration,
     PortfolioOutOfSyncError,
     SyncResult,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     ENVIRONMENT,
     Environment,
     OrderSide,

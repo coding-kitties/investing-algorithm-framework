@@ -4,7 +4,7 @@
 **Author:** Marc van Duyn
 
 This directory documents the in-memory data model, on-disk bundle format,
-and surrounding workflows for the `investing-algorithm-framework` backtest
+and surrounding workflows for the `quantrig` backtest
 system.
 
 ---

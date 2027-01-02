@@ -5,24 +5,24 @@ from types import SimpleNamespace
 from unittest import TestCase, skipUnless
 from unittest.mock import Mock, patch
 
-from investing_algorithm_framework import (
+from quantrig import (
     MarketCredential, PortfolioConfiguration,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     OperationalException, PositionMode, TradeStatus,
 )
-from investing_algorithm_framework.domain.native_event import native_event_scope
-from investing_algorithm_framework.services.order_service.order_service import (
+from quantrig.domain.native_event import native_event_scope
+from quantrig.services.order_service.order_service import (
     OrderService,
 )
-from investing_algorithm_framework.services.trade_service.trade_service import (
+from quantrig.services.trade_service.trade_service import (
     TradeService,
 )
 from tests.resources import TestBase
 
 
 MODULE = (
-    "investing_algorithm_framework.services.trade_service.trade_service"
+    "quantrig.services.trade_service.trade_service"
 )
 
 

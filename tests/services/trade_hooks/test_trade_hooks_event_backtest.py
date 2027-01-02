@@ -20,7 +20,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from investing_algorithm_framework import TradingStrategy, DataSource, \
+from quantrig import TradingStrategy, DataSource, \
     TimeUnit, DataType, create_app, BacktestDateRange, PositionSize, \
     RESOURCE_DIRECTORY, CSVOHLCVDataProvider, Schedule, SignalSide, \
     signals_from_column, StopLossRule, TakeProfitRule, Study, Universe, \
@@ -185,7 +185,7 @@ class TestMemoryRiskHookParity(TestCase):
 
     def test_results_and_callback_observations_match_sql(self):
         from contextlib import ExitStack
-        from investing_algorithm_framework.infrastructure.database \
+        from quantrig.infrastructure.database \
             .sql_alchemy import teardown_sqlalchemy
 
         for strategy_type, start, end, expected_hook in (
@@ -245,7 +245,7 @@ class TestRustRiskHookParity(TestMemoryRiskHookParity):
 
     def setUp(self):
         try:
-            from investing_algorithm_framework.domain.native_event import \
+            from quantrig.domain.native_event import \
                 load_native_event_accounting
             load_native_event_accounting()
         except ImportError:

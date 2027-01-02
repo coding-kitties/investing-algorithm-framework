@@ -9,7 +9,7 @@ Learn how to deploy your trading algorithm to AWS Lambda using the built-in `iaf
 ## Prerequisites
 
 - AWS credentials configured (via `aws configure` or environment variables)
-- Python 3.10+ and `boto3` installed (`pip install investing-algorithm-framework[aws]`)
+- Python 3.10+ and `boto3` installed (`pip install quantrig[aws]`)
 - Docker installed (for building the deployment package)
 
 ## Scaffolding a Project

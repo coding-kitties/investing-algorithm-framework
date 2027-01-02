@@ -30,8 +30,8 @@ from unittest import TestCase
 
 import pandas as pd
 
-from investing_algorithm_framework import DataSource, PandasOHLCVDataProvider
-from investing_algorithm_framework.services.data_providers \
+from quantrig import DataSource, PandasOHLCVDataProvider
+from quantrig.services.data_providers \
     .data_provider_service import DataProviderService
 
 

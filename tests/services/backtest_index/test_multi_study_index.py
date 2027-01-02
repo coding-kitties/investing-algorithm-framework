@@ -17,21 +17,21 @@ import shutil
 import tempfile
 from datetime import datetime, timezone
 from unittest import TestCase
-from investing_algorithm_framework.domain import BacktestWindow, BacktestDateRange
+from quantrig.domain import BacktestWindow, BacktestDateRange
 
-from investing_algorithm_framework.cli.index_command import (
+from quantrig.cli.index_command import (
     list_index, rank_index,
 )
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestRun,
     BacktestSummaryMetrics,
 )
-from investing_algorithm_framework.domain.backtesting.study import (
+from quantrig.domain.backtesting.study import (
     EngineSlot,
     Study,
 )
-from investing_algorithm_framework.services.backtest_index import (
+from quantrig.services.backtest_index import (
     SqliteBacktestIndex,
 )
 

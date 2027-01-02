@@ -14,19 +14,19 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     Backtest,
     BacktestIndexRow,
     BacktestSummaryMetrics,
     BUNDLE_EXT,
 )
-from investing_algorithm_framework.domain.backtesting.backtest_utils import (
+from quantrig.domain.backtesting.backtest_utils import (
     _write_index,
 )
-from investing_algorithm_framework.domain.backtesting.bundle import (
+from quantrig.domain.backtesting.bundle import (
     save_bundle,
 )
-from investing_algorithm_framework.services.backtest_index import (
+from quantrig.services.backtest_index import (
     SqliteBacktestIndex,
 )
 

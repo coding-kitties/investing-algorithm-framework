@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Contributing
 
-Welcome to the Investing Algorithm Framework contributing guide! We appreciate your interest in contributing to the project.
+Welcome to the QuantRig contributing guide! We appreciate your interest in contributing to the project.
 
 ## Getting Started
 
@@ -27,8 +27,8 @@ Before contributing, ensure you have:
 
 2. **Clone Your Fork**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/investing-algorithm-framework.git
-   cd investing-algorithm-framework
+   git clone https://github.com/YOUR_USERNAME/investing-algorithm-framework.git quantrig
+   cd quantrig
    ```
 
 3. **Add Upstream Remote**
@@ -73,7 +73,7 @@ git checkout -b fix/issue-description
    ```python
    # tests/test_your_feature.py
    import pytest
-   from investing_algorithm_framework import YourNewFeature
+   from quantrig import YourNewFeature
 
    class TestYourNewFeature:
        def test_basic_functionality(self):
@@ -84,7 +84,7 @@ git checkout -b fix/issue-description
 
 2. **Implement Your Feature**
    ```python
-   # investing_algorithm_framework/your_module.py
+   # quantrig/your_module.py
    class YourNewFeature:
        def do_something(self):
            # Your implementation
@@ -100,20 +100,20 @@ git checkout -b fix/issue-description
    pytest
 
    # Run with coverage
-   pytest --cov=investing_algorithm_framework
+   pytest --cov=quantrig
    ```
 
 4. **Check Code Quality**
    ```bash
    # Linting
-   flake8 investing_algorithm_framework tests
+   flake8 quantrig tests
 
    # Type checking
-   mypy investing_algorithm_framework
+   mypy quantrig
 
    # Format code
-   black investing_algorithm_framework tests
-   isort investing_algorithm_framework tests
+   black quantrig tests
+   isort quantrig tests
    ```
 
 ### Committing Changes
@@ -324,8 +324,8 @@ import numpy as np
 from ccxt import Exchange
 
 # Local imports
-from investing_algorithm_framework.domain import TradingStrategy
-from investing_algorithm_framework.infrastructure import CCXTOrderExecutor
+from quantrig.domain import TradingStrategy
+from quantrig.infrastructure import CCXTOrderExecutor
 ```
 
 ### Error Handling
@@ -360,7 +360,7 @@ def get_market_data(symbol, timeframe):
 ```python
 import pytest
 from unittest.mock import Mock, patch
-from investing_algorithm_framework import TradingStrategy
+from quantrig import TradingStrategy
 
 class TestTradingStrategy:
     def test_strategy_initialization(self):
@@ -373,7 +373,7 @@ class TestTradingStrategy:
         strategy = TradingStrategy(risk_per_trade=0.02)
         assert strategy.risk_per_trade == 0.02
         
-    @patch('investing_algorithm_framework.MarketDataProvider')
+    @patch('quantrig.MarketDataProvider')
     def test_strategy_execution_with_mock_data(self, mock_data_provider):
         """Test strategy execution with mocked market data."""
         # Setup
@@ -408,7 +408,7 @@ class TestTradingIntegration:
     @pytest.fixture
     def app(self):
         """Create test app with minimal configuration."""
-        from investing_algorithm_framework import create_app
+        from quantrig import create_app
         return create_app(config={'testing': True})
     
     def test_end_to_end_trading_flow(self, app):
@@ -525,7 +525,7 @@ When adding new features, update relevant documentation:
 The framework now supports automatic portfolio rebalancing:
 
 ```python
-from investing_algorithm_framework import PortfolioRebalancer
+from quantrig import PortfolioRebalancer
 
 # Configure rebalancing strategy
 rebalancer = PortfolioRebalancer(
@@ -635,4 +635,4 @@ Contributors will be recognized in:
 - Release notes
 - Annual contributor highlights
 
-Thank you for contributing to the Investing Algorithm Framework! 🚀
+Thank you for contributing to the QuantRig! 🚀

@@ -5,11 +5,11 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     AllOf, AnyOf, AtLeast, ConfluenceCard, EvidenceGroup, Not, Operator,
     PrimaryGroup, Requirement, ScoreRule, ScoreType, Veto, condition,
 )
-from investing_algorithm_framework.domain.models.confluence_native import (
+from quantrig.domain.models.confluence_native import (
     NativeConfluenceUnsupported,
 )
 
@@ -21,7 +21,7 @@ class TestNativeDispatch(TestCase):
         ))
         frame = pd.DataFrame({"value": [1.0, np.nan, -1.0]})
         with patch(
-            "investing_algorithm_framework.domain.models."
+            "quantrig.domain.models."
             "confluence_native._compile", side_effect=ImportError("missing"),
         ) as compile_card:
             expected = card.evaluate_series(frame)
@@ -39,7 +39,7 @@ class TestNativeDispatch(TestCase):
             condition("value", "gt", value=0)
         ))
         with patch(
-            "investing_algorithm_framework.domain.models."
+            "quantrig.domain.models."
             "confluence_native.evaluate_native_card",
             side_effect=RuntimeError("kernel error"),
         ), self.assertRaisesRegex(RuntimeError, "kernel error"):

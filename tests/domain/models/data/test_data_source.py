@@ -1,9 +1,9 @@
 from unittest import TestCase
 from dataclasses import FrozenInstanceError
 
-from investing_algorithm_framework.domain.models.data import DataSource, \
+from quantrig.domain.models.data import DataSource, \
     DataType
-from investing_algorithm_framework.domain.models import TimeFrame
+from quantrig.domain.models import TimeFrame
 
 
 class TestDataSource(TestCase):

@@ -6,7 +6,7 @@ Run with:
 """
 import json
 
-from investing_algorithm_framework import (
+from quantrig import (
     Schedule,
     DecisionTrace,
     DecisionTraceEntry,

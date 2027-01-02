@@ -3,11 +3,11 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock
 
-from investing_algorithm_framework.domain import OperationalException
-from investing_algorithm_framework import Signal, SignalSide
-from investing_algorithm_framework.services.order_service.order_service import OrderService
-from investing_algorithm_framework.services.strategy_phases.apply_risk_budget import ApplyRiskBudgetPhase
-from investing_algorithm_framework.services.strategy_phases.phase_state import PhaseState, SizedIntent
+from quantrig.domain import OperationalException
+from quantrig import Signal, SignalSide
+from quantrig.services.order_service.order_service import OrderService
+from quantrig.services.strategy_phases.apply_risk_budget import ApplyRiskBudgetPhase
+from quantrig.services.strategy_phases.phase_state import PhaseState, SizedIntent
 
 
 class TestSharedLiveAndEventCashChecks(TestCase):
@@ -63,7 +63,7 @@ class TestSharedLiveAndEventCashChecks(TestCase):
             ],
         )
         with self.assertLogs(
-            "investing_algorithm_framework.services.strategy_phases.apply_risk_budget",
+            "quantrig.services.strategy_phases.apply_risk_budget",
             level="WARNING",
         ):
             ApplyRiskBudgetPhase().run(state)

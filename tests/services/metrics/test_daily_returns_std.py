@@ -1,8 +1,8 @@
 from datetime import datetime, timezone, date
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import PortfolioSnapshot
-from investing_algorithm_framework.services import get_daily_returns_std
+from quantrig.domain import PortfolioSnapshot
+from quantrig.services import get_daily_returns_std
 
 
 class TestDailyReturnsStd(TestCase):

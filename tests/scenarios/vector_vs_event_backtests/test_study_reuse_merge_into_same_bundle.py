@@ -5,14 +5,14 @@ the SAME .obtf bundle" workflow, and the ``get_backtest()`` /
 ``get_backtests()`` / ``Backtest.get_study_definition()`` convenience
 API that supports it.
 """
-from investing_algorithm_framework import BacktestRunConfiguration
+from quantrig import BacktestRunConfiguration
 import os
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import TestCase
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, DataSource, DataType, TimeUnit, Schedule,
     PositionSize, SignalSide, SignalSeries, signals_from_column,
     create_app, RESOURCE_DIRECTORY, CSVOHLCVDataProvider,

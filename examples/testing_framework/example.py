@@ -1,4 +1,4 @@
-"""Runnable reference for QuantOS scenario-based strategy regression tests.
+"""Runnable reference for QuantRig scenario-based strategy regression tests.
 
 Run from the repository root with the project's dependencies installed::
 
@@ -55,7 +55,7 @@ from unittest.mock import patch
 import pandas as pd
 from pyindicators import ema, rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConfluenceScoreConfig,
     ConfluenceScoringStrategy,
     CooldownRule,

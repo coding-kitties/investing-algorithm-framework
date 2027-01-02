@@ -14,7 +14,7 @@ tests, and walk-forward folds with the same model.
 ```python
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import BacktestDateRange, BacktestWindow
+from quantrig import BacktestDateRange, BacktestWindow
 
 window = BacktestWindow(
     name="2024_q1_fold",
@@ -53,7 +53,7 @@ Set `Study.window_part` to control how its windows are executed:
 - `WindowPart.BOTH` runs the training and test ranges separately.
 
 ```python
-from investing_algorithm_framework import Study, WindowPart
+from quantrig import Study, WindowPart
 
 study = Study(
     name="walk_forward_validation",

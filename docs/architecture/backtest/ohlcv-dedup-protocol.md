@@ -124,7 +124,7 @@ OHLCV by hash, but the side-store files are NOT shipped.
 
 ```
 PUT /api/v1/backtests/<algorithm_id>
-Content-Type: application/vnd.investing-algorithm-framework.bundle+zstd
+Content-Type: application/vnd.quantrig.bundle+zstd
 Content-Length: <bytes>
 
 <bundle bytes>

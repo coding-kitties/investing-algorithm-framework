@@ -14,7 +14,7 @@ The framework supports both local and cloud deployments, giving you flexibility 
 
 [![Finterion Platform logo](/img/finterion-light.png)](https://finterion.com)
 
-Finterion provides infrastructure and tools for quantitative trading. One of its key offerings is a managed platform for deploying and operating trading algorithms built with the Investing Algorithm Framework.
+Finterion provides infrastructure and tools for quantitative trading. One of its key offerings is a managed platform for deploying and operating trading algorithms built with the QuantRig.
 
 It currently provides the following deployment and operational features:
 

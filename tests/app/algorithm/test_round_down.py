@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from investing_algorithm_framework.domain import RoundingService
+from quantrig.domain import RoundingService
 
 
 class Test(TestCase):

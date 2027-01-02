@@ -13,14 +13,14 @@ from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 from unittest.mock import MagicMock
 
-from investing_algorithm_framework.services.metrics.profit_factor import (
+from quantrig.services.metrics.profit_factor import (
     get_profit_factor,
     get_gross_profit,
     get_gross_loss,
     get_cumulative_profit_factor_series,
     get_rolling_profit_factor_series,
 )
-from investing_algorithm_framework.services.metrics.trades import (
+from quantrig.services.metrics.trades import (
     summarize_trade_history,
 )
 

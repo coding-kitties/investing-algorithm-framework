@@ -15,7 +15,7 @@ The framework provides built-in data downloading capabilities through the `downl
 ### Basic Data Download
 
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 
 # Download Bitcoin price data from Bitvavo
 data = download(
@@ -53,7 +53,7 @@ The framework uses CCXT under the hood, supporting many cryptocurrency exchanges
 
 ### Bitvavo
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 
 bitvavo_data = download(
     symbol="BTC/EUR",
@@ -116,7 +116,7 @@ The framework supports standard CCXT timeframes:
 | `"1w"` | 1 week |
 
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 
 # Download different timeframes
 for tf in ["1h", "4h", "1d"]:
@@ -137,7 +137,7 @@ for tf in ["1h", "4h", "1d"]:
 When `save=True` (default), data is automatically saved to CSV files:
 
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 
 # Download and save to default location
 data = download(
@@ -170,7 +170,7 @@ data = download(
 Use `create_data_storage_path` to determine where data will be saved:
 
 ```python
-from investing_algorithm_framework import create_data_storage_path
+from quantrig import create_data_storage_path
 from datetime import datetime, timezone
 
 path = create_data_storage_path(
@@ -193,7 +193,7 @@ print(f"Data will be saved to: {path}")
 Use `download_v2` to get both data and file path:
 
 ```python
-from investing_algorithm_framework import download_v2
+from quantrig import download_v2
 
 result = download_v2(
     symbol="BTC/EUR",
@@ -213,7 +213,7 @@ print(f"Saved to: {result.path}")
 The `warmup_window` parameter fetches additional historical data before your start date, which is useful for indicator calculations:
 
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 
 # Download with 100 extra candles for indicator warmup
 data = download(
@@ -229,7 +229,7 @@ data = download(
 ### Download Multiple Symbols
 
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 
 symbols = ["BTC/EUR", "ETH/EUR", "ADA/EUR"]
 market = "bitvavo"
@@ -250,7 +250,7 @@ for symbol in symbols:
 ### Progress Tracking with Multiple Downloads
 
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 from tqdm import tqdm
 
 symbols = ["BTC/EUR", "ETH/EUR", "ADA/EUR", "DOT/EUR", "LINK/EUR"]
@@ -285,7 +285,7 @@ Downloaded data is returned as a pandas DataFrame with the following columns:
 | `Volume` | Trading volume |
 
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 
 data = download(
     symbol="BTC/EUR",
@@ -343,7 +343,7 @@ def validate_ohlcv_data(data, symbol):
     return True
 
 # Download and validate
-from investing_algorithm_framework import download
+from quantrig import download
 
 data = download(
     symbol="BTC/EUR",
@@ -361,13 +361,13 @@ validate_ohlcv_data(data, "BTC/EUR")
 Downloaded data can be used with `PandasOHLCVDataProvider` for backtesting:
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     create_app, download, TradingStrategy, DataSource,
     BacktestDateRange, PortfolioConfiguration, TimeUnit,
     Study, Universe, BacktestWindow, SignalSide,
     signal_series_from_column
 )
-from investing_algorithm_framework.infrastructure import PandasOHLCVDataProvider
+from quantrig.infrastructure import PandasOHLCVDataProvider
 from datetime import datetime, timezone
 
 # Download data
@@ -469,7 +469,7 @@ data = download(
 ### 2. Handle Download Errors
 
 ```python
-from investing_algorithm_framework import download
+from quantrig import download
 
 def safe_download(symbol, market, **kwargs):
     """Download data with error handling"""
@@ -494,7 +494,7 @@ Save data locally to avoid repeated downloads:
 
 ```python
 import os
-from investing_algorithm_framework import download, create_data_storage_path
+from quantrig import download, create_data_storage_path
 from datetime import datetime, timezone
 import pandas as pd
 

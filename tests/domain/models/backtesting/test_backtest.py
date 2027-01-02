@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 import polars as pl
 
-from investing_algorithm_framework.domain import Backtest, Order, Position, \
+from quantrig.domain import Backtest, Order, Position, \
     PortfolioSnapshot, BacktestMetrics, BacktestMonteCarloTest, \
     Trade, BacktestRun, BacktestSummaryMetrics, BacktestDateRange, \
     BacktestWindow

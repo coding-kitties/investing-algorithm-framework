@@ -6,9 +6,9 @@ non-backtest mode survives the full pipeline:
   context.create_limit_order(metadata=...) → order_service.create()
   → SQLOrder(**data) → DB → repository.get() → metadata intact
 """
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig import PortfolioConfiguration, \
     MarketCredential, OrderStatus
-from investing_algorithm_framework.domain import OrderSide
+from quantrig.domain import OrderSide
 from tests.resources import TestBase
 
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Union, List
 
-from investing_algorithm_framework import DataProvider, DataSource, DataType, \
+from quantrig import DataProvider, DataSource, DataType, \
     PortfolioConfiguration, MarketCredential, TradingStrategy, Schedule, \
     TimeUnit
 from tests.resources import TestBase

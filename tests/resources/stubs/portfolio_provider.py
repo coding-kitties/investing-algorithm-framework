@@ -1,7 +1,7 @@
 from typing import Union
 
-from investing_algorithm_framework import Position, Order, OrderStatus
-from investing_algorithm_framework.domain import PortfolioProvider
+from quantrig import Position, Order, OrderStatus
+from quantrig.domain import PortfolioProvider
 
 
 class PortfolioProviderTest(PortfolioProvider):

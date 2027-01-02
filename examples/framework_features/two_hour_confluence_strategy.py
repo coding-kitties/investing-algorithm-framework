@@ -7,7 +7,7 @@ The demonstration does not place orders or contact an exchange.
 """
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConfluenceScoringStrategy, ConfluenceScoreConfig, DataSource, ExposureRule,
     IndicatorConfig, IndicatorRule, PositionSize, ScalingRule, Schedule,
     SignalSide, StopLossRule, TimeUnit,

@@ -3,14 +3,14 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from investing_algorithm_framework import (
+from quantrig import (
     ConfluenceScoreCard, ConfluenceScoreRule, EvaluationContext, Requirement,
     condition,
 )
-from investing_algorithm_framework.services.confluence_reporting import (
+from quantrig.services.confluence_reporting import (
     confluence_report_details,
 )
-from investing_algorithm_framework.services.run_reports.snapshot import (
+from quantrig.services.run_reports.snapshot import (
     confluence_position_snapshots, confluence_score_snapshots,
 )
 

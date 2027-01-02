@@ -5,24 +5,24 @@ authors:
     title: How to create a trading bot
     url: https://github.com/mduyn
     image_url: https://github.com/mduyn.png
-tags: [trading bot, deployment, azure functions, aws lambda, crypto, investing algorithm, investing algorithm framework]
+tags: [trading bot, deployment, azure functions, aws lambda, crypto, investing algorithm, QuantRig]
 ---
 
 # How to build a trading bot in 5 steps
 Would you like to build your own trading bot but do not know where to start? You have come to the right place.
 In this guide we will walk you through the five steps of building a trading bot, and get you started with automated trading!
 
-> The code is written in Python 3.10+ and the main framework used is the [Investing algorithm framework](https://investing-algorithm-framework.com) for building the trading bot.
+> The code is written in Python 3.10+ and the main framework used is the [QuantRig](https://investing-algorithm-framework.com) for building the trading bot.
 > This post was updated to reflect the current version of the framework — see the [v9.0 release notes](/blog/v9-0-release) for what's new.
 
 ## 1 Choosing the right framework
 There are a many libraries, packages and resources available to build a trading bot. To find the right
 tools for you consider looking at the following list of [resources](https://wilsonfreitas.github.io/awesome-quant/).
-For this blog we will use the [Investing algorithm framework](https://github.com/coding-kitties/investing-algorithm-framework).
+For this blog we will use the [QuantRig](https://github.com/coding-kitties/investing-algorithm-framework).
 This is a Python based framework that allows you to build your own trading bot. It is open-source and free to use.
 
-## 2 Creating a trading bot with the investing algorithm framework
-The investing algorithm framework has various options to build your own trading bot and implement a strategy.
+## 2 Creating a trading bot with the QuantRig
+The QuantRig has various options to build your own trading bot and implement a strategy.
 Some key questions to consider when building your strategy are:
 
 * How often should my bot run?
@@ -37,23 +37,23 @@ check the price of bitcoin and decide whether to buy or sell.
 
 ### 2.1 Setting up the trading bot
 
-To set up the trading bot, we first need to install the investing algorithm framework. We'll also install
+To set up the trading bot, we first need to install the QuantRig. We'll also install
 [pyindicators](https://github.com/coding-kitties/PyIndicators), a small library the framework's examples use for
 technical indicators (moving averages, crossovers, ...).
 
 ```bash
-pip install investing-algorithm-framework
+pip install quantrig
 pip install pyindicators
 ```
 
 ### 2.2 Specifying our market data
 Next, we need to specify how often our trading bot runs and which market data it's going to use.
-The investing algorithm framework supports various types of market data through `DataSource` objects. For this
+The QuantRig supports various types of market data through `DataSource` objects. For this
 example we will use the historical price data of bitcoin in candle stick format. In trading terms this is called
 OHLCV (Open, High, Low, Close, Volume) data.
 
 ```python
-from investing_algorithm_framework import DataSource
+from quantrig import DataSource
 
 btc_eur_ohlcv = DataSource(
     identifier="BTC/EUR-ohlcv",
@@ -91,7 +91,7 @@ from typing import Any, Dict, Iterable
 
 from pyindicators import sma, crossover, crossunder
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource, PositionSize,
     Signal, SignalSide, signals_from_column,
 )
@@ -179,13 +179,13 @@ exchange actually offers margin/short-selling on the symbol you're trading; plen
 
 ## 3 Testing our trading strategy
 Now that we have implemented our trading strategy we can test it. To test our strategy we will use the
-backtesting functionality of the investing algorithm framework. This allows us to test our strategy on historical data.
+backtesting functionality of the QuantRig. This allows us to test our strategy on historical data.
 
 Create a new file called `app.py` that wires up the app, and a `backtest.py` that runs it over a date range:
 
 ```python
 # app.py
-from investing_algorithm_framework import create_app
+from quantrig import create_app
 
 from strategy import GoldenCrossDeathCrossTradingStrategy
 
@@ -198,7 +198,7 @@ app.add_market(market="BITVAVO", trading_symbol="EUR", initial_balance=400)
 # backtest.py
 from datetime import datetime, timezone
 
-from investing_algorithm_framework import BacktestDateRange, pretty_print_backtest
+from quantrig import BacktestDateRange, pretty_print_backtest
 
 from app import app
 
@@ -288,7 +288,7 @@ from typing import Any, Dict, Iterable
 import pandas as pd
 from pyindicators import ema, sma, crossover, crossunder
 
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, TimeUnit, DataSource, PositionSize, StopLossRule,
     Signal, SignalSide, signals_from_column,
 )
@@ -450,16 +450,16 @@ and the trading bot running on its schedule.
 > exchange credentials as Lambda environment variables.
 
 ## 6 Conclusion
-In this tutorial we have shown you how to build a trading bot with the investing algorithm framework.
+In this tutorial we have shown you how to build a trading bot with the QuantRig.
 We have also shown you how to test your trading bot and how to make some small improvements to let your trading bot perform better.
 Finally, we have shown you how to deploy your trading bot to Azure.
 
 I hope you have enjoyed this tutorial and that you have learned something new. Please let me know if you have any questions or feedback. If
-you would like to learn more about the investing algorithm framework you can check out the [documentation](https://investing-algorithm-framework.com/), and
+you would like to learn more about the QuantRig you can check out the [documentation](https://investing-algorithm-framework.com/), and
 the [tutorial notebooks](https://github.com/coding-kitties/investing-algorithm-framework/tree/main/examples/tutorial) in the repository for a
 more in-depth, notebook-driven walkthrough of the same workflow.
 
-Also, don't forget to star the [investing algorithm framework](https://github.com/coding-kitties/investing-algorithm-framework) on github if you like it!
+Also, don't forget to star the [QuantRig](https://github.com/coding-kitties/investing-algorithm-framework) on github if you like it!
 
 You can follow me on [twitter](https://twitter.com/mduyn) or connect with me on [linkedin](https://twitter.com/marcvanduyn). Also if you
 would like to read upcoming blogs you can subscribe to my [medium account](https://medium.com/@marcvanduyn).

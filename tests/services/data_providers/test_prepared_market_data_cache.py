@@ -4,17 +4,17 @@ from unittest.mock import patch
 
 import polars as pl
 
-from investing_algorithm_framework.domain import (
+from quantrig.domain import (
     BacktestDateRange,
     DataSource,
 )
-from investing_algorithm_framework.infrastructure import (
+from quantrig.infrastructure import (
     CCXTOHLCVDataProvider,
 )
-from investing_algorithm_framework.infrastructure.services.backtesting \
+from quantrig.infrastructure.services.backtesting \
     .backtest_service import BacktestService
-from investing_algorithm_framework.services import DataProviderService
-from investing_algorithm_framework.services.data_providers \
+from quantrig.services import DataProviderService
+from quantrig.services.data_providers \
     .prepared_market_data import PreparedMarketDataContext
 
 

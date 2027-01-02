@@ -1,5 +1,5 @@
-from investing_algorithm_framework.infrastructure import SQLPortfolio
-from investing_algorithm_framework import PortfolioConfiguration, \
+from quantrig.infrastructure import SQLPortfolio
+from quantrig import PortfolioConfiguration, \
     MarketCredential
 from tests.resources import TestBase
 

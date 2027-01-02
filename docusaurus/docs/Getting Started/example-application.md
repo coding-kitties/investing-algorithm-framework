@@ -16,7 +16,7 @@ scaling, exits, and cooldowns around those decisions.
 ## Install
 
 ```bash
-pip install investing-algorithm-framework==9.0.0a17 pyindicators
+pip install quantrig==9.0.0a17 pyindicators
 ```
 
 Save the application as `app.py` and run it in one of three modes:
@@ -39,7 +39,7 @@ from datetime import datetime, timezone
 
 from pyindicators import crossover, crossunder, ema, rsi
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange,
     BacktestEngine,
     BacktestReport,

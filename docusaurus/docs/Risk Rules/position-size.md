@@ -7,7 +7,7 @@ sidebar_position: 2
 `PositionSize` declares **how much capital** to allocate to a symbol when an entry signal fires. Each entry sized this way is the baseline that [`ScalingRule`](./scaling-rule.md) `scale_in_percentage` values multiply against.
 
 ```python
-from investing_algorithm_framework import PositionSize
+from quantrig import PositionSize
 ```
 
 ## Signature

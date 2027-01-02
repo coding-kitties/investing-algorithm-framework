@@ -7,7 +7,7 @@ sidebar_position: 5
 `ExposureRule` caps the **total percentage of your portfolio that may be invested at once, across every symbol combined**. Where [`PositionSize`](./position-size.md) sizes one entry and [`ScalingRule.max_position_percentage`](./scaling-rule.md) caps one symbol's position, `ExposureRule` is the portfolio-wide backstop — e.g. "never have more than 80% invested, always keep at least 20% as a cash buffer."
 
 ```python
-from investing_algorithm_framework import ExposureRule
+from quantrig import ExposureRule
 ```
 
 ## Signature
@@ -44,7 +44,7 @@ If the strategy's signals this tick would spend more than `headroom`, every cash
 ## Example
 
 ```python
-from investing_algorithm_framework import (
+from quantrig import (
     TradingStrategy, PositionSize, ExposureRule, Schedule, TimeUnit,
 )
 

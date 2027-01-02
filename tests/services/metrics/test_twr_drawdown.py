@@ -2,7 +2,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from investing_algorithm_framework.services.metrics import (
+from quantrig.services.metrics import (
     get_drawdown_series,
     get_equity_curve,
     get_max_drawdown,

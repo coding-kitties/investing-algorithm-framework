@@ -1,6 +1,6 @@
 import unittest
 
-from investing_algorithm_framework.services.metrics.mae_mfe import (
+from quantrig.services.metrics.mae_mfe import (
     get_trade_mae_mfe_statistics,
 )
 

@@ -3,7 +3,7 @@ from unittest import TestCase
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     BacktestDateRange, BacktestEngine, BacktestWindow, DataSource,
     PandasOHLCVDataProvider, PositionSize, RESOURCE_DIRECTORY, Schedule,
     SignalSide, Study, TimeUnit, TradingStrategy, Universe, create_app,

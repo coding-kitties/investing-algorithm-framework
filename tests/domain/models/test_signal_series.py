@@ -5,7 +5,7 @@ import unittest
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     SignalSeries,
     SignalSide,
     signal_series_from_column,

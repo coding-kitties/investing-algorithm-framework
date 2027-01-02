@@ -1,6 +1,6 @@
 # Architecture documentation
 
-This folder contains the in-depth architecture and design references for `investing-algorithm-framework` (IAF). Start with [`general.md`](general.md) for the layered overview, then drill into the subsystem you care about.
+This folder contains the in-depth architecture and design references for `quantrig` (IAF). Start with [`general.md`](general.md) for the layered overview, then drill into the subsystem you care about.
 
 ## Layout
 

@@ -11,7 +11,7 @@ from typing import Any, Iterator, Mapping
 
 import pandas as pd
 
-from investing_algorithm_framework import (
+from quantrig import (
     AllOf,
     AnyOf,
     AtLeast,
