@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   these metrics.
 - Event backtest strategy reads return only completed OHLCV candles for
   each source's timeframe and no longer select a future cached window. (#666)
+- `required_window()` counts the extra bars that `Returns`, `Volatility` and
+  `RollingBeta` need. A `warmup_window` equal to the factor window passed
+  validation, but the factor was null on every bar. Such strategies now raise
+  `OperationalException` with the required number of bars. `Volatility`
+  requires at least two returns for the sample standard deviation.
 - Vector strategy OHLCV inputs are timestamped at candle close, and vector
   execution no longer uses the closing price of a candle still in progress.
 - Event backtests apply the fees and slippage configured through

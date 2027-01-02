@@ -79,6 +79,17 @@ class TestPipelineWarmupValidation(TestCase):
         self.assertIn("200", msg)
         self.assertIn("warmup_window", msg)
 
+    def test_warmup_window_covers_the_base_price_of_returns(self):
+        class _Strat(_PipelineStrategy):
+            pipelines = [_ShortPipeline]
+
+        # Returns(5) compares close[t] with close[t - 5]: six bars.
+        with self.assertRaises(OperationalException) as cm:
+            _Strat(data_sources=[_ds(warmup_window=5)])
+        self.assertIn("requires a warmup window of 6 bars", str(cm.exception))
+
+        _Strat(data_sources=[_ds(warmup_window=6)])
+
     def test_unset_warmup_window_raises(self):
         class _Strat(_PipelineStrategy):
             pipelines = [_ShortPipeline]

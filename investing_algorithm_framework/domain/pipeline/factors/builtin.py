@@ -27,6 +27,10 @@ class Returns(Factor):
 
     inputs: List[str] = ["close"]
 
+    def required_window(self) -> int:
+        # The base price is ``window`` bars before the current bar.
+        return int(self.window) + 1
+
     def compute_panel(self, panel: pl.DataFrame) -> pl.Series:
         return panel.with_columns(
             (
@@ -138,7 +142,7 @@ class Volatility(Factor):
     """Annualised stdev of log returns over ``window`` bars.
 
     Args:
-        window: lookback in bars.
+        window: number of log returns, at least two.
         periods_per_year: number of bars per year (default 252 for
             daily). Override for non-daily timeframes.
     """
@@ -146,10 +150,16 @@ class Volatility(Factor):
     inputs: List[str] = ["close"]
 
     def __init__(self, window: int, periods_per_year: int = 252) -> None:
+        if window < 2:
+            raise ValueError("Volatility window must be >= 2")
         super().__init__(window=window)
         if periods_per_year < 1:
             raise ValueError("periods_per_year must be >= 1")
         self.periods_per_year = int(periods_per_year)
+
+    def required_window(self) -> int:
+        # ``window`` log returns need one more close.
+        return int(self.window) + 1
 
     def compute_panel(self, panel: pl.DataFrame) -> pl.Series:
         scale = math.sqrt(self.periods_per_year)
@@ -295,15 +305,15 @@ class RollingBeta(Factor):
     def __init__(
         self, target: Factor, market: Factor, window: int = 60
     ) -> None:
-        super().__init__(
-            window=max(
-                target.required_window(),
-                market.required_window(),
-                window,
-            )
-        )
         if window < 2:
             raise ValueError("RollingBeta window must be >= 2")
+        # The oldest of the ``window`` observations needs the full lookback
+        # of ``target`` and ``market`` before it.
+        super().__init__(
+            window=max(
+                target.required_window(), market.required_window()
+            ) + window - 1
+        )
         self._target = target
         self._market = market
         self._beta_window = int(window)
