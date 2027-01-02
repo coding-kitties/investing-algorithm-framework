@@ -40,6 +40,7 @@ from typing import List
 
 from investing_algorithm_framework.domain import PortfolioSnapshot
 from .drawdown import get_max_drawdown_absolute
+from .equity_curve import get_equity_curve
 from .returns import get_total_return
 
 
@@ -79,8 +80,10 @@ def get_recovery_time(snapshots: List[PortfolioSnapshot]) -> float:
     """
     Calculate the recovery time of a backtest report.
 
-    The recovery time is defined as the number of days it takes to recover
-    from the maximum drawdown.
+    The recovery time is defined as the number of calendar days from the peak
+    preceding the maximum drawdown until portfolio equity regains that peak.
+    Returns ``0.0`` if no drawdown occurred or if the portfolio has not
+    recovered by the end of the snapshot series.
 
     Args:
         snapshots (List[PortfolioSnapshot]): List of portfolio snapshots
@@ -88,26 +91,47 @@ def get_recovery_time(snapshots: List[PortfolioSnapshot]) -> float:
 
     Returns:
         float: The recovery time in days. Returns 0.0 if no drawdown
-            occurred.
+            occurred or if the portfolio never recovered.
     """
-
     if not snapshots:
         return 0.0
 
-    max_drawdown_absolute = abs(get_max_drawdown_absolute(snapshots))
-
-    if max_drawdown_absolute == 0:
+    equity_curve = get_equity_curve(snapshots)
+    if len(equity_curve) < 2:
         return 0.0
 
-    # Find the first snapshot after the maximum drawdown
-    first_snapshot_after_drawdown = next(
-        (s for s in snapshots if s.net_size >= max_drawdown_absolute), None)
+    peak = equity_curve[0][0]
+    peak_timestamp = equity_curve[0][1]
+    max_drawdown = 0.0
+    mdd_peak = peak
+    mdd_peak_timestamp = peak_timestamp
+    mdd_trough_index = 0
 
-    if not first_snapshot_after_drawdown:
+    for index, (equity, timestamp) in enumerate(equity_curve):
+        if equity >= peak:
+            peak = equity
+            peak_timestamp = timestamp
+        drawdown = equity - peak
+        if drawdown < max_drawdown:
+            max_drawdown = drawdown
+            mdd_peak = peak
+            mdd_peak_timestamp = peak_timestamp
+            mdd_trough_index = index
+
+    if max_drawdown == 0.0:
         return 0.0
 
-    # Calculate recovery time in days
-    recovery_time = (first_snapshot_after_drawdown.created_at -
-                     snapshots[0].created_at).days
+    recovery_timestamp = next(
+        (
+            timestamp
+            for equity, timestamp in equity_curve[mdd_trough_index + 1:]
+            if equity >= mdd_peak
+        ),
+        None,
+    )
 
-    return recovery_time if recovery_time > 0 else 1.0
+    if recovery_timestamp is None:
+        return 0.0
+
+    recovered = recovery_timestamp.date()
+    return float((recovered - mdd_peak_timestamp.date()).days)
