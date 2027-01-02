@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Restored framework imports on Python 3.10 and 3.11 after the in-memory
   order repository was added.
+- Fill gaps in time series in chronological order, including when
+  observations arrive out of order.
 - OHLCV-derived backtest quotes use the opening price at a candle boundary
   instead of the unfinished candle's closing price.
 - SQLite portfolio snapshot queries now use the correct inclusive lower

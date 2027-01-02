@@ -140,6 +140,29 @@ class TestGetMissingTimeseriesDataEntries(unittest.TestCase):
 class TestFillMissingTimeseriesData(unittest.TestCase):
     """Tests for the fill_missing_timeseries_data function."""
 
+    def test_out_of_order_rows_use_chronological_neighbors(self):
+        dates = pd.to_datetime(['2024-01-05', '2024-01-02', '2024-01-04'])
+        data = pd.DataFrame({'value': [5, 2, 4]}, index=dates)
+        missing = pd.to_datetime(['2024-01-01', '2024-01-03'])
+        for frame in (data, data.sort_index(ascending=False)):
+            with self.subTest(second=frame.index[1]):
+                result = fill_missing_timeseries_data(
+                    frame, missing_dates=missing
+                )
+                self.assertEqual(result['value'].tolist(), [2, 2, 2, 4, 5])
+                self.assertTrue(result.index.is_monotonic_increasing)
+
+    def test_gap_after_duplicate_timestamp_uses_last_matching_row(self):
+        dates = pd.to_datetime([
+            '2024-01-09', '2024-01-05', None, '2024-01-05'
+        ])
+        data = pd.DataFrame({'value': [9, 5, 0, 6]}, index=dates)
+        missing = pd.Timestamp('2024-01-08')
+        result = fill_missing_timeseries_data(data, missing_dates=[missing])
+
+        self.assertEqual(result.loc[missing, 'value'], 6)
+        self.assertEqual(result['value'].tolist(), [5, 6, 6, 9, 0])
+
     def test_forward_fill_missing_dates(self):
         """Test that missing dates are forward-filled."""
         dates = pd.to_datetime(['2024-01-01', '2024-01-02', '2024-01-05'])
@@ -383,4 +406,3 @@ class TestFillMissingTimeseriesData(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-
