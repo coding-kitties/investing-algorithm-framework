@@ -1479,7 +1479,7 @@ class App:
             backtest_date_range (BacktestDateRange): The date range for
                 the backtest window.
             show_progress (bool): Whether to show progress bars during
-                data retrieval. Defaults to True.
+                data retrieval. Defaults to False.
             fill_missing_data (bool): If True, missing time series data
                 entries will be filled automatically. Defaults to True.
 
