@@ -1,4 +1,5 @@
 import os
+import tempfile
 from unittest import TestCase
 
 from investing_algorithm_framework import (
@@ -79,6 +80,58 @@ class TestGenerateMetrics(TestCase):
         self.assertEqual(summary.current_median_trade_return, 10)
         self.assertAlmostEqual(
             summary.current_median_trade_return_percentage, 0.1)
+
+    def test_trade_activity_and_current_percentages_are_calculated(self):
+        run = BacktestRun.open(os.path.join(
+            self.backtest_run_directory, 'backtest_run_one'))
+        run.trades = [
+            Trade(
+                id=index, orders=[], target_symbol='BTC', trading_symbol='EUR',
+                opened_at=run.backtest_start_date,
+                closed_at=(
+                    run.backtest_end_date if status == 'CLOSED' else None),
+                open_price=100, amount=1, available_amount=1, cost=100,
+                remaining=0, filled_amount=1, status=status,
+                net_gain=gain if status == 'CLOSED' else 0,
+                last_reported_price=100 + gain,
+            )
+            for index, (status, gain) in enumerate((
+                ('CLOSED', 10), ('CLOSED', -20), ('OPEN', 60), ('OPEN', -30),
+            ))
+        ]
+        days = (run.backtest_end_date - run.backtest_start_date).days + 1
+        expected = {
+            'trade_per_day': 4 / days,
+            'number_of_trades_open_at_end': 2,
+            'current_average_trade_gain_percentage': 0.35,
+            'current_average_trade_return_percentage': 0.05,
+            'current_average_trade_loss_percentage': -0.25,
+        }
+
+        full = create_backtest_metrics(run, risk_free_rate=0.024)
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, 'metrics.json')
+            full.save(path)
+            reloaded = BacktestMetrics.open(path)
+        for name, value in expected.items():
+            with self.subTest(metric=name):
+                self.assertAlmostEqual(getattr(full, name), value)
+                self.assertAlmostEqual(getattr(reloaded, name), value)
+                selected = create_backtest_metrics(
+                    run, risk_free_rate=0.024, metrics=[name])
+                self.assertAlmostEqual(getattr(selected, name), value)
+
+    def test_legacy_trades_per_day_still_exposes_both_names(self):
+        run = BacktestRun.open(os.path.join(
+            self.backtest_run_directory, 'backtest_run_one'))
+        days = (run.backtest_end_date - run.backtest_start_date).days + 1
+        requested = ['trades_per_day']
+        result = create_backtest_metrics(
+            run, risk_free_rate=0.024, metrics=requested)
+        self.assertGreater(len(run.trades), 0)
+        self.assertAlmostEqual(result.trades_per_day, len(run.trades) / days)
+        self.assertEqual(result.trade_per_day, result.trades_per_day)
+        self.assertEqual(requested, ['trades_per_day'])
 
     def test_resampling_is_shared_and_does_not_mutate_cached_frame(self):
         from investing_algorithm_framework.services.metrics.inputs import (

@@ -422,6 +422,18 @@ class BacktestMetrics:
             "current_median_trade_return": self.current_median_trade_return,
             "current_median_trade_return_percentage":
                 self.current_median_trade_return_percentage,
+            "current_average_trade_gain": self.current_average_trade_gain,
+            "current_average_trade_gain_percentage":
+                self.current_average_trade_gain_percentage,
+            "current_average_trade_return":
+                self.current_average_trade_return,
+            "current_average_trade_return_percentage":
+                self.current_average_trade_return_percentage,
+            "current_average_trade_duration":
+                self.current_average_trade_duration,
+            "current_average_trade_loss": self.current_average_trade_loss,
+            "current_average_trade_loss_percentage":
+                self.current_average_trade_loss_percentage,
             "number_of_positive_trades": self.number_of_positive_trades,
             "percentage_positive_trades": self.percentage_positive_trades,
             "number_of_negative_trades": self.number_of_negative_trades,
@@ -437,6 +449,8 @@ class BacktestMetrics:
             "number_of_trades": self.number_of_trades,
             "number_of_trades_closed": self.number_of_trades_closed,
             "number_of_trades_opened": self.number_of_trades_opened,
+            "number_of_trades_open_at_end":
+                self.number_of_trades_open_at_end,
             "number_of_long_trades": self.number_of_long_trades,
             "number_of_long_trades_closed": self.number_of_long_trades_closed,
             "number_of_winning_long_trades":

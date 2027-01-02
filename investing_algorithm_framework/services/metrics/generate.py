@@ -694,9 +694,12 @@ def create_backtest_metrics(
             "worst_year",
             "total_number_of_days",
             "current_average_trade_gain",
+            "current_average_trade_gain_percentage",
             "current_average_trade_return",
+            "current_average_trade_return_percentage",
             "current_average_trade_duration",
             "current_average_trade_loss",
+            "current_average_trade_loss_percentage",
             "var_95",
             "cvar_95",
             "max_consecutive_wins",
@@ -706,6 +709,9 @@ def create_backtest_metrics(
         ]
 
     metrics = list(metrics)
+    if "trades_per_day" in metrics and "trade_per_day" not in metrics:
+        metrics.append("trade_per_day")
+
     for average, count in (
         ("average_trade_gain", "number_of_positive_trades"),
         ("average_trade_loss", "number_of_negative_trades"),
@@ -828,7 +834,7 @@ def create_backtest_metrics(
             logger.warning(f"average_trade_loss failed: {e}")
 
     if ("current_average_trade_gain" in metrics
-            or "get_current_average_trade_gain_percentage" in metrics):
+            or "current_average_trade_gain_percentage" in metrics):
         try:
             current_avg_gain = get_current_average_trade_gain(
                 backtest_run.trades
@@ -933,7 +939,12 @@ def create_backtest_metrics(
     safe_set("trades_per_year", get_trades_per_year, backtest_run.trades, backtest_run.backtest_start_date, backtest_run.backtest_end_date)
     safe_set("trades_per_week", get_trades_per_week, backtest_run.trades, backtest_run.backtest_start_date, backtest_run.backtest_end_date)
     safe_set("trades_per_month", get_trades_per_month, backtest_run.trades, backtest_run.backtest_start_date, backtest_run.backtest_end_date)
-    safe_set("trades_per_day", get_trades_per_day, backtest_run.trades, backtest_run.backtest_start_date, backtest_run.backtest_end_date)
+    safe_set(
+        "trade_per_day", get_trades_per_day, backtest_run.trades,
+        backtest_run.backtest_start_date, backtest_run.backtest_end_date
+    )
+    if "trades_per_day" in metrics:
+        backtest_metrics.trades_per_day = backtest_metrics.trade_per_day
     safe_set("exposure_ratio", get_exposure_ratio, backtest_run.trades, backtest_run.backtest_start_date, backtest_run.backtest_end_date)
     safe_set("cumulative_exposure", get_cumulative_exposure, backtest_run.trades, backtest_run.backtest_start_date, backtest_run.backtest_end_date)
     safe_set("best_trade", get_best_trade, backtest_run.trades)
