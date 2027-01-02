@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="360" viewBox="0 0 1400 360" role="img" aria-labelledby="title description">
   <title id="title">Become QuantRig's first data partner</title>
-  <desc id="description">We welcome historical and real-time market data providers. Get in touch on the QuantRig forum.</desc>
+  <desc id="description">We welcome historical and real-time market data providers. Get in touch on the forum or email us at codingkitties@gmail.com.</desc>
   <rect width="1400" height="360" fill="#f0efeb"/>
   <rect x="29" y="27" width="1342" height="54" fill="#e1dced"/>
   <rect x="29" y="27" width="1342" height="306" fill="none" stroke="#c1b6e3" stroke-width="2"/>
   <g fill="#634dcc" font-family="Menlo, Consolas, monospace">
     <text x="56" y="59" font-size="18">[ DATA PROVIDERS ]</text>
     <text x="700" y="144" text-anchor="middle" font-size="26">&gt; partnerships: open</text>
-    <text x="700" y="293" text-anchor="middle" font-size="18">Get in touch on the forum →</text>
+    <text x="700" y="293" text-anchor="middle" font-size="18">Get in touch on the forum or email us at codingkitties@gmail.com</text>
   </g>
   <g fill="#242d43" font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle">
     <text x="700" y="201" font-size="30">Become our first data partner.</text>

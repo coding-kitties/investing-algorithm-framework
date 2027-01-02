@@ -8,7 +8,7 @@
 **Maintained by the framework team.** We keep these integrations compatible
 with new framework releases and fix compatibility issues as they arise.
 
-[![Become our first data partner. Provide historical or live market data. Get in touch on the forum.](../../static/sponsors/data-provider-invitation.svg)](https://finterion.com/community/forum)
+[![Become our first data partner. Provide historical or live market data. Get in touch on the forum or email us at codingkitties@gmail.com.](../../static/sponsors/data-provider-invitation.svg)](https://finterion.com/community/forum)
 
 
 ## Default Data Providers
