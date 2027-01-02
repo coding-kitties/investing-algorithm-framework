@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `add_market(...)`, `TradingCost` and `ExecutionConfig`. The blotter that is
   created by default filled every order at zero cost and hid them. A blotter
   set with `app.set_blotter(...)` still uses its own models.
+- CSV and pandas data providers now read newest-first input in time
+  order before determining the available date range.
 
 ## [9.1.1] - 2026-12-03
 

@@ -475,10 +475,10 @@ class PandasOHLCVDataProvider(DataProvider):
         )
 
         # Cache start/end for convenience
-        first_row = self.data.head(1)
-        last_row = self.data.tail(1)
-        self._start_date_data_source = first_row["Datetime"][0]
-        self._end_date_data_source = last_row["Datetime"][0]
+        if not self.data["Datetime"].is_sorted():
+            self.data = self.data.sort("Datetime", maintain_order=True)
+        self._start_date_data_source = self.data["Datetime"].min()
+        self._end_date_data_source = self.data["Datetime"].max()
 
     def _precompute_sliding_windows(
         self,
